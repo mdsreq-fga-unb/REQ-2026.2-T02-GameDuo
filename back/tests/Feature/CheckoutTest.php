@@ -16,6 +16,8 @@ class CheckoutTest extends TestCase
 {
     use RefreshDatabase, CriaTabelasDoSupabase;
 
+    private bool $qrNoAsaas = true;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -190,7 +192,8 @@ class CheckoutTest extends TestCase
         Mail::assertSent(AlertaAdminMail::class);
     }
 
-    public function test_falha_no_qrcode_deixa_a_cobranca_com_o_id_do_asaas(): void
+    // Achado 46: a cobrança já existe no Asaas; a compra não pode virar erro nem ficar sem como pagar
+    public function test_falha_no_qrcode_conclui_a_compra_sem_o_qr(): void
     {
         Http::fake([
             'asaas.teste/v3/customers' => Http::response(['id' => 'cus_1']),
@@ -200,9 +203,61 @@ class CheckoutTest extends TestCase
 
         $this->withToken($this->tokenDe('jogador@gameduo.com'))
             ->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix', 'cpf' => '52998224725'])
-            ->assertStatus(502);
+            ->assertCreated()
+            ->assertJsonPath('cobranca.status', 'pendente')
+            ->assertJsonPath('pix', null);
 
-        $this->assertDatabaseHas('Cobranca', ['asaas_id' => 'pay_1', 'status' => Cobranca::PENDENTE]);
+        $this->assertDatabaseHas('Cobranca', ['asaas_id' => 'pay_1', 'status' => Cobranca::PENDENTE, 'pix_copia_cola' => null]);
+    }
+
+    // Achado 46: o pedido reaberto (ou cujo QR falhou) busca o QR de novo e guarda o copia e cola
+    public function test_pedido_pendente_busca_o_qr_de_novo(): void
+    {
+        $this->qrNoAsaas = false;
+        Http::fake([
+            'asaas.teste/v3/customers' => Http::response(['id' => 'cus_1']),
+            'asaas.teste/v3/payments' => Http::response(['id' => 'pay_1', 'customer' => 'cus_1', 'dueDate' => '2026-11-02']),
+            'asaas.teste/v3/payments/pay_1/pixQrCode' => fn () => $this->qrNoAsaas
+                ? Http::response(['encodedImage' => 'iVBORw0KGgo=', 'payload' => '00020126pix-de-novo'])
+                : Http::response([], 500),
+        ]);
+        $token = $this->tokenDe('jogador@gameduo.com');
+        $id = $this->withToken($token)
+            ->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix', 'cpf' => '52998224725'])
+            ->assertCreated()->json('cobranca.id');
+
+        // o Asaas ainda falha: 502 com mensagem nossa, sem repassar a do gateway
+        $this->withToken($token)->getJson("/api/checkout/{$id}/pix")
+            ->assertStatus(502)
+            ->assertJsonPath('message', 'O QR Code ainda não ficou pronto. Tente de novo em alguns segundos.');
+
+        $this->qrNoAsaas = true;
+        $this->withToken($token)->getJson("/api/checkout/{$id}/pix")
+            ->assertOk()
+            ->assertJsonPath('pix.qrcode', 'iVBORw0KGgo=')
+            ->assertJsonPath('pix.copia_cola', '00020126pix-de-novo')
+            ->assertJsonPath('cobranca.pix_copia_cola', '00020126pix-de-novo');
+
+        $this->assertDatabaseHas('Cobranca', ['id' => $id, 'pix_copia_cola' => '00020126pix-de-novo']);
+    }
+
+    public function test_qr_de_novo_so_para_o_dono_e_so_para_pix_pendente(): void
+    {
+        $this->fingirAsaas();
+        $this->criarUsuario('outro@gameduo.com');
+        $token = $this->tokenDe('jogador@gameduo.com');
+        $id = $this->withToken($token)
+            ->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix', 'cpf' => '52998224725'])
+            ->json('cobranca.id');
+
+        Cobranca::whereKey($id)->update(['status' => Cobranca::PAGA]);
+        $this->withToken($token)->getJson("/api/checkout/{$id}/pix")->assertStatus(409);
+
+        Cobranca::whereKey($id)->update(['status' => Cobranca::PENDENTE, 'forma' => 'cartao']);
+        $this->withToken($token)->getJson("/api/checkout/{$id}/pix")->assertStatus(409);
+
+        Cobranca::whereKey($id)->update(['forma' => 'pix']);
+        $this->withToken($this->tokenDe('outro@gameduo.com'))->getJson("/api/checkout/{$id}/pix")->assertNotFound();
     }
 
     public function test_aviso_de_pagamento_sem_cobranca_alerta_a_administracao(): void
@@ -286,6 +341,7 @@ class CheckoutTest extends TestCase
     public function test_checkout_exige_login(): void
     {
         $this->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix'])->assertUnauthorized();
+        $this->getJson('/api/checkout/1/pix')->assertUnauthorized();
     }
 
     // RNF15: resposta do Asaas sem o id da cobrança (inválida) vira 502, sem cobrança pendente ou paga

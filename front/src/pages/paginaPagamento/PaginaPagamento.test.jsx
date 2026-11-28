@@ -30,6 +30,41 @@ describe('PaginaPagamento', () => {
     api.mockReset();
   });
 
+  // achado 46: pedido reaberto sem o QR da navegação busca de novo no servidor
+  it('pedido reaberto busca o QR Code no servidor e mostra', async () => {
+    servidor(base, { "/checkout/9/pix": { cobranca: { ...base, pix_copia_cola: "00020126novo" }, pix: { qrcode: "Tk9WTw==", copia_cola: "00020126novo", expira_em: "2026-11-13T23:59:59-03:00" } } });
+    abrir();
+
+    expect(await screen.findByAltText("QR Code Pix para pagamento")).toHaveAttribute("src", "data:image/png;base64,Tk9WTw==");
+    expect(screen.getByLabelText("Pix copia e cola")).toHaveValue("00020126novo");
+    expect(api).toHaveBeenCalledWith("/checkout/9/pix");
+  });
+
+  it('se o QR falhar, avisa e deixa tentar de novo', async () => {
+    let tentativas = 0;
+    servidor(base, {
+      "/checkout/9/pix": () => (++tentativas === 1
+        ? Promise.reject(new ApiError(502, "O QR Code ainda não ficou pronto. Tente de novo em alguns segundos."))
+        : Promise.resolve({ pix })),
+    });
+    abrir();
+
+    expect(await screen.findByText("O QR Code ainda não ficou pronto. Tente de novo em alguns segundos.")).toBeInTheDocument();
+    expect(screen.getByText("O QR Code ainda não está pronto.")).toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" })));
+
+    expect(await screen.findByAltText("QR Code Pix para pagamento")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
+    expect(tentativas).toBe(2);
+  });
+
+  it('com o QR vindo da compra não pede de novo; cartão e pedido pago não pedem QR', async () => {
+    servidor(base);
+    abrir({ cobranca: base, pix });
+    expect(screen.getByAltText("QR Code Pix para pagamento")).toBeInTheDocument();
+    expect(api).not.toHaveBeenCalledWith("/checkout/9/pix");
+  });
+
   it('mostra carregando enquanto busca o pedido', () => {
     api.mockImplementation(respostas({}));
     abrir();
@@ -61,10 +96,10 @@ describe('PaginaPagamento', () => {
     Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
     document.execCommand = vi.fn();
     const cobranca = { ...base, pix_copia_cola: "00020126pedido" };
-    servidor(cobranca);
+    servidor(cobranca, { "/checkout/9/pix": () => Promise.reject(new ApiError(502, "O QR Code ainda não ficou pronto.")) });
     abrir({ cobranca, pix: null });
 
-    expect(screen.getByText("Use o código copia e cola abaixo para pagar.")).toBeInTheDocument();
+    expect(await screen.findByText("Use o código copia e cola abaixo para pagar.")).toBeInTheDocument();
     expect(screen.getByLabelText("Pix copia e cola")).toHaveValue("00020126pedido");
     expect(screen.queryByText(/Válido até/)).toBeNull();
 

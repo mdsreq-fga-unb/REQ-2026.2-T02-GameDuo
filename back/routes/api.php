@@ -54,6 +54,7 @@ Route::middleware('auth:api')->group(function () {
     // compra de moedas (Asaas) e carteira do cliente
     Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout');
     Route::get('/checkout/{cobranca}', [CheckoutController::class, 'show'])->whereNumber('cobranca');
+    Route::get('/checkout/{cobranca}/pix', [CheckoutController::class, 'pix'])->whereNumber('cobranca')->middleware('throttle:checkout');
     Route::get('/carteira', [CarteiraController::class, 'saldo']);
     Route::get('/carteira/extrato', [CarteiraController::class, 'extrato']);
 

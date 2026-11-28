@@ -452,3 +452,10 @@
     padding: 20px 16px;
   }
 }
+
+/* achado 46: aviso e botão para buscar o QR Code de novo */
+.pay-qr-retry {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}

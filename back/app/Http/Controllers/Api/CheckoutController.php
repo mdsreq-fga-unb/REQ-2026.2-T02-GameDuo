@@ -64,4 +64,26 @@ class CheckoutController extends Controller
             'cobranca' => $cobranca->resumo(),
         ]);
     }
+
+    // Achado 46: busca de novo o QR Code de um Pix pendente (pedido reaberto ou QR que falhou na compra)
+    public function pix(Request $request, Cobranca $cobranca): JsonResponse
+    {
+        if (! $this->service->pertenceA($cobranca, $request->user())) {
+            return response()->json(['message' => 'Cobrança não encontrada.'], 404);
+        }
+
+        if ($cobranca->forma !== 'pix' || $cobranca->status !== Cobranca::PENDENTE || blank($cobranca->asaas_id)) {
+            return response()->json(['message' => 'Este pedido não está aguardando pagamento por Pix.'], 409);
+        }
+
+        try {
+            $pix = $this->service->pix($cobranca);
+        } catch (RequestException|ConnectionException|RespostaInvalidaDoAsaas $exception) {
+            report($exception);
+
+            return response()->json(['message' => 'O QR Code ainda não ficou pronto. Tente de novo em alguns segundos.'], 502);
+        }
+
+        return response()->json(['cobranca' => $cobranca->fresh()->resumo(), 'pix' => $pix]);
+    }
 }

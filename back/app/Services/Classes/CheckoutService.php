@@ -4,6 +4,8 @@ namespace App\Services\Classes;
 
 use App\Models\Cobranca;
 use App\Models\Usuario;
+use App\Exceptions\RespostaInvalidaDoAsaas;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -52,23 +54,46 @@ class CheckoutService
             'link_pagamento' => $pagamento['invoiceUrl'] ?? null,
         ]);
 
-        // se o QR falhar, a cobrança já tem o id do Asaas e a reconciliação cuida dela
-        $pix = $forma === 'pix' ? $this->asaas->qrCodePix($pagamento['id']) : null;
-        if ($pix) {
-            $cobranca->update(['pix_copia_cola' => $pix['payload'] ?? null]);
-        }
+        // Achado 46: a cobrança já existe no Asaas. Se o QR falhar agora, a compra segue sem ele e a
+        // tela do pedido busca de novo (pix() abaixo), em vez de deixar uma cobrança pendente sem como pagar.
+        $pix = $forma === 'pix' ? $this->tentarPix($cobranca, $pagamento['dueDate'] ?? null) : null;
 
         return [
             'cobranca' => $cobranca->resumo(),
-            'pix' => $pix ? [
-                'qrcode' => $pix['encodedImage'],
-                'copia_cola' => $pix['payload'],
-                // ponto 27: o QR do Asaas vale um ano, mas a cobrança vence no dueDate
-                'expira_em' => Carbon::parse(
-                    $pagamento['dueDate'] ?? now()->addDays(config('asaas.vencimento_dias'))->toDateString(),
-                    config('gameduo.fuso'),
-                )->endOfDay()->toIso8601String(),
-            ] : null,
+            'pix' => $pix,
+        ];
+    }
+
+    // QR Code de uma cobrança Pix pendente (tela do pedido reaberta ou QR que falhou na compra).
+    // Erro do Asaas sobe para o controller responder 502.
+    public function pix(Cobranca $cobranca): array
+    {
+        return $this->montarPix($cobranca, $this->asaas->qrCodePix($cobranca->asaas_id), null);
+    }
+
+    private function tentarPix(Cobranca $cobranca, ?string $vencimento): ?array
+    {
+        try {
+            return $this->montarPix($cobranca, $this->asaas->qrCodePix($cobranca->asaas_id), $vencimento);
+        } catch (RequestException|ConnectionException|RespostaInvalidaDoAsaas $exception) {
+            report($exception);
+
+            return null;
+        }
+    }
+
+    private function montarPix(Cobranca $cobranca, array $qr, ?string $vencimento): array
+    {
+        $cobranca->update(['pix_copia_cola' => $qr['payload']]);
+
+        return [
+            'qrcode' => $qr['encodedImage'] ?? null,
+            'copia_cola' => $qr['payload'],
+            // ponto 27: o QR do Asaas vale um ano, mas a cobrança vence no dueDate (o mesmo enviado na criação)
+            'expira_em' => Carbon::parse(
+                $vencimento ?? $cobranca->created_at->copy()->addDays(config('asaas.vencimento_dias'))->toDateString(),
+                config('gameduo.fuso'),
+            )->endOfDay()->toIso8601String(),
         ];
     }
 
