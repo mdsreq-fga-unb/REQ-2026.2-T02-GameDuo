@@ -25,4 +25,13 @@ describe('Header', () => {
     expect(sair).toHaveBeenCalledOnce();
     expect(screen.getByTestId("destino")).toHaveTextContent("/|");
   });
+
+  // ponto 17: a administração não compra nem contrata
+  it('o admin não vê saldo de moedas nem Sessões', () => {
+    useAuth.mockReturnValue({ usuario: { nome: "Ciro", nickname: "Admin", prestador: false, role: "admin" }, sair: vi.fn() });
+    renderizar(<Header />, { rota: "/admin", caminho: "/admin" });
+
+    expect(screen.getByRole("button", { name: "Painel Admin" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sessões" })).toBeNull();
+  });
 });

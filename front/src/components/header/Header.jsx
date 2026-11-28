@@ -34,9 +34,10 @@ function Header() {
               <Avatar initials={iniciais(usuario.nickname || usuario.nome)} size="small" />
               <span><b>{ehAdmin ? `${usuario.nickname} (Administrador)` : usuario.nome}</b><small>@{usuario.nickname}{ehAdmin ? " · administração" : ""}{usuario.prestador ? " · prestador" : ""}</small></span>
             </button>
-            <CoinBalance />
+            {/* ponto 17: a conta de administração não compra nem contrata */}
+            {!ehAdmin && <CoinBalance />}
             {ehAdmin && <Button variant="ghost" onClick={() => navigate("/admin")}>Painel Admin</Button>}
-            <Button variant="ghost" onClick={() => navigate("/contratacoes")}>Sessões</Button>
+            {!ehAdmin && <Button variant="ghost" onClick={() => navigate("/contratacoes")}>Sessões</Button>}
             {usuario.prestador && <Button variant="ghost" onClick={() => navigate("/minhas-ofertas")}>Minhas ofertas</Button>}
             <Button variant="link" onClick={() => setConfirmandoSaida(true)}>Sair</Button>
           </>
