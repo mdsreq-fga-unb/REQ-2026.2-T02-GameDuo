@@ -32,11 +32,17 @@ class CheckoutController extends Controller
             // RequestException: o Asaas respondeu com erro. ConnectionException: nem chegou (rede, SSL, timeout)
             report($exception);
 
+            // F17: a mensagem é nossa; o texto do gateway fica só no log
+            if ($exception instanceof RequestException
+                && in_array('invalid_cpfCnpj', (array) $exception->response->json('errors.*.code'), true)) {
+                return response()->json([
+                    'message' => 'Confira os campos destacados.',
+                    'errors' => ['cpf' => ['O CPF não foi aceito pelo meio de pagamento. Confira os números.']],
+                ], 422);
+            }
+
             return response()->json([
                 'message' => 'Não foi possível gerar o pagamento agora. Tente novamente.',
-                'detalhes' => $exception instanceof RequestException
-                    ? $exception->response->json('errors.*.description')
-                    : null,
             ], 502);
         }
 

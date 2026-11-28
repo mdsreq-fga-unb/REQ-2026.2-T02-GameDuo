@@ -7,10 +7,12 @@ use App\Jobs\CreditarMoedas;
 use App\Models\Cobranca;
 use App\Models\WebhookRecebido;
 use App\Services\Classes\SaqueService;
+use App\Support\Alertas;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 // Grava o aviso, despacha o job e responde 200 na hora. Não credita nada dentro do request:
 // se der erro no meio, o Asaas considera falha e reenvia.
@@ -65,7 +67,16 @@ class AsaasWebhookController extends Controller
             return;
         }
 
-        $cobranca = Cobranca::where('asaas_id', $request->input('payment.id'))->first();
+        $cobranca = $this->cobrancaDoAviso((array) $request->input('payment', []));
+
+        // F6: pagamento aprovado que não é de nenhuma cobrança nossa precisa de olhos humanos
+        if (! $cobranca && in_array($evento, self::PAGAMENTO_APROVADO, true)) {
+            $id = (string) $request->input('payment.id');
+            Alertas::admin("pagamento-sem-cobranca:{$id}", 'Pagamento recebido sem cobrança no GameDuo', [
+                "Pagamento {$id} no Asaas, evento {$evento}.",
+                'Confira no painel do Asaas de quem é e se precisa de crédito manual ou estorno.',
+            ]);
+        }
 
         if ($cobranca && in_array($evento, self::PAGAMENTO_APROVADO, true)) {
             CreditarMoedas::dispatch($cobranca->id);
@@ -74,5 +85,21 @@ class AsaasWebhookController extends Controller
                 ->where('status', Cobranca::PENDENTE)
                 ->update(['status' => self::STATUS_POR_EVENTO[$evento]]);
         }
+    }
+
+    // Pelo id do Asaas; se a resposta da criação se perdeu, pela nossa referência (F6).
+    // O id gravado aqui é só um ponteiro: o crédito confere tudo na API do Asaas (ponto 26).
+    private function cobrancaDoAviso(array $pagamento): ?Cobranca
+    {
+        $id = (string) ($pagamento['id'] ?? '');
+        $cobranca = $id !== '' ? Cobranca::where('asaas_id', $id)->first() : null;
+        $referencia = (string) ($pagamento['externalReference'] ?? '');
+
+        if (! $cobranca && $id !== '' && Str::isUuid($referencia)) {
+            $cobranca = Cobranca::where('referencia', $referencia)->whereNull('asaas_id')->first();
+            $cobranca?->update(['asaas_id' => $id]);
+        }
+
+        return $cobranca;
     }
 }

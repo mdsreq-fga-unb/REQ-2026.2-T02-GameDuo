@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\AlertaAdminMail;
 use App\Models\Cobranca;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Tests\CriaTabelasDoSupabase;
 use Tests\TestCase;
 
@@ -126,7 +128,8 @@ class CheckoutTest extends TestCase
             ->assertJsonValidationErrors(['pacote', 'forma']);
     }
 
-    public function test_erro_no_asaas_nao_grava_cobranca(): void
+    // F17: a mensagem é nossa, presa ao campo; o texto do gateway fica só no log
+    public function test_cpf_recusado_pelo_asaas_volta_no_campo_sem_gravar_cobranca(): void
     {
         Http::fake([
             'asaas.teste/v3/customers' => Http::response([
@@ -136,10 +139,116 @@ class CheckoutTest extends TestCase
 
         $this->withToken($this->tokenDe('jogador@gameduo.com'))
             ->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix', 'cpf' => '11111111111'])
-            ->assertStatus(502)
-            ->assertJsonPath('detalhes.0', 'O CPF informado é inválido.');
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['cpf' => 'O CPF não foi aceito pelo meio de pagamento. Confira os números.'])
+            ->assertJsonMissingPath('detalhes');
 
         $this->assertDatabaseCount('Cobranca', 0);
+    }
+
+    public function test_outro_erro_do_asaas_nao_repassa_a_mensagem_dele(): void
+    {
+        Http::fake([
+            'asaas.teste/v3/customers' => Http::response(['id' => 'cus_1']),
+            'asaas.teste/v3/payments' => Http::response(['errors' => [['code' => 'x', 'description' => 'Texto interno do gateway']]], 400),
+        ]);
+
+        $resposta = $this->withToken($this->tokenDe('jogador@gameduo.com'))
+            ->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix', 'cpf' => '52998224725'])
+            ->assertStatus(502);
+
+        $this->assertStringNotContainsString('Texto interno', $resposta->getContent());
+        $this->assertDatabaseCount('Cobranca', 0);
+    }
+
+    // F6: sem resposta do Asaas a cobrança pode existir lá; fica registrada e um pagamento vira alerta
+    public function test_cobranca_sem_resposta_fica_registrada_e_aviso_acha_pela_referencia(): void
+    {
+        Mail::fake();
+        config(['asaas.webhook_token' => 'segredo']);
+        Http::fake([
+            'asaas.teste/v3/customers' => Http::response(['id' => 'cus_1']),
+            'asaas.teste/v3/payments' => fn () => throw new ConnectionException('timeout'),
+        ]);
+
+        $this->withToken($this->tokenDe('jogador@gameduo.com'))
+            ->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix', 'cpf' => '52998224725'])
+            ->assertStatus(502);
+        $cobranca = Cobranca::sole();
+        $this->assertSame(Cobranca::CANCELADA, $cobranca->status);
+        $this->assertNull($cobranca->asaas_id);
+
+        Http::fake(['asaas.teste/v3/payments/pay_9' => Http::response([
+            'id' => 'pay_9', 'status' => 'RECEIVED', 'value' => 50, 'externalReference' => $cobranca->referencia,
+        ])]);
+        $this->withHeader('asaas-access-token', 'segredo')->postJson('/api/webhooks/asaas', [
+            'id' => 'evt_1', 'event' => 'PAYMENT_RECEIVED', 'payment' => ['id' => 'pay_9', 'externalReference' => $cobranca->referencia],
+        ])->assertOk();
+
+        $this->assertSame('pay_9', $cobranca->fresh()->asaas_id);
+        $this->assertDatabaseCount('MovimentoMoeda', 0);
+        Mail::assertSent(AlertaAdminMail::class);
+    }
+
+    public function test_falha_no_qrcode_deixa_a_cobranca_com_o_id_do_asaas(): void
+    {
+        Http::fake([
+            'asaas.teste/v3/customers' => Http::response(['id' => 'cus_1']),
+            'asaas.teste/v3/payments' => Http::response(['id' => 'pay_1', 'customer' => 'cus_1']),
+            'asaas.teste/v3/payments/pay_1/pixQrCode' => Http::response([], 500),
+        ]);
+
+        $this->withToken($this->tokenDe('jogador@gameduo.com'))
+            ->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix', 'cpf' => '52998224725'])
+            ->assertStatus(502);
+
+        $this->assertDatabaseHas('Cobranca', ['asaas_id' => 'pay_1', 'status' => Cobranca::PENDENTE]);
+    }
+
+    public function test_aviso_de_pagamento_sem_cobranca_alerta_a_administracao(): void
+    {
+        Mail::fake();
+        config(['asaas.webhook_token' => 'segredo']);
+
+        $this->withHeader('asaas-access-token', 'segredo')->postJson('/api/webhooks/asaas', [
+            'id' => 'evt_1', 'event' => 'PAYMENT_RECEIVED', 'payment' => ['id' => 'pay_orfao', 'externalReference' => '7f1c2a1e-0000-4000-8000-00000000abcd'],
+        ])->assertOk();
+
+        $this->assertDatabaseCount('MovimentoMoeda', 0);
+        Mail::assertSent(AlertaAdminMail::class, fn ($mail) => str_contains($mail->render(), 'pay_orfao'));
+    }
+
+    // ponto 21: o cliente guardado não existe na conta Asaas atual (troca de conta)
+    public function test_cliente_inexistente_no_asaas_e_recriado_com_o_cpf(): void
+    {
+        $this->criarCobrancaAntiga();
+        Http::fake([
+            'asaas.teste/v3/customers' => Http::response(['id' => 'cus_novo']),
+            'asaas.teste/v3/payments' => Http::sequence()
+                ->push(['errors' => [['code' => 'invalid_customer', 'description' => 'Cliente inválido']]], 400)
+                ->push(['id' => 'pay_2', 'customer' => 'cus_novo'])
+                ->push(['errors' => [['code' => 'invalid_customer', 'description' => 'Cliente inválido']]], 400),
+        ]);
+        $token = $this->tokenDe('jogador@gameduo.com');
+
+        $this->withToken($token)->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'cartao', 'cpf' => '52998224725'])
+            ->assertCreated();
+        $this->assertDatabaseHas('Cobranca', ['asaas_id' => 'pay_2', 'asaas_cliente_id' => 'cus_novo']);
+
+        Cobranca::where('asaas_id', 'pay_2')->delete();
+        $this->withToken($token)->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'cartao'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['cpf' => 'Informe o CPF para continuar a compra.']);
+        $this->assertDatabaseCount('Cobranca', 1);
+    }
+
+    private function criarCobrancaAntiga(): void
+    {
+        Cobranca::create([
+            'email' => 'jogador@gameduo.com', 'pacote' => 'basico', 'moedas' => 50, 'valor' => 50, 'forma' => 'pix',
+            'status' => Cobranca::PAGA, 'referencia' => '7f1c2a1e-0000-4000-8000-000000000099',
+            'asaas_id' => 'pay_antigo', 'asaas_cliente_id' => 'cus_da_conta_antiga',
+        ]);
     }
 
     public function test_falha_de_conexao_com_o_asaas_responde_502(): void
