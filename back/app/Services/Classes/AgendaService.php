@@ -46,7 +46,10 @@ class AgendaService
 
             foreach ($agenda->get($data->dayOfWeek, collect()) as $intervalo) {
                 $inicio = $data->copy()->setTimeFromTimeString($intervalo->inicio)->utc();
-                $limite = $data->copy()->setTimeFromTimeString($intervalo->fim)->utc();
+                // O8: fim 00:00 é a meia-noite que encerra o dia
+                $limite = $intervalo->fim === '00:00'
+                    ? $data->copy()->addDay()->startOfDay()->utc()
+                    : $data->copy()->setTimeFromTimeString($intervalo->fim)->utc();
 
                 while ($inicio->copy()->addMinutes($oferta->duracao)->lte($limite)) {
                     $fim = $inicio->copy()->addMinutes($oferta->duracao);

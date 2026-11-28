@@ -21,10 +21,22 @@ class AgendaRequest extends FormRequest
             'intervalos' => ['present', 'array', 'max:70'],
             'intervalos.*.dia' => ['required', 'integer', 'between:0,6'],
             'intervalos.*.inicio' => ['required', 'date_format:H:i'],
-            'intervalos.*.fim' => ['required', 'date_format:H:i', 'after:intervalos.*.inicio'],
+            'intervalos.*.fim' => ['required', 'date_format:H:i'],
         ];
     }
 
+    // O8: "00:00" no fim quer dizer meia-noite, o fim do dia (24:00)
+    public static function minutosDoFim(string $fim): int
+    {
+        return $fim === '00:00' ? 1440 : self::minutos($fim);
+    }
+
+    private static function minutos(string $hora): int
+    {
+        return (int) substr($hora, 0, 2) * 60 + (int) substr($hora, 3);
+    }
+
+    // T3 / achado 38: cada erro aponta o intervalo (intervalos.N) e diz os horários envolvidos
     public function after(): array
     {
         return [function (Validator $validator) {
@@ -33,16 +45,26 @@ class AgendaRequest extends FormRequest
             }
 
             $duracao = $this->route('oferta')->duracao;
-            $minutos = fn (string $hora) => (int) substr($hora, 0, 2) * 60 + (int) substr($hora, 3);
+            $faixa = fn (array $i) => "{$i['inicio']}–{$i['fim']}";
 
-            foreach (collect($this->input('intervalos'))->groupBy('dia') as $dia => $doDia) {
+            foreach (collect($this->input('intervalos'))->groupBy('dia', true) as $dia => $doDia) {
+                $nomeDia = self::DIAS[$dia];
                 $anterior = null;
-                foreach ($doDia->sortBy('inicio') as $atual) {
-                    if ($anterior && $atual['inicio'] < $anterior['fim']) {
-                        $validator->errors()->add('intervalos', 'Há horários sobrepostos no dia: '.self::DIAS[$dia].'.');
+
+                foreach ($doDia->sortBy(fn ($i) => self::minutos($i['inicio'])) as $indice => $atual) {
+                    $inicio = self::minutos($atual['inicio']);
+                    $fim = self::minutosDoFim($atual['fim']);
+
+                    if ($fim <= $inicio) {
+                        $validator->errors()->add("intervalos.{$indice}.fim", "{$nomeDia} {$faixa($atual)}: o fim deve ser depois do início (para ir até a meia-noite, use 00:00).");
+
+                        continue;
                     }
-                    if ($minutos($atual['fim']) - $minutos($atual['inicio']) < $duracao) {
-                        $validator->errors()->add('intervalos', "Cada intervalo precisa ter pelo menos {$duracao} minutos, a duração da oferta.");
+                    if ($fim - $inicio < $duracao) {
+                        $validator->errors()->add("intervalos.{$indice}", "{$nomeDia} {$faixa($atual)}: tem menos que os {$duracao} minutos da oferta.");
+                    }
+                    if ($anterior && $inicio < self::minutosDoFim($anterior['fim'])) {
+                        $validator->errors()->add("intervalos.{$indice}", "{$nomeDia}: {$faixa($atual)} cruza com {$faixa($anterior)}.");
                     }
                     $anterior = $atual;
                 }
@@ -54,7 +76,6 @@ class AgendaRequest extends FormRequest
     {
         return [
             'intervalos.*.inicio.*' => 'Informe o início no formato HH:MM.',
-            'intervalos.*.fim.after' => 'O fim do intervalo deve ser depois do início.',
             'intervalos.*.fim.*' => 'Informe o fim no formato HH:MM.',
         ];
     }

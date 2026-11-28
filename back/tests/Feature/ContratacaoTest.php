@@ -112,6 +112,18 @@ class ContratacaoTest extends TestCase
         $this->contratar('bia@gameduo.com', inicio: $ultima)->assertConflict();
     }
 
+    // O8: fim 00:00 é a meia-noite; a vaga das 23h existe
+    public function test_intervalo_pode_ir_ate_a_meia_noite(): void
+    {
+        $this->agenda($this->oferta, [['dia' => 0, 'inicio' => '23:00', 'fim' => '00:00']])->assertOk();
+
+        $this->getJson("/api/ofertas/{$this->oferta->id}/vagas")
+            ->assertJsonCount(2, 'vagas')
+            ->assertJsonPath('vagas.0.inicio', '2026-11-30T02:00:00.000000Z')
+            ->assertJsonPath('vagas.0.fim', '2026-11-30T03:00:00.000000Z');
+        $this->contratar(inicio: '2026-11-30T02:00:00Z')->assertCreated();
+    }
+
     public function test_vagas_nao_incluem_horarios_passados(): void
     {
         $this->agenda($this->oferta, [['dia' => 1, 'inicio' => '09:00', 'fim' => '11:00']])->assertOk();
@@ -124,13 +136,16 @@ class ContratacaoTest extends TestCase
 
     public function test_agenda_recusa_sobreposicao_intervalo_curto_e_outro_dono(): void
     {
+        // T3 / achado 38: o erro aponta o intervalo e diz os horários
         $this->agenda($this->oferta, [
             ['dia' => 2, 'inicio' => '09:00', 'fim' => '11:00'],
             ['dia' => 2, 'inicio' => '10:30', 'fim' => '12:00'],
-        ])->assertJsonValidationErrors('intervalos');
+        ])->assertJsonValidationErrors(['intervalos.1' => 'terça: 10:30–12:00 cruza com 09:00–11:00.']);
 
-        $this->agenda($this->oferta, [['dia' => 2, 'inicio' => '09:00', 'fim' => '09:30']])->assertJsonValidationErrors('intervalos');
-        $this->agenda($this->oferta, [['dia' => 2, 'inicio' => '11:00', 'fim' => '09:00']])->assertUnprocessable();
+        $this->agenda($this->oferta, [['dia' => 2, 'inicio' => '09:00', 'fim' => '09:30']])
+            ->assertJsonValidationErrors(['intervalos.0' => 'terça 09:00–09:30: tem menos que os 60 minutos da oferta.']);
+        $this->agenda($this->oferta, [['dia' => 2, 'inicio' => '11:00', 'fim' => '09:00']])
+            ->assertJsonValidationErrors(['intervalos.0.fim']);
 
         $this->criarUsuario('outro@gameduo.com', prestador: true);
         $this->como('outro@gameduo.com')

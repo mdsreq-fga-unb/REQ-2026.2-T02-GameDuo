@@ -48,7 +48,9 @@ function PaginaAgenda() {
       setIntervalos(data.intervalos);
       setFeedback({ kind: "success", text: data.message });
     } catch (err) {
-      setFeedback({ kind: "error", text: Object.values(errosPorCampo(err))[0] ?? err.message });
+      // achado 38: mostra todos os problemas, cada um com o dia e os horários
+      const mensagens = [...new Set(Object.values(errosPorCampo(err)))];
+      setFeedback({ kind: "error", text: mensagens.length ? mensagens.join(" ") : err.message });
     } finally {
       setEnviando(false);
     }
