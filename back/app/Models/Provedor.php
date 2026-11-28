@@ -86,6 +86,16 @@ class Provedor extends Model
   }
 
   // RF04: perfil de prestação, sem dados de recebimento
+  // RN05 / achado 44: sem o perfil completo o prestador não publica nem abre agenda
+  public function perfilCompleto(): bool
+  {
+    return filled($this->apresentacao)
+      && ! empty($this->jogos)
+      && ! empty($this->modalidades)
+      && ! empty($this->formatos)
+      && ! empty($this->idiomas);
+  }
+
   public function perfil(): array
   {
     return [

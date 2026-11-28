@@ -67,6 +67,19 @@ class OfertaTest extends TestCase
         $this->postJson('/api/ofertas', $this->oferta)->assertUnauthorized();
     }
 
+    // RN05 / achado 44: conta de prestador antiga, sem perfil, não publica nem abre agenda
+    public function test_prestador_sem_perfil_completo_nao_publica(): void
+    {
+        $this->criarUsuario('antigo@gameduo.com', prestador: true, perfil: false);
+        $oferta = $this->criarOfertaDo('antigo@gameduo.com');
+        $this->withToken($this->tokenDe('antigo@gameduo.com'));
+
+        $this->postJson('/api/ofertas', $this->oferta)->assertForbidden()->assertJsonPath('completar_perfil', true);
+        $this->putJson("/api/ofertas/{$oferta->id}", $this->oferta)->assertForbidden();
+        $this->putJson("/api/ofertas/{$oferta->id}/agenda", ['intervalos' => [['dia' => 2, 'inicio' => '09:00', 'fim' => '11:00']]])->assertForbidden();
+        $this->deleteJson("/api/ofertas/{$oferta->id}")->assertOk();
+    }
+
     public function test_valida_campos_da_oferta(): void
     {
         $this->withToken($this->tokenDe('coach@gameduo.com'))

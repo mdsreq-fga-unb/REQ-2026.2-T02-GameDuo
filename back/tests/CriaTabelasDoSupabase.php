@@ -16,7 +16,8 @@ trait CriaTabelasDoSupabase
         assert(Schema::hasTable('Usuario') && Schema::hasTable('Provedor'));
     }
 
-    protected function criarUsuario(string $email, bool $prestador = false): Usuario
+    // prestador nasce com o perfil completo (RN05); $perfil = false simula a conta antiga
+    protected function criarUsuario(string $email, bool $prestador = false, bool $perfil = true): Usuario
     {
         $usuario = Usuario::create([
             'email' => $email,
@@ -26,7 +27,10 @@ trait CriaTabelasDoSupabase
         ]);
 
         if ($prestador) {
-            Provedor::create(['email' => $email, 'dados' => 'pix@teste.com']);
+            Provedor::create(['email' => $email, 'dados' => 'pix@teste.com', ...($perfil ? [
+                'apresentacao' => 'Coach', 'jogos' => [['jogo' => 'Counter-Strike 2', 'nivel' => 'Faceit 10']],
+                'modalidades' => ['Coaching'], 'formatos' => ['Individual'], 'idiomas' => ['Português'],
+            ] : [])]);
         }
 
         return $usuario;

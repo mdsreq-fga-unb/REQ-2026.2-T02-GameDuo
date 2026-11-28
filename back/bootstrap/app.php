@@ -25,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'prestador' => \App\Http\Middleware\GarantirPrestador::class,
+            'perfil.completo' => \App\Http\Middleware\GarantirPerfilCompleto::class,
             'asaas.webhook' => \App\Http\Middleware\VerificaTokenAsaas::class,
             'admin' => \App\Http\Middleware\GarantirAdmin::class,
         ]);

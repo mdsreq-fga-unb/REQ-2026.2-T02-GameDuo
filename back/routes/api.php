@@ -73,10 +73,10 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/saques', [SaqueController::class, 'index']);
         Route::post('/saques', [SaqueController::class, 'store'])->middleware('throttle:saque');
         Route::get('/ofertas/{oferta}/agenda', [AgendaController::class, 'show'])->whereNumber('oferta');
-        Route::put('/ofertas/{oferta}/agenda', [AgendaController::class, 'update'])->whereNumber('oferta');
+        Route::put('/ofertas/{oferta}/agenda', [AgendaController::class, 'update'])->whereNumber('oferta')->middleware('perfil.completo');
         Route::get('/minhas-ofertas', [OfertaController::class, 'minhas']);
-        Route::post('/ofertas', [OfertaController::class, 'store']);
-        Route::put('/ofertas/{oferta}', [OfertaController::class, 'update'])->whereNumber('oferta');
+        Route::post('/ofertas', [OfertaController::class, 'store'])->middleware('perfil.completo');
+        Route::put('/ofertas/{oferta}', [OfertaController::class, 'update'])->whereNumber('oferta')->middleware('perfil.completo');
         Route::delete('/ofertas/{oferta}', [OfertaController::class, 'destroy'])->whereNumber('oferta');
     });
 
