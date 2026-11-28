@@ -56,6 +56,19 @@ class OfertaController extends Controller
 
         abort_unless($oferta->ativa(), 409, 'Esta oferta foi encerrada.');
 
+        // O-duração: a duração nova precisa caber em cada intervalo da agenda, senão a oferta
+        // ficaria sem vagas sem ninguém saber
+        $duracao = (int) $request->validated('duracao');
+        $curtos = $oferta->agenda()->get()->filter(fn ($i) => \App\Http\Requests\AgendaRequest::minutosDoFim($i->fim)
+            - ((int) substr($i->inicio, 0, 2) * 60 + (int) substr($i->inicio, 3)) < $duracao);
+        if ($curtos->isNotEmpty()) {
+            $dias = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+            $lista = $curtos->map(fn ($i) => "{$dias[$i->dia]} {$i->inicio}–{$i->fim}")->implode(', ');
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'duracao' => "A agenda tem intervalos menores que {$duracao} minutos ({$lista}). Ajuste a agenda antes de aumentar a duração.",
+            ]);
+        }
+
         $oferta = $this->service->atualizar($oferta, $request->validated());
 
         return response()->json([

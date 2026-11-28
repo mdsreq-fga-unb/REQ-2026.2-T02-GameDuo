@@ -12,8 +12,12 @@ class OfertaRequest extends FormRequest
 
     public const MODALIDADES = ['Coaching', 'Duo'];
 
+    // O14: na edição, quem não é dono recebe 403 antes da validação (antes vinha 422)
     public function authorize(): bool
     {
+        $oferta = $this->route('oferta');
+        abort_if($oferta && $oferta->email !== $this->user()?->email, 403, 'Você só pode alterar as suas próprias ofertas.');
+
         return true;
     }
 

@@ -514,4 +514,26 @@ class ContratacaoTest extends TestCase
 
         $this->como('coach@gameduo.com')->getJson('/api/carteira')->assertJsonPath('recebimentos.a_receber', 2.1);
     }
+
+    // O14 / RF14 crit. 5: outro prestador recebe 403 mesmo com corpo inválido; terceiro, 404
+    public function test_dono_e_participante_sao_conferidos_antes_da_validacao(): void
+    {
+        $this->criarUsuario('outro@gameduo.com', prestador: true);
+        $this->como('outro@gameduo.com')->putJson("/api/ofertas/{$this->oferta->id}/agenda", ['intervalos' => 'lixo'])->assertForbidden();
+        $this->como('outro@gameduo.com')->putJson("/api/ofertas/{$this->oferta->id}", [])->assertForbidden();
+
+        $id = $this->contratar()->json('contratacao.id');
+        $this->como('bia@gameduo.com')->postJson("/api/contratacoes/{$id}/resultado", [])->assertNotFound();
+    }
+
+    // aumentar a duração além dos intervalos da agenda é recusado com os intervalos citados
+    public function test_duracao_nova_precisa_caber_na_agenda(): void
+    {
+        $corpo = ['titulo' => 'Treino de mira', 'descricao' => 'Treino.', 'jogo' => 'Counter-Strike 2', 'modalidade' => 'Coaching',
+            'preco' => 85, 'comunicacao' => 'Discord', 'contato' => 'coach#1', 'condicoes' => 'Microfone.'];
+
+        $this->como('coach@gameduo.com')->putJson("/api/ofertas/{$this->oferta->id}", [...$corpo, 'duracao' => 180])
+            ->assertJsonValidationErrors(['duracao' => 'A agenda tem intervalos menores que 180 minutos (terça 09:00–11:00). Ajuste a agenda antes de aumentar a duração.']);
+        $this->como('coach@gameduo.com')->putJson("/api/ofertas/{$this->oferta->id}", [...$corpo, 'duracao' => 120])->assertOk();
+    }
 }

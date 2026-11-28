@@ -8,8 +8,11 @@ use Illuminate\Validation\Rule;
 
 class ResultadoRequest extends FormRequest
 {
+    // O14: quem não participa da contratação recebe 404 antes da validação
     public function authorize(): bool
     {
+        abort_if($this->route('contratacao')?->papelDe($this->user()) === null, 404, 'Contratação não encontrada.');
+
         return true;
     }
 

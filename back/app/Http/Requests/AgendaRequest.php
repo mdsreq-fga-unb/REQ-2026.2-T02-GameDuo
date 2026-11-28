@@ -9,8 +9,11 @@ class AgendaRequest extends FormRequest
 {
     private const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
+    // O14 / RF14 crit. 5: outro prestador recebe 403 antes da validação
     public function authorize(): bool
     {
+        abort_unless($this->route('oferta')?->email === $this->user()?->email, 403, 'Você só pode alterar as suas próprias ofertas.');
+
         return true;
     }
 
