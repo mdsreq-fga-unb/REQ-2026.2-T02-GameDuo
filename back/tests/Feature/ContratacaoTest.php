@@ -366,11 +366,13 @@ class ContratacaoTest extends TestCase
     public function test_dados_sigilosos_nao_aparecem_em_respostas_publicas(): void
     {
         Provedor::find('coach@gameduo.com')->update(['cpf_titular' => '52998224725', 'tipo_chave' => 'EMAIL']);
+        // T5: nome distinto, para o teste conseguir notar se ele vazar (achado 33 / S2)
+        Usuario::whereKey('coach@gameduo.com')->update(['nome' => 'Nome Real Do Coach']);
         $codigo = Provedor::find('coach@gameduo.com')->codigo;
 
         foreach (['/api/ofertas', "/api/ofertas/{$this->oferta->id}", "/api/prestadores/{$codigo}"] as $rota) {
             $corpo = $this->getJson($rota)->assertOk()->getContent();
-            foreach (['coach@gameduo.com', 'pix@teste.com', '52998224725', 'coach#1'] as $segredo) {
+            foreach (['coach@gameduo.com', 'pix@teste.com', '52998224725', 'coach#1', 'Nome Real Do Coach'] as $segredo) {
                 $this->assertStringNotContainsString($segredo, $corpo, $rota);
             }
         }

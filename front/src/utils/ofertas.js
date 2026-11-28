@@ -9,7 +9,7 @@ export function iniciais(texto = "") {
 }
 
 export function paraCard(oferta) {
-  const nickname = oferta.prestador?.nickname || oferta.prestador?.nome || "prestador";
+  const nickname = oferta.prestador?.nickname || "prestador";
   return {
     id: oferta.id,
     title: oferta.titulo,

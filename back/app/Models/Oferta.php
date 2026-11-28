@@ -78,8 +78,8 @@ class Oferta extends Model
       "comunicacao" => $this->comunicacao,
       "condicoes" => $this->condicoes,
       "prestador" => [
+        // achado 33 / S2: rota pública mostra só o nickname, nunca o nome real
         "codigo" => $this->usuario?->provedor?->codigo,
-        "nome" => $this->usuario?->nome,
         "nickname" => $this->usuario?->nickname,
       ],
     ];
