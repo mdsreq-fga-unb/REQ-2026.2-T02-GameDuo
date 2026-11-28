@@ -209,12 +209,20 @@ class ContaTest extends TestCase
     // S13: nickname não se passa pela equipe nem traz símbolos; o antigo pode ser mantido
     public function test_nickname_reservado_ou_com_simbolos_e_recusado(): void
     {
-        foreach (['Suporte GameDuo', 'adm1n_não', 'Administração', '<b>ana</b>'] as $nickname) {
+        // muitas contas seguidas: o limite de cadastros por minuto tem teste próprio
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        foreach (['Suporte GameDuo', 'adm1n_não', 'Administração', '<b>ana</b>', 'TheAdmin', 'SAC_oficial', 'xgameduox', 'Moderador 2'] as $nickname) {
             $this->postJson('/api/usuarios', ['nome' => 'X', 'nickname' => $nickname, 'email' => 'x@gameduo.com', 'senha' => 'Senha-forte-123'])
                 ->assertJsonValidationErrors('nickname');
         }
         $this->postJson('/api/usuarios', ['nome' => 'X', 'nickname' => 'Ana Beatriz_2', 'email' => 'x@gameduo.com', 'senha' => 'Senha-forte-123', 'senha_confirmation' => 'Senha-forte-123'])
             ->assertCreated();
+
+        // R9 (revisão): palavras comuns que só contêm um termo reservado no meio são livres
+        foreach (['BadmintonPro', 'Massacre', 'Sacha', 'Sackboy', 'Isac'] as $n => $nickname) {
+            $this->postJson('/api/usuarios', ['nome' => 'X', 'nickname' => $nickname, 'email' => "livre{$n}@gameduo.com", 'senha' => 'Senha-forte-123', 'senha_confirmation' => 'Senha-forte-123'])
+                ->assertCreated();
+        }
 
         Usuario::whereKey('ana@gameduo.com')->update(['nickname' => 'admin antigo']);
         $this->withToken($this->tokenDe('ana@gameduo.com'))

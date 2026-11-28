@@ -54,16 +54,21 @@ class CadastroUsuarioRequest extends FormRequest
             }
 
             // "adm1n", "supor7e": números que imitam letras contam como letras
-            $simples = strtr(
-                preg_replace('/[^a-z0-9]/', '', mb_strtolower(\Illuminate\Support\Str::ascii($valor))),
+            $simplificar = fn (string $texto) => strtr(
+                preg_replace('/[^a-z0-9]/', '', mb_strtolower(\Illuminate\Support\Str::ascii($texto))),
                 ['0' => 'o', '1' => 'i', '3' => 'e', '4' => 'a', '5' => 's', '7' => 't'],
             );
-            foreach (['admin', 'administra', 'suporte', 'gameduo', 'moderador', 'staff', 'oficial', 'sac'] as $reservado) {
-                if (str_contains($simples, $reservado)) {
-                    $falha('Este nickname é reservado. Escolha outro.');
 
-                    return;
-                }
+            // R9 (revisão): por palavra, não por trecho ("BadmintonPro", "Massacre" e "Isac" são livres).
+            // Palavras: separadores e troca de minúscula para maiúscula ("TheAdmin" → the + admin).
+            $palavras = array_filter(array_map($simplificar, preg_split('/[\s._#-]+|(?<=\p{Ll})(?=\p{Lu})/u', $valor)));
+            $reservado = str_contains($simplificar($valor), 'gameduo')
+                || collect($palavras)->contains(fn (string $palavra) => $palavra === 'sac'
+                    || collect(['admin', 'administra', 'suporte', 'moderador', 'staff', 'oficial'])
+                        ->contains(fn (string $termo) => str_starts_with($palavra, $termo) || str_ends_with($palavra, $termo)));
+
+            if ($reservado) {
+                $falha('Este nickname é reservado. Escolha outro.');
             }
         };
     }
