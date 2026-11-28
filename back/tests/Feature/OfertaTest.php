@@ -21,6 +21,7 @@ class OfertaTest extends TestCase
         'preco' => 110,
         'comunicacao' => 'Discord',
         'contato' => 'coach#1',
+        'condicoes' => 'Ter microfone.',
     ];
 
     protected function setUp(): void
@@ -71,7 +72,7 @@ class OfertaTest extends TestCase
         $this->withToken($this->tokenDe('coach@gameduo.com'))
             ->postJson('/api/ofertas', ['modalidade' => 'Conteúdo', 'preco' => 0])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['titulo', 'jogo', 'modalidade', 'duracao', 'preco']);
+            ->assertJsonValidationErrors(['titulo', 'descricao', 'jogo', 'modalidade', 'duracao', 'preco', 'condicoes']);
     }
 
     public function test_catalogo_publico_lista_e_mostra_ofertas(): void

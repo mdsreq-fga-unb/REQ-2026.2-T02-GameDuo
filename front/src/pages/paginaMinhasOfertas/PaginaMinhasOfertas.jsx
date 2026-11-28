@@ -141,7 +141,7 @@ function PaginaMinhasOfertas() {
             <h2>{editando ? "Editar oferta" : "Publicar oferta"}</h2>
             <form onSubmit={salvar} className="offer-form">
               <Input label="Título" value={form.titulo} onChange={update("titulo")} placeholder="Ex.: Mira e spray control no CS2" error={errors.titulo} />
-              <Input label="Descrição (opcional)" value={form.descricao} onChange={update("descricao")} placeholder="O que o jogador vai aprender ou fazer" error={errors.descricao} />
+              <Input label="Descrição" value={form.descricao} onChange={update("descricao")} placeholder="O que o jogador vai aprender ou fazer" error={errors.descricao} />
               <div className="offer-form__row">
                 <Select label="Jogo" value={jogoEscolhido} options={jogos} onChange={update("jogo")} />
                 <Select label="Modalidade" value={form.modalidade} options={modalidades} onChange={update("modalidade")} />
@@ -153,7 +153,7 @@ function PaginaMinhasOfertas() {
               </div>
               <Select label="Forma de comunicação" value={form.comunicacao} options={comunicacoes} onChange={update("comunicacao")} />
               <Input label="Seu contato" value={form.contato} onChange={update("contato")} placeholder="Ex.: seu usuário no Discord" help="Enviado só a quem contratar." error={errors.contato} />
-              <Input label="Condições (opcional)" value={form.condicoes} onChange={update("condicoes")} placeholder="Ex.: ter microfone" error={errors.condicoes} />
+              <Input label="Condições" value={form.condicoes} onChange={update("condicoes")} placeholder="Ex.: ter microfone" error={errors.condicoes} />
               {(errors.jogo || errors.modalidade) && <Message kind="error">{errors.jogo || errors.modalidade}</Message>}
               <Button type="submit" className="btn--full" disabled={enviando}>
                 {enviando ? "Salvando..." : editando ? "Salvar alterações" : "Publicar oferta"}

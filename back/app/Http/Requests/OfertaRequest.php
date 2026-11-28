@@ -21,7 +21,8 @@ class OfertaRequest extends FormRequest
     {
         return [
             'titulo' => ['required', 'string', 'min:5', 'max:120'],
-            'descricao' => ['nullable', 'string', 'max:1000'],
+            // RN09: descrição e condições fazem parte da oferta publicada (achado 37)
+            'descricao' => ['required', 'string', 'max:1000'],
             'jogo' => ['required', 'string', ...$this->regrasDoJogo()],
             'modalidade' => ['required', 'string', Rule::in(self::MODALIDADES)],
             'nivel' => ['nullable', 'string', 'max:50'],
@@ -30,7 +31,7 @@ class OfertaRequest extends FormRequest
             // RN09 e RN21
             'comunicacao' => ['required', 'string', Rule::in(self::COMUNICACOES)],
             'contato' => ['required', 'string', 'max:100'],
-            'condicoes' => ['nullable', 'string', 'max:1000'],
+            'condicoes' => ['required', 'string', 'max:1000'],
         ];
     }
 
@@ -68,6 +69,9 @@ class OfertaRequest extends FormRequest
             'comunicacao.in' => 'Escolha uma forma de comunicação da lista.',
             'contato.required' => 'Informe o contato que será enviado a quem contratar.',
             'contato.max' => 'O contato deve ter no máximo 100 caracteres.',
+            'descricao.required' => 'Descreva o que o jogador vai aprender ou fazer.',
+            'descricao.max' => 'A descrição deve ter no máximo 1000 caracteres.',
+            'condicoes.required' => 'Informe as condições da sessão (ex.: ter microfone).',
             'condicoes.max' => 'As condições devem ter no máximo 1000 caracteres.',
             'preco.max' => 'O preço deve ser de no máximo 100000 créditos.',
         ];

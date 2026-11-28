@@ -60,10 +60,12 @@ class ContratacaoService
 
             $vaga = $this->agenda->vagaEm($oferta, $inicio);
             abort_if($vaga === null, 409, 'Este horário não está mais disponível. Escolha outro.');
+            // achado 40: diz quanto custa e quanto a pessoa tem
+            $saldo = $this->carteira->saldo($usuario);
             abort_if(
-                $this->carteira->saldo($usuario) < $oferta->preco,
+                $saldo < $oferta->preco,
                 422,
-                'Saldo insuficiente. Compre mais moedas para contratar.'
+                "Saldo insuficiente: a sessão custa {$oferta->preco} moedas e você tem {$saldo}. Compre mais moedas para contratar."
             );
 
             $contratacao = Contratacao::create([

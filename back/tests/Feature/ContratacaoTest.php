@@ -194,7 +194,9 @@ class ContratacaoTest extends TestCase
     public function test_nao_contrata_sem_saldo_fora_da_agenda_ou_a_propria_oferta(): void
     {
         MovimentoMoeda::where('email', 'ana@gameduo.com')->delete();
-        $this->contratar()->assertUnprocessable();
+        // achado 40: a mensagem diz quanto custa e quanto a pessoa tem
+        $this->contratar()->assertUnprocessable()
+            ->assertJsonPath('message', 'Saldo insuficiente: a sessão custa 85 moedas e você tem 0. Compre mais moedas para contratar.');
         $this->contratar('bia@gameduo.com', inicio: '2026-11-24T12:30:00Z')->assertConflict();
         $this->contratar('coach@gameduo.com')->assertUnprocessable();
         $this->contratar('bia@gameduo.com', extra: ['preco' => 10])->assertConflict();

@@ -21,6 +21,7 @@ class AdminJogosTest extends TestCase
         'modalidade' => 'Coaching',
         'duracao' => 60,
         'preco' => 100, 'comunicacao' => 'Discord', 'contato' => 'coach#1',
+        'descricao' => 'Treino de mira.', 'condicoes' => 'Ter microfone.',
     ];
 
     protected function setUp(): void
