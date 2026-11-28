@@ -61,12 +61,13 @@ function PaginaConfigPrestador() {
     setEnviando(true);
     setErrors({});
     setFeedback(null);
+    let salvou = false;
     try {
       const data = await api(caminho, { method, body });
       if (data.usuario) setUsuario(data.usuario);
       if (data.perfil) setPerfil(data.perfil);
       setFeedback({ kind: "success", text: data.message });
-      await aoSalvar?.();
+      salvou = true;
     } catch (err) {
       const campos = errosPorCampo(err);
       setErrors(campos);
@@ -74,6 +75,15 @@ function PaginaConfigPrestador() {
     } finally {
       setEnviando(false);
       window.scrollTo?.({ top: 0, behavior: "smooth" });
+    }
+    // R11 (revisão): o que vem depois de salvar (reler os dados mascarados) não pode virar
+    // mensagem de erro de um salvamento que deu certo
+    if (salvou) {
+      try {
+        await aoSalvar?.();
+      } catch {
+        // a mensagem de sucesso continua; os dados aparecem ao recarregar a página
+      }
     }
   };
 

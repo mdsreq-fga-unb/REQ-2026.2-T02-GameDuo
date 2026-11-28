@@ -58,3 +58,30 @@ it('mostra o recebimento mascarado e só troca com a senha', async () => {
   expect(await screen.findByText("Dados de recebimento atualizados!")).toBeInTheDocument();
   expect(screen.getByLabelText(/^Sua senha/)).toHaveValue("");
 });
+
+// R11 (revisão): salvou a chave e só a releitura falhou → continua a mensagem de sucesso
+it('troca salva continua com sucesso mesmo se a releitura falhar', async () => {
+  const { ApiError } = await vi.importActual('../../services/api');
+  useAuth.mockReturnValue({ usuario: { prestador: true }, setUsuario: vi.fn() });
+  let leituras = 0;
+  api.mockImplementation((caminho, opcoes) => {
+    if (caminho === "/jogos") return Promise.resolve({ jogos: ["CS2"] });
+    if (caminho === "/prestador/perfil") return Promise.resolve({ perfil: { codigo: "abc", apresentacao: "", jogos: [], modalidades: [], formatos: [], idiomas: [] } });
+    if (caminho === "/prestador/recebimento" && opcoes?.method === "PUT") return Promise.resolve({ message: "Dados de recebimento atualizados!" });
+    leituras += 1;
+    return leituras === 1
+      ? Promise.resolve({ cadastrado: true, tipo_chave: "EMAIL", dados: "a***@b.com", cpf_titular: "***.982.247-**" })
+      : Promise.reject(new ApiError(429, "Muitas tentativas. Aguarde um minuto."));
+  });
+  renderizar(<PaginaConfigPrestador />);
+
+  await screen.findByText(/Cadastrado hoje/);
+  fireEvent.change(screen.getByLabelText("Chave Pix"), { target: { value: "novo@b.com" } });
+  fireEvent.change(screen.getByLabelText("CPF do titular"), { target: { value: "52998224725" } });
+  fireEvent.change(screen.getByLabelText(/^Sua senha/), { target: { value: "minha-senha" } });
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Salvar dados" })));
+
+  expect(await screen.findByText("Dados de recebimento atualizados!")).toBeInTheDocument();
+  expect(screen.queryByText("Muitas tentativas. Aguarde um minuto.")).toBeNull();
+  expect(leituras).toBe(2);
+});
