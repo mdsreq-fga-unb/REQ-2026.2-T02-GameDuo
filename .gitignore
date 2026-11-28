@@ -9,6 +9,9 @@ venv/
 .DS_Store
 
 .env
+# ponto 19: qualquer cópia do .env (ex.: .env.supabase); só o modelo é versionado
+.env.*
+!.env.example
 
 # Python
 __pycache__/
