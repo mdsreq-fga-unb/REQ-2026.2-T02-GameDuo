@@ -18,7 +18,7 @@ class AgendaController extends Controller
     // RF15: público, como o catálogo (RN02)
     public function vagas(Oferta $oferta): JsonResponse
     {
-        abort_unless($oferta->ativa(), 404, 'Oferta não encontrada.');
+        abort_unless($oferta->publicavel(), 404, 'Oferta não encontrada.');
 
         return response()->json([
             'vagas' => $this->service->vagas($oferta)->values(),

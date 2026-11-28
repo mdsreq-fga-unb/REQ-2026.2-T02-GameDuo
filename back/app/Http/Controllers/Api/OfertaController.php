@@ -24,7 +24,7 @@ class OfertaController extends Controller
 
     public function show(Oferta $oferta): JsonResponse
     {
-        abort_unless($oferta->ativa(), 404, 'Oferta não encontrada.');
+        abort_unless($oferta->publicavel(), 404, 'Oferta não encontrada.');
 
         return response()->json([
             'oferta' => $oferta->load('usuario.provedor')->resumo(),

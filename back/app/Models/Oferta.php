@@ -57,6 +57,13 @@ class Oferta extends Model
   {
     return $this->status === self::ATIVA;
   }
+  // R5 (revisão) / RN05: no catálogo e na contratação, só oferta ativa de prestador com o perfil completo
+  // (ofertas antigas de quem nunca completou o perfil ficam fora até o perfil ser completado)
+  public function publicavel(): bool
+  {
+    return $this->ativa() && ($this->usuario?->provedor?->perfilCompleto() ?? false);
+  }
+
 
   // dados que só o dono vê
   public function resumoDono(): array

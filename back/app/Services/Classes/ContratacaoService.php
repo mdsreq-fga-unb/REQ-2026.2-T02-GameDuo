@@ -43,7 +43,9 @@ class ContratacaoService
             abort_if($prestador === $usuario->email, 422, 'Você não pode contratar a sua própria oferta.');
 
             // RNF09: uma contratação por vez para cada prestador, em qualquer oferta dele
-            Provedor::lockForUpdate()->findOrFail($prestador);
+            $provedor = Provedor::lockForUpdate()->findOrFail($prestador);
+            // R5 (revisão) / RN05: oferta antiga de prestador que nunca completou o perfil não é contratável
+            abort_unless($provedor->perfilCompleto(), 409, 'Esta oferta não está disponível para contratação no momento.');
             // RNF13: uma movimentação por vez na carteira do consumidor
             Usuario::lockForUpdate()->findOrFail($usuario->email);
 

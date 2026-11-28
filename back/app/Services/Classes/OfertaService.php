@@ -10,7 +10,8 @@ class OfertaService
 {
     public function listar(): Collection
     {
-        return Oferta::ativas()->with('usuario.provedor')->latest('id')->get();
+        return Oferta::ativas()->with('usuario.provedor')->latest('id')->get()
+            ->filter(fn (Oferta $oferta) => $oferta->publicavel())->values();
     }
 
     public function listarDoPrestador(Usuario $usuario): Collection
