@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Throwable;
 
 class SaqueService
 {
@@ -170,6 +172,42 @@ class SaqueService
         }
 
         $this->aplicarRetorno($saqueId, $real);
+    }
+
+    // F3: decisão manual da administração. Só para saque de resultado incerto e nunca contra
+    // o que o Asaas informa: estornar um Pix que ainda pode ser pago pagaria duas vezes.
+    public function resolverManual(int $saqueId, string $resultado, ?string $motivo, string $admin, bool $forcar = false): bool
+    {
+        $saque = Saque::findOrFail($saqueId);
+
+        if (! in_array($saque->status, Saque::EM_ANDAMENTO, true)) {
+            return false;
+        }
+        if ($saque->status !== Saque::VERIFICACAO && ! $forcar) {
+            throw new RuntimeException("O saque ainda está em envio ({$saque->status}). Espere o retorno do Asaas ou, depois de conferir no painel, use --forcar.");
+        }
+
+        if (filled($saque->asaas_id)) {
+            try {
+                $noAsaas = $this->asaas->buscarTransferencia($saque->asaas_id)['status'] ?? null;
+            } catch (Throwable $exception) {
+                report($exception);
+                if (! $forcar) {
+                    throw new RuntimeException('Não foi possível consultar a transferência no Asaas. Tente de novo ou, depois de conferir no painel, use --forcar.');
+                }
+                $noAsaas = null;
+            }
+
+            $final = self::FINAIS[$noAsaas ?? ''] ?? null;
+            if ($final !== null && $final !== $resultado) {
+                throw new RuntimeException("O Asaas informa a transferência como {$noAsaas}: o saque não pode ser marcado como {$resultado}.");
+            }
+            if ($final === null && $noAsaas !== null) {
+                throw new RuntimeException("A transferência ainda está em andamento no Asaas ({$noAsaas}). Espere o resultado.");
+            }
+        }
+
+        return $this->finalizar($saqueId, $resultado, $motivo, $admin);
     }
 
     // Encerra o saque uma única vez; falha devolve o valor ao saldo

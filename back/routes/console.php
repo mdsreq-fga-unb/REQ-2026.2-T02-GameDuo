@@ -46,8 +46,9 @@ Artisan::command('contratacoes:decidir {id} {decisao : liberar ou devolver} {--m
     return 0;
 })->purpose('Executa a decisão da administração sobre uma contratação em análise');
 
-// Saque em verificação: conferir no painel do Asaas antes de usar
-Artisan::command('saques:resolver {id} {resultado : pago ou falhou} {--motivo=} {--admin=}', function (SaqueService $service) {
+// Saque em verificação: conferir no painel do Asaas antes de usar. Um saque ainda em envio
+// só com --forcar, e nunca contra o status que o Asaas informa (F3).
+Artisan::command('saques:resolver {id} {resultado : pago ou falhou} {--motivo=} {--admin=} {--forcar}', function (SaqueService $service) {
     $admin = Usuario::find(mb_strtolower((string) $this->option('admin')));
     if (! $admin?->ehAdmin()) {
         $this->error('Informe em --admin o e-mail de uma conta de administrador.');
@@ -60,7 +61,13 @@ Artisan::command('saques:resolver {id} {resultado : pago ou falhou} {--motivo=} 
         return 1;
     }
 
-    $mudou = $service->finalizar((int) $this->argument('id'), $this->argument('resultado'), $this->option('motivo'), $admin->email);
+    try {
+        $mudou = $service->resolverManual((int) $this->argument('id'), $this->argument('resultado'), $this->option('motivo'), $admin->email, (bool) $this->option('forcar'));
+    } catch (RuntimeException $exception) {
+        $this->error($exception->getMessage());
+
+        return 1;
+    }
     $this->info($mudou ? 'Saque atualizado.' : 'Este saque já estava encerrado.');
 
     return 0;

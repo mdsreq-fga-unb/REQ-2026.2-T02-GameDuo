@@ -194,6 +194,26 @@ class SaqueTest extends TestCase
         $this->assertDatabaseHas('Saque', ['status' => 'falhou', 'resolvido_por' => 'admin@gameduo.com']);
     }
 
+    // F3: estornar um saque ainda em envio poderia pagar duas vezes
+    public function test_resolver_nao_estorna_saque_em_envio_nem_contra_o_asaas(): void
+    {
+        $this->asaas();
+        $this->sacar(60)->assertJsonPath('saque.status', 'processando');
+        $this->criarAdmin('admin@gameduo.com');
+        $args = ['id' => Saque::value('id'), 'resultado' => 'falhou', '--motivo' => 'x', '--admin' => 'admin@gameduo.com'];
+
+        $this->artisan('saques:resolver', $args)->expectsOutputToContain('ainda está em envio')->assertFailed();
+        $this->transferenciaNoAsaas('PENDING');
+        $this->artisan('saques:resolver', [...$args, '--forcar' => true])->expectsOutputToContain('em andamento no Asaas')->assertFailed();
+        $this->transferenciaNoAsaas('DONE');
+        $this->artisan('saques:resolver', [...$args, '--forcar' => true])->expectsOutputToContain('não pode ser marcado como falhou')->assertFailed();
+        $this->assertSame(4000, $this->disponivel());
+
+        $this->artisan('saques:resolver', [...$args, 'resultado' => 'pago', '--forcar' => true])->assertSuccessful();
+        $this->assertDatabaseHas('Saque', ['status' => 'pago', 'resolvido_por' => 'admin@gameduo.com']);
+        $this->assertSame(4000, $this->disponivel());
+    }
+
     public function test_pedido_perdido_na_fila_e_reenfileirado(): void
     {
         Queue::fake();
