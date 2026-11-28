@@ -63,4 +63,15 @@ class MigracoesTest extends TestCase
         $this->assertStringNotContainsString('pix@antigo.com', DB::table('Provedor')->value('dados'));
         $this->assertSame('pix@antigo.com', \App\Models\Provedor::find('a@gameduo.com')->dados);
     }
+
+    // ponto 8: o banco recusa o mesmo nickname com outra caixa, mesmo sem passar pela aplicação
+    public function test_banco_recusa_nickname_repetido(): void
+    {
+        DB::table('Usuario')->insert(['email' => 'a@gameduo.com', 'nome' => 'A', 'nickname' => 'Ana', 'senha' => 'x', 'role' => 'user']);
+        DB::table('Usuario')->insert(['email' => 'b@gameduo.com', 'nome' => 'B', 'nickname' => null, 'senha' => 'x', 'role' => 'user']);
+        DB::table('Usuario')->insert(['email' => 'c@gameduo.com', 'nome' => 'C', 'nickname' => null, 'senha' => 'x', 'role' => 'user']);
+
+        $this->expectException(\Illuminate\Database\UniqueConstraintViolationException::class);
+        DB::table('Usuario')->insert(['email' => 'd@gameduo.com', 'nome' => 'D', 'nickname' => 'ANA', 'senha' => 'x', 'role' => 'user']);
+    }
 }

@@ -27,7 +27,14 @@ class UsuarioController extends Controller
                 ],
             ], 201);
         } catch (UniqueConstraintViolationException $exception) {
-            // duas requisições simultâneas com o mesmo e-mail passaram pela validação
+            // duas requisições simultâneas passaram pela validação: o índice do banco decide
+            if (str_contains($exception->getMessage(), 'nickname')) {
+                return response()->json([
+                    'message' => 'Este nickname já está em uso.',
+                    'errors' => ['nickname' => ['Este nickname já está em uso.']],
+                ], 422);
+            }
+
             return response()->json([
                 'message' => 'Este e-mail já está cadastrado.',
                 'errors' => ['email' => ['Este e-mail já está cadastrado.']],
