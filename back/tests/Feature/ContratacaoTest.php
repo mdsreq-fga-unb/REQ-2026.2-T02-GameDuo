@@ -359,12 +359,15 @@ class ContratacaoTest extends TestCase
         $this->artisan('contratacoes:decidir', [...$args, 'decisao' => 'liberar'])->assertFailed();
         $this->assertSame(200, $this->saldo('ana@gameduo.com'));
         $this->assertDatabaseHas('MovimentoMoeda', ['chave' => "devolucao:{$id}", 'autor' => 'admin@gameduo.com']);
+        // achado 39 / RF26 crit. 8: o motivo aparece no lançamento
+        $this->assertStringContainsString('Relato conferido', MovimentoMoeda::where('chave', "devolucao:{$id}")->value('descricao'));
 
         $this->contratar(inicio: '2026-12-01T12:00:00Z')->assertCreated();
         $novo = Contratacao::latest('id')->value('id');
         Contratacao::whereKey($novo)->update(['status' => 'em_analise']);
         $this->artisan('contratacoes:decidir', [...$args, 'id' => $novo, 'decisao' => 'liberar'])->assertSuccessful();
         $this->assertDatabaseHas('MovimentoRecebimento', ['chave' => "repasse:{$novo}", 'centavos' => 5950]);
+        $this->assertStringContainsString('Relato conferido', \App\Models\MovimentoRecebimento::where('chave', "repasse:{$novo}")->value('descricao'));
     }
 
     public function test_banco_impede_repasse_em_dobro(): void

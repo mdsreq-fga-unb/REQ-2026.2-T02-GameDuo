@@ -11,8 +11,9 @@ use Illuminate\Support\Collection;
 class RecebimentoService
 {
     // RF27: 70/30. A chave única impede um segundo repasse da mesma sessão (RN25).
-    public function dividir(Contratacao $contratacao, string $autor): void
+    public function dividir(Contratacao $contratacao, string $autor, ?string $observacao = null): void
     {
+        $descricao = mb_substr($observacao ? "{$observacao}: {$contratacao->titulo}" : $contratacao->titulo, 0, 255);
         $total = $contratacao->preco * 100;
         $prestador = intdiv($total * config('gameduo.percentual_prestador'), 100);
 
@@ -20,7 +21,7 @@ class RecebimentoService
             'email' => $contratacao->prestador_email,
             'tipo' => MovimentoRecebimento::REPASSE,
             'centavos' => $prestador,
-            'descricao' => $contratacao->titulo,
+            'descricao' => $descricao,
             'contratacao_id' => $contratacao->id,
             // RN40: a carência conta da conclusão
             'disponivel_em' => $contratacao->concluida_em->copy()->addDays(config('gameduo.carencia_dias')),
@@ -32,7 +33,7 @@ class RecebimentoService
             'email' => null,
             'tipo' => MovimentoRecebimento::COMISSAO,
             'centavos' => $total - $prestador,
-            'descricao' => $contratacao->titulo,
+            'descricao' => $descricao,
             'contratacao_id' => $contratacao->id,
             'disponivel_em' => $contratacao->concluida_em,
             'autor' => $autor,

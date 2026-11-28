@@ -191,12 +191,14 @@ class ContratacaoService
 
             $atual->fill(['decidida_por' => $admin->email, 'motivo_decisao' => $motivo]);
 
+            // achado 39 / F15: o motivo vai para os lançamentos, não só para a contratação
+            $decisao = "Decisão da administração ({$motivo})";
             if ($liberar) {
-                $this->concluir($atual, $admin->email);
+                $this->concluir($atual, $admin->email, $decisao);
             } else {
                 $atual->status = Contratacao::DEVOLVIDA;
                 $atual->save();
-                $this->devolver($atual, $admin->email, 'Decisão da administração');
+                $this->devolver($atual, $admin->email, $decisao);
             }
 
             return $atual;
@@ -204,13 +206,13 @@ class ContratacaoService
     }
 
     // RF26: encerra a retenção e reparte o valor
-    private function concluir(Contratacao $contratacao, string $autor): void
+    private function concluir(Contratacao $contratacao, string $autor, ?string $observacao = null): void
     {
         $contratacao->status = Contratacao::CONCLUIDA;
         $contratacao->concluida_em = now();
         $contratacao->save();
 
-        $this->recebimento->dividir($contratacao, $autor);
+        $this->recebimento->dividir($contratacao, $autor, $observacao);
     }
 
     private function devolver(Contratacao $contratacao, string $autor, string $motivo): void
@@ -219,7 +221,7 @@ class ContratacaoService
             'email' => $contratacao->consumidor_email,
             'tipo' => MovimentoMoeda::DEVOLUCAO,
             'moedas' => $contratacao->preco,
-            'descricao' => "{$motivo}: {$contratacao->titulo}",
+            'descricao' => mb_substr("{$motivo}: {$contratacao->titulo}", 0, 255),
             'contratacao_id' => $contratacao->id,
             'autor' => $autor,
             'chave' => "devolucao:{$contratacao->id}",
