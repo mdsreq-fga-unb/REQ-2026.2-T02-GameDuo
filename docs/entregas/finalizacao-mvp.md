@@ -113,7 +113,7 @@ php artisan saques:resolver 5 falhou --motivo="Conferido no Asaas" --admin=admin
 | --- | --- |
 | Backend (`php artisan test`) | 118 testes aprovados (eram 73) |
 | Frontend (`npm test`) | 73 testes aprovados (eram 54) |
-| Cobertura do front (`npm run test:coverage`) | 100% nos arquivos configurados |
+| Cobertura do front (`npm run test:coverage`) | 100% só nos 8 arquivos da área de moedas listados em `coverage.include`; o front inteiro tem cerca de 67% das linhas (medido em 28/11/2026) |
 | Build (`npm run build`) | Concluído |
 | Migrations em SQLite | Aplicadas sobre o esquema antigo, revertidas e reaplicadas |
 | Jornada no navegador (Edge, API e front reais, SQLite) | Perfil, oferta, agenda, contratação, cancelamento, resultado, divisão, saque, encerramento, edição da conta e recuperação de senha sem erros. Asaas propositalmente inacessível; datas da sessão e da carência adiantadas no banco; código de e-mail lido do log. |
