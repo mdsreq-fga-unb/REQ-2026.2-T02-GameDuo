@@ -90,6 +90,19 @@ class AsaasWebhookTest extends TestCase
             ->assertJsonPath('movimentos.0.tipo', 'compra');
     }
 
+    // R6 (revisão): o crédito só entra na fila depois do commit do aviso. Sem isso, um worker rápido
+    // pegaria a cobrança achada pela referência ainda sem o asaas_id gravado e não creditaria.
+    public function test_credito_vai_para_a_fila_so_depois_do_commit_do_aviso(): void
+    {
+        \Illuminate\Support\Facades\Queue::fake();
+        $this->cobranca->update(['asaas_id' => null]);
+
+        $this->aviso('evt_commit')->assertOk();
+
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\CreditarMoedas::class, fn ($job) => $job->afterCommit === true);
+        $this->assertSame('pay_1', $this->cobranca->fresh()->asaas_id);
+    }
+
     public function test_aviso_duplicado_nao_credita_em_dobro(): void
     {
         $this->aviso('evt_1')->assertOk();

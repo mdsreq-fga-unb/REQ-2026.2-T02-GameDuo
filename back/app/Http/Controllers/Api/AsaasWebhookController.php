@@ -82,7 +82,8 @@ class AsaasWebhookController extends Controller
         }
 
         if ($cobranca && in_array($evento, self::PAGAMENTO_APROVADO, true)) {
-            CreditarMoedas::dispatch($cobranca->id);
+            // R6: só depois do commit do aviso (o asaas_id achado pela referência já está gravado)
+            CreditarMoedas::dispatch($cobranca->id)->afterCommit();
         } elseif ($cobranca && isset(self::STATUS_POR_EVENTO[$evento])) {
             Cobranca::whereKey($cobranca->id)
                 ->where('status', Cobranca::PENDENTE)

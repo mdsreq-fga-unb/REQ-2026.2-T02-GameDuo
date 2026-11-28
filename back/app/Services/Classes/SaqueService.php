@@ -172,7 +172,7 @@ class SaqueService
 
         $transferenciaId = $saque->asaas_id ?: $avisoId;
         if (filled($transferenciaId)) {
-            ConferirTransferencia::dispatch($saque->id, (string) $transferenciaId);
+            ConferirTransferencia::dispatch($saque->id, (string) $transferenciaId)->afterCommit(); // R6
         }
     }
 

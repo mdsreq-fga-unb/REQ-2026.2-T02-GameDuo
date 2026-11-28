@@ -23,6 +23,8 @@ class Alertas
         try {
             Mail::to(config('gameduo.email_alertas'))->send(new AlertaAdminMail($assunto, $linhas));
         } catch (Throwable $exception) {
+            // R7 (revisão): se o e-mail não saiu, a próxima execução tenta de novo (não some por 24 h)
+            Cache::forget("alerta-admin:{$chave}");
             report($exception);
         }
     }
