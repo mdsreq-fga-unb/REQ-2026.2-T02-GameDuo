@@ -10,6 +10,7 @@ use App\Mail\RecebimentoAlteradoMail;
 use App\Models\Oferta;
 use App\Models\Provedor;
 use App\Services\Classes\PrestadorService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -106,6 +107,11 @@ class PrestadorController extends Controller
                 'message' => 'Perfil de prestador ativado!',
                 'usuario' => $usuario->resumo(),
             ], 201);
+        } catch (UniqueConstraintViolationException) {
+            // dois pedidos ao mesmo tempo: o outro já ativou
+            return response()->json([
+                'message' => 'Seu perfil de prestador já está ativo.',
+            ], 409);
         } catch (Throwable $exception) {
             report($exception);
 
