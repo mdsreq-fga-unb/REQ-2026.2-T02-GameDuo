@@ -138,6 +138,15 @@ class ContratacaoTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_agenda_exige_contato_na_oferta(): void
+    {
+        $this->oferta->update(['contato' => null]);
+
+        $this->agenda($this->oferta, [['dia' => 2, 'inicio' => '09:00', 'fim' => '11:00']])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Edite a oferta e informe o contato antes de abrir a agenda.');
+    }
+
     // ---------- contratar e reservar ----------
 
     public function test_contratar_reserva_moedas_e_troca_contatos(): void
@@ -198,10 +207,14 @@ class ContratacaoTest extends TestCase
         $this->postJson('/api/contratacoes', [])->assertUnauthorized();
     }
 
-    public function test_oferta_antiga_sem_contato_usa_o_email(): void
+    // S3: o e-mail da conta não substitui o contato que o prestador não informou
+    public function test_oferta_antiga_sem_contato_nao_e_contratada_nem_expoe_o_email(): void
     {
         $this->oferta->update(['contato' => null, 'comunicacao' => null]);
-        $this->contratar()->assertJsonPath('contratacao.outra_parte.contato', 'coach@gameduo.com');
+
+        $resposta = $this->contratar()->assertConflict()->assertJsonPath('message', 'Esta oferta está sem o contato do prestador e não pode ser contratada agora.');
+        $this->assertStringNotContainsString('coach@gameduo.com', $resposta->getContent());
+        $this->assertDatabaseCount('Contratacao', 0);
     }
 
     // ---------- encerrar oferta ----------

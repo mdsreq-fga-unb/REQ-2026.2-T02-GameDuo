@@ -38,6 +38,8 @@ class AgendaController extends Controller
     public function update(AgendaRequest $request, Oferta $oferta): JsonResponse
     {
         $this->conferirDono($request, $oferta);
+        // S3: sem contato a oferta não pode ser contratada, então não abre horários
+        abort_if(blank($oferta->contato), 422, 'Edite a oferta e informe o contato antes de abrir a agenda.');
 
         $agenda = $this->service->salvar($oferta, $request->validated('intervalos'));
 

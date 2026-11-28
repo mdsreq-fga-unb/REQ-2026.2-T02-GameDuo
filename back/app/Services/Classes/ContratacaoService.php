@@ -50,6 +50,8 @@ class ContratacaoService
             // relê depois da trava: a oferta pode ter sido encerrada ou alterada
             $oferta = Oferta::lockForUpdate()->find($ofertaId);
             abort_unless($oferta?->ativa() ?? false, 409, 'Esta oferta foi encerrada.');
+            // S3: oferta antiga sem contato não entrega o e-mail da conta no lugar dele (RN21)
+            abort_if(blank($oferta->contato), 409, 'Esta oferta está sem o contato do prestador e não pode ser contratada agora.');
             abort_if(
                 $precoVisto !== null && $precoVisto !== $oferta->preco,
                 409,
@@ -76,8 +78,7 @@ class ContratacaoService
                 'preco' => $oferta->preco,
                 'comunicacao' => $oferta->comunicacao ?? 'E-mail',
                 'condicoes' => $oferta->condicoes,
-                // ofertas antigas não têm contato: RN21 exige algum canal, então usa o e-mail
-                'contato_prestador' => $oferta->contato ?? $oferta->email,
+                'contato_prestador' => $oferta->contato,
                 'contato_consumidor' => $contato,
                 'inicio' => $vaga['inicio'],
                 'fim' => $vaga['fim'],
