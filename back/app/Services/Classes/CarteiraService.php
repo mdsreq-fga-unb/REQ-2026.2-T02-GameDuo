@@ -191,7 +191,8 @@ class CarteiraService
             ->whereNotNull('asaas_id')
             ->where('created_at', '<', now()->subMinutes(10))
             ->where('created_at', '>', now()->subDays(30))
-            ->orderBy('id')
+            // R3: por id (não por offset): o callback tira a linha do filtro e o offset pularia linhas
+            ->lazyById(200)
             ->each(function (Cobranca $cobranca) use (&$resultado) {
                 try {
                     $pagamento = $this->asaas->buscarPagamento($cobranca->asaas_id);

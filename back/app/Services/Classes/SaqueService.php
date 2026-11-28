@@ -240,7 +240,8 @@ class SaqueService
 
         Saque::whereIn('status', [Saque::PROCESSANDO, Saque::VERIFICACAO])
             ->where('created_at', '<', now()->subMinutes(30))
-            ->orderBy('id')
+            // R3: por id (não por offset): o callback tira a linha do filtro e o offset pularia linhas
+            ->lazyById(200)
             ->each(function (Saque $saque) use (&$resultado) {
                 if (filled($saque->asaas_id)) {
                     try {

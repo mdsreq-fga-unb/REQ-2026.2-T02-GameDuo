@@ -86,6 +86,27 @@ class ReconciliacaoTest extends TestCase
         $this->assertSame(1, MovimentoMoeda::where('cobranca_id', $paga->id)->count());
     }
 
+    // R3 (revisão): com mais de uma página de pendentes, nenhuma fica para trás (paginação por id, não por offset)
+    public function test_reconciliacao_percorre_todas_as_pendentes_mesmo_com_muitas(): void
+    {
+        $antes = now()->subMinutes(20);
+        $linhas = [];
+        foreach (range(1, 1100) as $n) {
+            $linhas[] = ['email' => 'jogador@gameduo.com', 'pacote' => 'basico', 'moedas' => 50, 'valor' => 50, 'forma' => 'pix',
+                'status' => Cobranca::PENDENTE, 'referencia' => "ref-{$n}", 'asaas_id' => "pay_{$n}", 'asaas_cliente_id' => 'cus_1',
+                'created_at' => $antes, 'updated_at' => $antes];
+            $this->noAsaas["pay_{$n}"] = ['id' => "pay_{$n}", 'status' => 'OVERDUE', 'value' => 50, 'externalReference' => "ref-{$n}"];
+        }
+        foreach (array_chunk($linhas, 200) as $lote) {
+            Cobranca::insert($lote);
+        }
+
+        $resultado = app(\App\Services\Classes\CarteiraService::class)->reconciliarCobrancas();
+
+        $this->assertSame(1100, $resultado['vencidas']);
+        $this->assertSame(0, Cobranca::where('status', Cobranca::PENDENTE)->count());
+    }
+
     public function test_reconciliacao_nao_credita_valor_divergente(): void
     {
         $cobranca = $this->cobranca('pay_1');
