@@ -51,6 +51,13 @@ describe('WalletDetails', () => {
     expect(atualizar).toHaveBeenCalled();
   });
 
+  it('lê "1.000" como mil reais', () => {
+    renderizar(<WalletDetails carteira={{ ...base, recebimentos }} onAtualizar={() => {}} />);
+    fireEvent.change(screen.getByLabelText("Valor do saque (R$)"), { target: { value: "1.000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Solicitar saque" }));
+    expect(screen.getByText(/disponível para saque/)).toBeInTheDocument();
+  });
+
   it('explica a carência quando o valor passa do disponível', () => {
     renderizar(<WalletDetails carteira={{ ...base, recebimentos }} onAtualizar={() => {}} />);
     fireEvent.change(screen.getByLabelText("Valor do saque (R$)"), { target: { value: "150" } });

@@ -13,7 +13,9 @@ import { agruparPorDia, formatarHora, formatarSessao } from '../../utils/sessoes
 // RF15 e RF16: o visitante vê os horários; para contratar precisa entrar (RN02).
 function HireCard({ offer }) {
   const navigate = useNavigate();
-  const { loggedIn } = useAuth();
+  const { loggedIn, usuario } = useAuth();
+  // quem publicou a oferta não contrata a si mesmo
+  const ehDono = Boolean(usuario?.nickname && offer.nickname && usuario.nickname.toLowerCase() === offer.nickname.toLowerCase());
   const [vagas, setVagas] = useState(null);
   const [escolhida, setEscolhida] = useState(null);
   const [contato, setContato] = useState("");
@@ -86,7 +88,9 @@ function HireCard({ offer }) {
         </div>
       )}
 
-      {loggedIn ? (
+      {ehDono ? (
+        <p className="detail-copy">Esta é a sua oferta.</p>
+      ) : loggedIn ? (
         vagas?.length > 0 && (
           <>
             <Input

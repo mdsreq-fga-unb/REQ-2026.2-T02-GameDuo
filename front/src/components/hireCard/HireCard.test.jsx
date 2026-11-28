@@ -55,4 +55,10 @@ describe('HireCard', () => {
     renderizar(<HireCard offer={offer} />, { rota: "/oferta/1", caminho: "/oferta/:id" });
     expect(await screen.findByText(/Sem horários livres/)).toBeInTheDocument();
   });
+  it('o dono não vê o botão de contratar a própria oferta', async () => {
+    useAuth.mockReturnValue({ loggedIn: true, usuario: { nickname: "Coach" } });
+    renderizar(<HireCard offer={{ ...offer, nickname: "coach" }} />, { rota: "/oferta/1", caminho: "/oferta/:id" });
+    expect(await screen.findByText("Esta é a sua oferta.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Contratar agora" })).not.toBeInTheDocument();
+  });
 });

@@ -67,8 +67,12 @@ function WalletDetails({ carteira, onAtualizar }) {
     if (ehPrestador) carregarSaques();
   }, [ehPrestador]);
 
-  // aceita "1.234,50" e "1234.50"
-  const numero = Number(valor.includes(",") ? valor.replace(/\./g, "").replace(",", ".") : valor);
+  // aceita "1.234,50", "1234.50" e "1.000" (F14: ponto + 3 dígitos sem vírgula é milhar)
+  const limpo = valor.trim();
+  const numero = Number(
+    limpo.includes(",") ? limpo.replace(/\./g, "").replace(",", ".")
+      : /^\d{1,3}(\.\d{3})+$/.test(limpo) ? limpo.replace(/\./g, "") : limpo,
+  );
 
   const pedir = (event) => {
     event.preventDefault();
