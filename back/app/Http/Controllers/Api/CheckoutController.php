@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\RespostaInvalidaDoAsaas;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckoutRequest;
 use App\Models\Cobranca;
@@ -28,7 +29,7 @@ class CheckoutController extends Controller
                 $dados['forma'],
                 $dados['cpf'] ?? null,
             );
-        } catch (RequestException|ConnectionException $exception) {
+        } catch (RequestException|ConnectionException|RespostaInvalidaDoAsaas $exception) {
             // RequestException: o Asaas respondeu com erro. ConnectionException: nem chegou (rede, SSL, timeout)
             report($exception);
 

@@ -287,4 +287,21 @@ class CheckoutTest extends TestCase
     {
         $this->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix'])->assertUnauthorized();
     }
+
+    // RNF15: resposta do Asaas sem o id da cobrança (inválida) vira 502, sem cobrança pendente ou paga
+    public function test_resposta_invalida_do_asaas_responde_502(): void
+    {
+        Http::fake([
+            'asaas.teste/v3/customers' => Http::response(['id' => 'cus_1']),
+            'asaas.teste/v3/payments' => Http::response('<html>erro</html>', 200),
+        ]);
+
+        $this->withToken($this->tokenDe('jogador@gameduo.com'))
+            ->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix', 'cpf' => '52998224725'])
+            ->assertStatus(502)
+            ->assertJsonMissingPath('trace');
+
+        $this->assertDatabaseMissing('Cobranca', ['status' => Cobranca::PENDENTE]);
+        $this->assertDatabaseMissing('Cobranca', ['status' => Cobranca::PAGA]);
+    }
 }

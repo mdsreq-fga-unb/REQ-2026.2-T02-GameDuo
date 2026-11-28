@@ -131,4 +131,19 @@ class ContaTest extends TestCase
         $this->postJson('/api/usuarios', ['email' => 'n@n.com', 'nome' => 'N', 'nickname' => 'Ana', 'senha' => 'NovaSenha1!', 'senha_confirmation' => 'NovaSenha1!'])
             ->assertJsonValidationErrors('nickname');
     }
+
+    // RF01 crit. 2: cada campo em branco volta com a mensagem no próprio campo
+    public function test_cadastro_com_campos_em_branco_aponta_cada_campo(): void
+    {
+        $this->postJson('/api/usuarios', ['nome' => ' ', 'nickname' => '', 'email' => '', 'senha' => ''])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['nome', 'nickname', 'email', 'senha']);
+
+        $this->postJson('/api/usuarios', ['nome' => 'Nova', 'nickname' => 'nova', 'email' => 'nova@gameduo.com', 'senha' => ''])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['senha'])
+            ->assertJsonMissingValidationErrors(['nome', 'nickname', 'email']);
+
+        $this->assertDatabaseMissing('Usuario', ['email' => 'nova@gameduo.com']);
+    }
 }

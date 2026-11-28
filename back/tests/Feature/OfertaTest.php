@@ -149,4 +149,15 @@ class OfertaTest extends TestCase
 
         $this->assertDatabaseHas('Oferta', ['id' => $oferta->id, 'preco' => 110]);
     }
+
+    // RF11 crit. 3: modalidade fora da lista e jogo que não existe no catálogo
+    public function test_modalidade_invalida_e_jogo_inexistente_sao_recusados(): void
+    {
+        $this->withToken($this->tokenDe('coach@gameduo.com'))
+            ->postJson('/api/ofertas', [...$this->oferta, 'modalidade' => 'Conteúdo', 'jogo' => 'Jogo Que Não Existe'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['modalidade' => 'A modalidade deve ser Coaching ou Duo.', 'jogo' => 'Escolha um jogo da lista.']);
+
+        $this->assertDatabaseCount('Oferta', 0);
+    }
 }

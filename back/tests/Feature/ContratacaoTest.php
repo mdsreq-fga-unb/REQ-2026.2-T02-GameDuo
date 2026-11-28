@@ -410,4 +410,97 @@ class ContratacaoTest extends TestCase
             }
         }
     }
+
+    // ---------- lacunas de cobertura fechadas em 28/11 (B35, B39, B42, B44, B45, RF31#2) ----------
+
+    // RF31 crit. 2: antes do horário não há resultado a registrar
+    public function test_resultado_antes_do_horario_e_recusado(): void
+    {
+        $this->contratar()->assertCreated();
+
+        $this->resultado('ana@gameduo.com', 'ocorreu')->assertConflict()->assertJsonPath('message', 'A sessão ainda não começou.');
+        $this->assertNull(Contratacao::value('resultado_consumidor'));
+    }
+
+    // RN28 / RF31 crit. 7: "não ocorreu" pede justificativa e segura o dinheiro para análise
+    public function test_nao_ocorreu_exige_justificativa_e_vai_para_analise(): void
+    {
+        $this->contratar()->assertCreated();
+        Carbon::setTestNow('2026-11-24T13:30:00Z');
+
+        $this->resultado('ana@gameduo.com', 'nao_ocorreu')->assertJsonValidationErrors(['justificativa' => 'Conte o que aconteceu.']);
+        $this->resultado('ana@gameduo.com', 'nao_ocorreu', 'O prestador não apareceu.')
+            ->assertOk()
+            ->assertJsonPath('contratacao.status', 'em_analise');
+
+        $this->resultado('coach@gameduo.com', 'ocorreu')->assertJsonPath('contratacao.status', 'em_analise');
+        $this->assertDatabaseCount('MovimentoRecebimento', 0);
+        $this->assertSame(115, $this->saldo('ana@gameduo.com'));
+    }
+
+    // RN07 / RF04 crit. 6: quem presta serviço também contrata como consumidor
+    public function test_prestador_contrata_oferta_de_outro_prestador(): void
+    {
+        $this->criarUsuario('coach2@gameduo.com', prestador: true);
+        $this->creditar('coach2@gameduo.com', 100);
+
+        $this->contratar('coach2@gameduo.com')->assertCreated()->assertJsonPath('contratacao.papel', 'consumidor');
+        $this->assertSame(15, $this->saldo('coach2@gameduo.com'));
+    }
+
+    // RN12 / T2: o preço novo, mudado pela API, não alcança o que já foi contratado
+    public function test_mudar_o_preco_pela_api_nao_altera_o_contratado(): void
+    {
+        $this->contratar()->assertCreated();
+
+        $this->como('coach@gameduo.com')->putJson("/api/ofertas/{$this->oferta->id}", [
+            'titulo' => 'Treino de mira', 'descricao' => 'Treino.', 'jogo' => 'Counter-Strike 2', 'modalidade' => 'Coaching',
+            'duracao' => 60, 'preco' => 500, 'comunicacao' => 'Discord', 'contato' => 'coach#1', 'condicoes' => 'Microfone.',
+        ])->assertOk();
+
+        $this->assertSame(500, $this->oferta->fresh()->preco);
+        $this->assertDatabaseHas('Contratacao', ['preco' => 85]);
+        $this->assertSame(115, $this->saldo('ana@gameduo.com'));
+    }
+
+    // T4: mudar a agenda depois de contratar não desfaz a contratação nem libera o horário
+    public function test_mudar_a_agenda_depois_de_contratar_mantem_o_contratado(): void
+    {
+        $this->contratar()->assertCreated();
+
+        $this->agenda($this->oferta, [['dia' => 2, 'inicio' => '09:00', 'fim' => '11:00'], ['dia' => 3, 'inicio' => '09:00', 'fim' => '10:00']])->assertOk();
+
+        $this->assertDatabaseHas('Contratacao', ['status' => 'agendada']);
+        $this->contratar('bia@gameduo.com')->assertConflict();
+    }
+
+    // T4: oferta encerrada não é editada nem ganha agenda; o perfil público só lista as ativas
+    public function test_oferta_encerrada_nao_e_editada_nem_aparece_no_perfil(): void
+    {
+        $codigo = \App\Models\Provedor::find('coach@gameduo.com')->codigo;
+        $this->getJson("/api/prestadores/{$codigo}")->assertJsonCount(1, 'prestador.ofertas');
+
+        $this->como('coach@gameduo.com')->deleteJson("/api/ofertas/{$this->oferta->id}")->assertOk();
+
+        $this->agenda($this->oferta, [['dia' => 2, 'inicio' => '09:00', 'fim' => '11:00']])->assertNotFound();
+        $this->como('coach@gameduo.com')->putJson("/api/ofertas/{$this->oferta->id}", [
+            'titulo' => 'Treino de mira', 'descricao' => 'Treino.', 'jogo' => 'Counter-Strike 2', 'modalidade' => 'Coaching',
+            'duracao' => 60, 'preco' => 90, 'comunicacao' => 'Discord', 'contato' => 'coach#1', 'condicoes' => 'Microfone.',
+        ])->assertConflict()->assertJsonPath('message', 'Esta oferta foi encerrada.');
+        $this->getJson("/api/prestadores/{$codigo}")->assertJsonCount(0, 'prestador.ofertas');
+    }
+
+    // RF26 crit. 4 / RF27 crit. 5: rodar a conclusão de novo não paga duas vezes
+    public function test_conclusao_repetida_gera_um_repasse(): void
+    {
+        $this->contratar()->assertCreated();
+        Carbon::setTestNow('2026-11-27T13:00:00Z');
+
+        $this->artisan('contratacoes:concluir')->assertSuccessful();
+        $this->artisan('contratacoes:concluir')->assertSuccessful();
+        $this->assertSame(1, app(\App\Services\Classes\ContratacaoService::class)->concluirVencidas() + 1);
+
+        $this->assertSame(1, \App\Models\MovimentoRecebimento::where('tipo', 'repasse')->count());
+        $this->assertSame(1, \App\Models\MovimentoRecebimento::where('tipo', 'comissao')->count());
+    }
 }

@@ -345,4 +345,18 @@ class SaqueTest extends TestCase
         $this->putJson('/api/prestador/recebimento', ['tipo_chave' => 'CPF', 'dados' => '111.444.777-35', 'cpf_titular' => '529.982.247-25', 'senha_atual' => 'senha123'])
             ->assertJsonValidationErrors(['dados' => 'A chave CPF deve ser o CPF do titular.']);
     }
+
+    // RF05 crit. 3 e 5 / RF28 crit. 3: sem chave, tipo e CPF completos não há saque
+    public function test_saque_com_dados_de_recebimento_incompletos_e_recusado(): void
+    {
+        foreach (['tipo_chave', 'cpf_titular'] as $falta) {
+            Provedor::first()->update(['tipo_chave' => 'EMAIL', 'cpf_titular' => '52998224725', $falta => null]);
+
+            $this->sacar(60)->assertUnprocessable()
+                ->assertJsonPath('message', 'Complete seus dados de recebimento (chave Pix, tipo e CPF) antes de sacar.');
+        }
+
+        $this->assertDatabaseCount('Saque', 0);
+        $this->getJson('/api/carteira')->assertJsonPath('recebimentos.dados_completos', false);
+    }
 }
