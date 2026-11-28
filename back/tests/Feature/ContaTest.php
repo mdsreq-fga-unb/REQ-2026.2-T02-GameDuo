@@ -132,6 +132,46 @@ class ContaTest extends TestCase
             ->assertJsonValidationErrors('nickname');
     }
 
+    // R1 (revisão): no cadastro simultâneo, o erro aponta o campo que de fato conflitou.
+    // A mensagem da exceção traz o SQL inteiro (sempre cita "nickname"), como no Postgres.
+    private function cadastroQuePerdeACorrida(bool $outroLevouOEmail): void
+    {
+        $sql = 'insert into "Usuario" ("email", "nome", "nickname", "senha") values (?, ?, ?, ?)';
+        $this->mock(\App\Services\Classes\CadastroUsuarioService::class, fn ($mock) => $mock->shouldReceive('cadastrar')
+            ->andReturnUsing(function () use ($outroLevouOEmail, $sql) {
+                if ($outroLevouOEmail) {
+                    $this->criarUsuario('bia@gameduo.com');
+                }
+                throw new \Illuminate\Database\UniqueConstraintViolationException('pgsql', $sql, [], new \Exception('duplicate key value violates unique constraint'));
+            }));
+    }
+
+    public function test_cadastro_simultaneo_com_o_mesmo_email_aponta_o_email(): void
+    {
+        $this->cadastroQuePerdeACorrida(outroLevouOEmail: true);
+        $this->postJson('/api/usuarios', ['email' => 'bia@gameduo.com', 'nome' => 'Bia', 'nickname' => 'bia2', 'senha' => 'NovaSenha1!', 'senha_confirmation' => 'NovaSenha1!'])
+            ->assertStatus(422)->assertJsonValidationErrors('email')->assertJsonMissingValidationErrors('nickname');
+    }
+
+    public function test_cadastro_simultaneo_com_o_mesmo_nickname_aponta_o_nickname(): void
+    {
+        $this->cadastroQuePerdeACorrida(outroLevouOEmail: false);
+        $this->postJson('/api/usuarios', ['email' => 'bia@gameduo.com', 'nome' => 'Bia', 'nickname' => 'bia2', 'senha' => 'NovaSenha1!', 'senha_confirmation' => 'NovaSenha1!'])
+            ->assertStatus(422)->assertJsonValidationErrors('nickname')->assertJsonMissingValidationErrors('email');
+    }
+
+    // R1: PUT /me simultâneo com o mesmo nickname responde 422, não 500
+    public function test_correcao_simultanea_de_nickname_responde_422(): void
+    {
+        Usuario::saving(function () {
+            throw new \Illuminate\Database\UniqueConstraintViolationException('pgsql', 'update "Usuario" set "nickname" = ?', [], new \Exception('duplicate key'));
+        });
+        $this->actingAs(Usuario::find('ana@gameduo.com'), 'api');
+
+        $this->putJson('/api/me', ['nome' => 'Ana', 'nickname' => 'ana_nova'])
+            ->assertStatus(422)->assertJsonValidationErrors('nickname');
+    }
+
     // RF01 crit. 2: cada campo em branco volta com a mensagem no próprio campo
     public function test_cadastro_com_campos_em_branco_aponta_cada_campo(): void
     {

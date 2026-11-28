@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CadastroUsuarioRequest;
 use App\Services\Classes\CadastroUsuarioService;
 use Illuminate\Database\UniqueConstraintViolationException;
+use App\Models\Usuario;
 use Illuminate\Http\JsonResponse;
 use Throwable;
 
@@ -27,8 +28,9 @@ class UsuarioController extends Controller
                 ],
             ], 201);
         } catch (UniqueConstraintViolationException $exception) {
-            // duas requisições simultâneas passaram pela validação: o índice do banco decide
-            if (str_contains($exception->getMessage(), 'nickname')) {
+            // duas requisições simultâneas passaram pela validação: o índice do banco decide.
+            // R1: a mensagem da exceção traz o SQL inteiro (sempre cita "nickname"); quem decide é o banco.
+            if (! Usuario::whereKey($request->validated('email'))->exists()) {
                 return response()->json([
                     'message' => 'Este nickname já está em uso.',
                     'errors' => ['nickname' => ['Este nickname já está em uso.']],
