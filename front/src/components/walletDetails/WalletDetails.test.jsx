@@ -51,6 +51,18 @@ describe('WalletDetails', () => {
     expect(atualizar).toHaveBeenCalled();
   });
 
+  // F16: extrato do que já entrou e saiu
+  it('mostra o extrato de recebimentos do prestador', () => {
+    const extrato = [
+      { id: 7, tipo: "estorno_saque", descricao: "Saque não concluído", valor: 30, em: "2026-11-21T12:00:00Z" },
+      { id: 6, tipo: "repasse", descricao: "Treino de mira", valor: 59.5, em: "2026-11-20T12:00:00Z" },
+    ];
+    renderizar(<WalletDetails carteira={{ ...base, recebimentos: { ...recebimentos, extrato } }} onAtualizar={() => {}} />);
+    expect(screen.getByText("Extrato de recebimentos")).toBeInTheDocument();
+    expect(screen.getByText(/Saque devolvido · Saque não concluído/)).toBeInTheDocument();
+    expect(screen.getByText(/Repasse · Treino de mira/)).toBeInTheDocument();
+  });
+
   it('pede os dados de recebimento quando faltam', async () => {
     renderizar(<WalletDetails carteira={{ ...base, recebimentos: { ...recebimentos, dados_completos: false } }} onAtualizar={() => {}} />);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Completar dados" })));

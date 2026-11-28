@@ -39,6 +39,9 @@ function Lista({ titulo, itens }) {
 const previsao = (data) => (data ? `Liberação prevista até ${formatarDataHora(data)}` : "Em análise pela administração");
 
 // carteira: resposta de GET /carteira · onAtualizar: recarrega a carteira depois do saque
+// F16: nomes dos lançamentos do extrato do prestador
+const tiposRecebimento = { repasse: "Repasse", saque: "Saque", estorno_saque: "Saque devolvido" };
+
 function WalletDetails({ carteira, onAtualizar }) {
   const navigate = useNavigate();
   const { recebimentos } = carteira;
@@ -138,6 +141,10 @@ function WalletDetails({ carteira, onAtualizar }) {
           <Lista
             titulo="Sessões não concluídas"
             itens={recebimentos.previstos.map((item) => ({ id: item.contratacao_id, texto: item.titulo, detalhe: previsao(item.conclusao_prevista), valor: formatarReais(item.valor) }))}
+          />
+          <Lista
+            titulo="Extrato de recebimentos"
+            itens={(recebimentos.extrato ?? []).map((item) => ({ id: `m${item.id}`, texto: [tiposRecebimento[item.tipo] ?? item.tipo, item.descricao].filter(Boolean).join(" · "), detalhe: formatarDataHora(item.em), valor: formatarReais(item.valor) }))}
           />
           <Lista
             titulo="Saques"

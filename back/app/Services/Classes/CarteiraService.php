@@ -93,6 +93,19 @@ class CarteiraService
                 'valor' => $m->centavos / 100,
                 'disponivel_em' => $m->disponivel_em,
             ])->values(),
+            // F16: extrato do que já entrou e saiu (repasses, saques e estornos), mais recente primeiro
+            'extrato' => \App\Models\MovimentoRecebimento::where('email', $usuario->email)
+                ->latest('id')
+                ->limit(50)
+                ->get()
+                ->map(fn ($m) => [
+                    'id' => $m->id,
+                    'tipo' => $m->tipo,
+                    'descricao' => $m->descricao,
+                    'valor' => $m->centavos / 100,
+                    'em' => $m->created_at,
+                    'disponivel_em' => $m->disponivel_em,
+                ])->values(),
             'a_receber' => $aReceber->sum($parte),
             'previstos' => $aReceber->map(fn (Contratacao $c) => [
                 'contratacao_id' => $c->id,

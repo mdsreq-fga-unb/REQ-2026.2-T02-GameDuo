@@ -192,6 +192,20 @@ class SaqueTest extends TestCase
         $this->assertSame(4000, $this->disponivel());
     }
 
+    // F16: o prestador vê no extrato repasses, saques e estornos — só os dele
+    public function test_extrato_de_recebimentos_do_prestador(): void
+    {
+        $this->asaas(['errors' => []], 400);
+        $this->sacar(60);
+
+        $tipos = collect($this->getJson('/api/carteira')->json('recebimentos.extrato'))->pluck('tipo');
+        $this->assertEqualsCanonicalizing(['repasse', 'repasse', 'saque', 'estorno_saque'], $tipos->all());
+
+        $this->criarUsuario('outro@gameduo.com', prestador: true);
+        $this->actingAs(Usuario::find('outro@gameduo.com'), 'api');
+        $this->getJson('/api/carteira')->assertJsonCount(0, 'recebimentos.extrato');
+    }
+
     public function test_recusa_do_asaas_estorna_na_hora(): void
     {
         $this->asaas(['errors' => []], 400);
