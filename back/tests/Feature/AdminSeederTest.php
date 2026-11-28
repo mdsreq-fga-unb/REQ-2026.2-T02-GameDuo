@@ -2,13 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Provedor;
 use App\Models\Usuario;
-use Database\Seeders\AdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\CriaTabelasDoSupabase;
 use Tests\TestCase;
 
+// Pontos 12 e 20 (B18)
 class AdminSeederTest extends TestCase
 {
     use RefreshDatabase, CriaTabelasDoSupabase;
@@ -17,14 +18,7 @@ class AdminSeederTest extends TestCase
     {
         parent::setUp();
 
-        $this->criarTabelasDoSupabase();
-    }
-
-    protected function tearDown(): void
-    {
-        unset($_SERVER['ADMIN_EMAIL'], $_SERVER['ADMIN_PASSWORD']);
-
-        parent::tearDown();
+        config(['gameduo.admin' => ['email' => 'Admin@GameDuo.com', 'senha' => 'senha-bem-forte-123', 'nome' => 'Ciro', 'nickname' => 'Admin']]);
     }
 
     public function test_cadastro_comum_recebe_papel_user(): void
@@ -34,19 +28,41 @@ class AdminSeederTest extends TestCase
         $this->assertSame('user', Usuario::find('jogador@gameduo.com')->role);
     }
 
-    public function test_seeder_cria_admin_sem_duplicar(): void
+    public function test_db_seed_cria_o_admin_uma_vez_e_nao_troca_a_senha_depois(): void
     {
-        $_SERVER['ADMIN_EMAIL'] = 'Ciro@GameDuo.com';
-        $_SERVER['ADMIN_PASSWORD'] = 'senha-de-teste';
+        $this->artisan('db:seed')->assertSuccessful();
 
-        // roda duas vezes de propósito: não pode criar duas contas
-        $this->seed(AdminSeeder::class);
-        $this->seed(AdminSeeder::class);
+        $admin = Usuario::find('admin@gameduo.com');
+        $this->assertSame('admin', $admin->role);
+        $this->assertTrue(Hash::check('senha-bem-forte-123', $admin->senha));
+
+        $admin->update(['senha' => Hash::make('trocada-pelo-ciro')]);
+        $this->artisan('db:seed')->assertSuccessful();
 
         $this->assertSame(1, Usuario::count());
+        $this->assertTrue(Hash::check('trocada-pelo-ciro', Usuario::find('admin@gameduo.com')->senha));
+    }
 
-        $admin = Usuario::find('ciro@gameduo.com');
-        $this->assertSame('admin', $admin->role);
-        $this->assertTrue(Hash::check('senha-de-teste', $admin->senha));
+    public function test_recusa_conta_de_prestador_e_nickname_em_uso(): void
+    {
+        $this->criarUsuario('admin@gameduo.com', prestador: true);
+        $this->artisan('db:seed', ['--class' => 'AdminSeeder']);
+        $this->assertSame('user', Usuario::find('admin@gameduo.com')->role);
+
+        Provedor::query()->delete();
+        Usuario::query()->delete();
+        $this->criarUsuario('outro@gameduo.com')->update(['nickname' => 'admin']);
+        $this->artisan('db:seed', ['--class' => 'AdminSeeder']);
+        $this->assertNull(Usuario::find('admin@gameduo.com'));
+    }
+
+    public function test_producao_exige_senha_forte(): void
+    {
+        config(['gameduo.admin.senha' => 'fraca']);
+        $this->app->detectEnvironment(fn () => 'production');
+
+        $this->artisan('db:seed', ['--class' => 'AdminSeeder', '--force' => true]);
+
+        $this->assertNull(Usuario::find('admin@gameduo.com'));
     }
 }

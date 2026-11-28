@@ -28,6 +28,15 @@ return [
     // RN31: canal para detalhar problemas da sessão
     'email_sac' => env('EMAIL_SAC') ?: 'sac@gameduo.example',
 
+    // conta de administração criada pelo AdminSeeder. Lida daqui (e não com env() no seeder)
+    // para funcionar com config:cache em produção (B18)
+    'admin' => [
+        'email' => env('ADMIN_EMAIL'),
+        'senha' => env('ADMIN_PASSWORD'),
+        'nome' => env('ADMIN_NOME') ?: 'Administrador',
+        'nickname' => env('ADMIN_NICKNAME') ?: 'Admin',
+    ],
+
     // quem recebe os alertas de dinheiro parado ou divergente (B04, B05, B09)
     'email_alertas' => env('EMAIL_ALERTAS') ?: (env('EMAIL_SAC') ?: 'sac@gameduo.example'),
 
