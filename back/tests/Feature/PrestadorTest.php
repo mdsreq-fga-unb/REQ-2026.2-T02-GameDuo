@@ -42,7 +42,9 @@ class PrestadorTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('usuario.prestador', true);
 
-        $this->assertDatabaseHas('Provedor', ['email' => 'jogador@gameduo.com', 'dados' => 'pix@gameduo.com']);
+        // ponto 2: a chave fica cifrada no banco e o modelo devolve o valor original
+        $this->assertSame('pix@gameduo.com', Provedor::find('jogador@gameduo.com')->dados);
+        $this->assertStringNotContainsString('pix@gameduo.com', Provedor::find('jogador@gameduo.com')->getRawOriginal('dados'));
     }
 
     public function test_ativar_exige_perfil_e_recebimento(): void

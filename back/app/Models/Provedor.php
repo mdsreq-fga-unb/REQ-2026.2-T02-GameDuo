@@ -32,6 +32,8 @@ class Provedor extends Model
     "formatos" => "array",
     "idiomas" => "array",
     "cpf_titular" => "encrypted",
+    // ponto 2: a chave Pix também fica cifrada no banco, como o CPF e a chave do saque
+    "dados" => "encrypted",
   ];
 
   protected $fillable = [

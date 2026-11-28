@@ -50,4 +50,17 @@ class MigracoesTest extends TestCase
 
         $this->assertTrue(Schema::hasColumn('Provedor', 'idiomas'));
     }
+
+    // ponto 2: a chave Pix antiga, em texto puro, é cifrada; rodar de novo não cifra duas vezes
+    public function test_chave_pix_antiga_e_cifrada_uma_vez(): void
+    {
+        DB::table('Usuario')->insert(['email' => 'a@gameduo.com', 'nome' => 'A', 'senha' => 'x', 'role' => 'user']);
+        DB::table('Provedor')->insert(['email' => 'a@gameduo.com', 'dados' => 'pix@antigo.com']);
+
+        $this->rodar('2026_11_28_100002_cifra_chave_pix_do_provedor.php');
+        $this->rodar('2026_11_28_100002_cifra_chave_pix_do_provedor.php');
+
+        $this->assertStringNotContainsString('pix@antigo.com', DB::table('Provedor')->value('dados'));
+        $this->assertSame('pix@antigo.com', \App\Models\Provedor::find('a@gameduo.com')->dados);
+    }
 }

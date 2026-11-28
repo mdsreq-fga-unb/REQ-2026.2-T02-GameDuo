@@ -285,6 +285,7 @@ class SaqueTest extends TestCase
         Mail::fake();
         $this->putJson('/api/prestador/recebimento', ['tipo_chave' => 'PHONE', 'dados' => '+55 (61) 99999-8888', 'cpf_titular' => '529.982.247-25', 'senha_atual' => 'senha123'])->assertOk();
         $this->assertSame('61999998888', Provedor::first()->dados);
+        $this->assertStringNotContainsString('61999998888', Provedor::first()->getRawOriginal('dados'));
         $this->assertSame('52998224725', Provedor::first()->cpf_titular);
         $this->assertStringNotContainsString('52998224725', Provedor::first()->getRawOriginal('cpf_titular'));
 
