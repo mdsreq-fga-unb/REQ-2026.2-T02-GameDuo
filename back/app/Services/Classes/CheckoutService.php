@@ -4,6 +4,7 @@ namespace App\Services\Classes;
 
 use App\Models\Cobranca;
 use App\Models\Usuario;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -48,7 +49,11 @@ class CheckoutService
             'pix' => $pix ? [
                 'qrcode' => $pix['encodedImage'],
                 'copia_cola' => $pix['payload'],
-                'expira_em' => $pix['expirationDate'],
+                // ponto 27: o QR do Asaas vale um ano, mas a cobrança vence no dueDate
+                'expira_em' => Carbon::parse(
+                    $pagamento['dueDate'] ?? now()->addDays(config('asaas.vencimento_dias'))->toDateString(),
+                    config('gameduo.fuso'),
+                )->endOfDay()->toIso8601String(),
             ] : null,
         ];
     }

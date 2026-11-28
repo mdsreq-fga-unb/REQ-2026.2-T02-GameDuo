@@ -3,6 +3,7 @@
 use App\Jobs\EnviarSaque;
 use App\Models\Saque;
 use App\Models\Usuario;
+use App\Services\Classes\CarteiraService;
 use App\Services\Classes\ContratacaoService;
 use App\Services\Classes\SaqueService;
 use Illuminate\Support\Facades\Artisan;
@@ -81,5 +82,34 @@ Artisan::command('saques:reenfileirar', function () {
         ->each(fn ($id) => EnviarSaque::dispatch($id));
 })->purpose('Recoloca na fila os saques ainda não enviados');
 
+// Ponto 25 / F8: credita compras pagas cujo aviso se perdeu e marca as vencidas
+Artisan::command('cobrancas:reconciliar', function (CarteiraService $carteira) {
+    $r = $carteira->reconciliarCobrancas();
+    $this->info("Creditadas: {$r['creditadas']} · vencidas: {$r['vencidas']} · canceladas: {$r['canceladas']} · erros: {$r['erros']}");
+})->purpose('Confere no Asaas as cobranças pendentes');
+
+// RF22 crit. 5: cobrança vencida/cancelada que foi paga só vira moeda por decisão da administração
+Artisan::command('cobrancas:creditar {id} {--admin=}', function (CarteiraService $carteira) {
+    $admin = Usuario::find(mb_strtolower((string) $this->option('admin')));
+    if (! $admin?->ehAdmin()) {
+        $this->error('Informe em --admin o e-mail de uma conta de administrador.');
+
+        return 1;
+    }
+
+    $creditou = $carteira->creditarCompra((int) $this->argument('id'), autorEncerrada: $admin->email);
+    $creditou ? $this->info('Moedas creditadas.') : $this->error('Nada creditado: a cobrança já foi creditada ou o Asaas não confirma o pagamento.');
+
+    return $creditou ? 0 : 1;
+})->purpose('Credita uma cobrança encerrada que o Asaas confirma como paga');
+
+// F4: confere no Asaas os saques sem resultado e avisa a administração dos que ficarem parados
+Artisan::command('saques:reconciliar', function (SaqueService $service) {
+    $r = $service->reconciliarSaques();
+    $this->info("Encerrados: {$r['encerrados']} · alertas: {$r['alertas']}");
+})->purpose('Confere no Asaas os saques em andamento');
+
+Schedule::command('cobrancas:reconciliar')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('saques:reconciliar')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('contratacoes:concluir')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('saques:reenfileirar')->everyTenMinutes()->withoutOverlapping();

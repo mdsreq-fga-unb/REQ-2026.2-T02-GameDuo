@@ -32,6 +32,7 @@ class CheckoutTest extends TestCase
                 'id' => 'pay_1',
                 'customer' => 'cus_1',
                 'invoiceUrl' => 'https://sandbox.asaas.com/i/pay_1',
+                'dueDate' => '2026-11-02',
             ]),
             'asaas.teste/v3/payments/pay_1/pixQrCode' => Http::response([
                 'encodedImage' => 'iVBORw0KGgo=',
@@ -50,7 +51,9 @@ class CheckoutTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('cobranca.status', 'pendente')
             ->assertJsonPath('cobranca.moedas', 100)
-            ->assertJsonPath('pix.copia_cola', '00020126pix-copia-e-cola');
+            ->assertJsonPath('pix.copia_cola', '00020126pix-copia-e-cola')
+            // ponto 27: vale até o fim do dia do vencimento da cobrança (Brasília), não a validade do QR
+            ->assertJsonPath('pix.expira_em', '2026-11-02T23:59:59-03:00');
 
         $this->assertDatabaseHas('Cobranca', [
             'email' => 'jogador@gameduo.com',

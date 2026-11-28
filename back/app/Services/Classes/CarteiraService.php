@@ -6,6 +6,7 @@ use App\Models\Cobranca;
 use App\Models\Contratacao;
 use App\Models\MovimentoMoeda;
 use App\Models\Usuario;
+use App\Support\Alertas;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -105,29 +106,45 @@ class CarteiraService
         ];
     }
 
-    // chamado pelo job CreditarMoedas; o lock e o status impedem crédito em dobro
-    // quando o Asaas manda PAYMENT_CONFIRMED e depois PAYMENT_RECEIVED da mesma cobrança
-    public function creditarCompra(int $cobrancaId): void
+    // Chamado pelo job CreditarMoedas, pela reconciliação e pela decisão manual da administração.
+    // O lock e o status impedem crédito em dobro (PAYMENT_CONFIRMED seguido de PAYMENT_RECEIVED).
+    // $autorEncerrada: só a administração credita cobrança vencida ou cancelada que foi paga.
+    public function creditarCompra(int $cobrancaId, ?array $pagamento = null, ?string $autorEncerrada = null): bool
     {
         $cobranca = Cobranca::find($cobrancaId);
 
         if (! $cobranca || $cobranca->status === Cobranca::PAGA) {
-            return;
+            return false;
         }
 
         // Ponto 26: um aviso autenticado não basta para criar moedas. Confere no Asaas
         // se a cobrança foi mesmo paga, com o valor e a referência desta compra.
-        if (! $this->pagamentoConfere($cobranca, $this->asaas->buscarPagamento((string) $cobranca->asaas_id))) {
+        $pagamento ??= $this->asaas->buscarPagamento((string) $cobranca->asaas_id);
+        if (! $this->pagamentoConfere($cobranca, $pagamento)) {
             Log::warning('Aviso de pagamento não confere com o Asaas; nada foi creditado.', ['cobranca_id' => $cobranca->id]);
 
-            return;
+            return false;
         }
 
-        DB::transaction(function () use ($cobrancaId) {
+        // RF22 (crit. 5) / ponto 27: pago depois de vencer ou cancelar não vira moeda sozinho
+        if ($cobranca->status !== Cobranca::PENDENTE && $autorEncerrada === null) {
+            Alertas::admin("cobranca-encerrada-paga:{$cobranca->id}", 'Pagamento recebido em cobrança encerrada', [
+                "Cobrança #{$cobranca->id} ({$cobranca->status}), pacote {$cobranca->pacote}, R$ ".number_format((float) $cobranca->valor, 2, ',', '.'),
+                'O Asaas confirma o pagamento, mas as moedas não foram creditadas.',
+                "Para creditar: php artisan cobrancas:creditar {$cobranca->id} --admin=<e-mail> ; ou estorne pelo painel do Asaas.",
+            ]);
+
+            return false;
+        }
+
+        return DB::transaction(function () use ($cobrancaId, $autorEncerrada) {
             $cobranca = Cobranca::lockForUpdate()->find($cobrancaId);
 
             if (! $cobranca || $cobranca->status === Cobranca::PAGA) {
-                return;
+                return false;
+            }
+            if ($cobranca->status !== Cobranca::PENDENTE && $autorEncerrada === null) {
+                return false;
             }
 
             $cobranca->update([
@@ -141,10 +158,52 @@ class CarteiraService
                 'moedas' => $cobranca->moedas,
                 'descricao' => "Compra do pacote {$cobranca->pacote}",
                 'cobranca_id' => $cobranca->id,
-                'autor' => 'asaas',
+                'autor' => $autorEncerrada ?? 'asaas',
                 'chave' => "compra:{$cobranca->id}",
             ]);
+
+            return true;
         });
+    }
+
+    // Ponto 25 / F8: aviso perdido, fila parada ou job que desistiu não deixam o cliente sem as
+    // moedas. Consulta no Asaas as cobranças pendentes e aplica o mesmo caminho do webhook.
+    public function reconciliarCobrancas(): array
+    {
+        $resultado = ['creditadas' => 0, 'vencidas' => 0, 'canceladas' => 0, 'erros' => 0];
+
+        Cobranca::where('status', Cobranca::PENDENTE)
+            ->whereNotNull('asaas_id')
+            ->where('created_at', '<', now()->subMinutes(10))
+            ->where('created_at', '>', now()->subDays(30))
+            ->orderBy('id')
+            ->each(function (Cobranca $cobranca) use (&$resultado) {
+                try {
+                    $pagamento = $this->asaas->buscarPagamento($cobranca->asaas_id);
+                } catch (\Throwable $exception) {
+                    report($exception);
+                    $resultado['erros']++;
+
+                    return;
+                }
+
+                $status = $pagamento['status'] ?? null;
+                if (in_array($status, self::PAGAMENTO_RECEBIDO, true)) {
+                    $resultado['creditadas'] += (int) $this->creditarCompra($cobranca->id, $pagamento);
+                } elseif ($status === 'OVERDUE' || ! empty($pagamento['deleted'])) {
+                    $novo = $status === 'OVERDUE' ? Cobranca::VENCIDA : Cobranca::CANCELADA;
+                    $mudou = Cobranca::whereKey($cobranca->id)->where('status', Cobranca::PENDENTE)->update(['status' => $novo]);
+                    $resultado[$novo === Cobranca::VENCIDA ? 'vencidas' : 'canceladas'] += $mudou;
+                }
+            });
+
+        if ($resultado['erros'] > 0) {
+            Alertas::admin('reconciliar-cobrancas-erro', 'Falha ao consultar cobranças no Asaas', [
+                "{$resultado['erros']} cobrança(s) pendente(s) não puderam ser consultadas. Veja o log do servidor.",
+            ]);
+        }
+
+        return $resultado;
     }
 
     private function pagamentoConfere(Cobranca $cobranca, array $pagamento): bool

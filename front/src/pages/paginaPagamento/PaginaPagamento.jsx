@@ -134,7 +134,7 @@ function PainelEncerrado({ status, navigate }) {
   return (
     <div className="pay-closed">
       <Message kind="error">
-        {status === "vencida" ? "O tempo para pagar acabou." : "Este pedido foi cancelado."} Você não foi cobrado.
+        {status === "vencida" ? "O tempo para pagar acabou." : "Este pedido foi cancelado."} Se você pagou mesmo assim, as moedas não entram sozinhas: fale com o suporte para receber as moedas ou o estorno.
       </Message>
       <div className="pay-actions">
         <Button onClick={() => navigate("/comprar-moedas")}>Fazer nova compra</Button>

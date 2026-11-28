@@ -8,6 +8,7 @@ use App\Models\MovimentoRecebimento;
 use App\Models\Provedor;
 use App\Models\Saque;
 use App\Models\Usuario;
+use App\Support\Alertas;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Collection;
@@ -208,6 +209,44 @@ class SaqueService
         }
 
         return $this->finalizar($saqueId, $resultado, $motivo, $admin);
+    }
+
+    // F4: saque parado em processando/verificação. Com o id da transferência, consulta o Asaas
+    // e aplica o resultado; sem ele, ou ainda indefinido depois de horas, avisa a administração.
+    public function reconciliarSaques(): array
+    {
+        $resultado = ['encerrados' => 0, 'alertas' => 0];
+
+        Saque::whereIn('status', [Saque::PROCESSANDO, Saque::VERIFICACAO])
+            ->where('created_at', '<', now()->subMinutes(30))
+            ->orderBy('id')
+            ->each(function (Saque $saque) use (&$resultado) {
+                if (filled($saque->asaas_id)) {
+                    try {
+                        $this->conferirTransferencia($saque->id, $saque->asaas_id);
+                    } catch (Throwable $exception) {
+                        report($exception);
+                    }
+                }
+
+                $saque->refresh();
+                if (! in_array($saque->status, Saque::EM_ANDAMENTO, true)) {
+                    $resultado['encerrados']++;
+
+                    return;
+                }
+
+                if (blank($saque->asaas_id) || $saque->created_at < now()->subHours(6)) {
+                    $resultado['alertas']++;
+                    Alertas::admin("saque-parado:{$saque->id}", 'Saque sem resultado confirmado', [
+                        "Saque #{$saque->id} ({$saque->status}), R$ ".number_format($saque->centavos / 100, 2, ',', '.').', pedido em '.$saque->created_at->timezone(config('gameduo.fuso'))->format('d/m/Y H:i'),
+                        filled($saque->asaas_id) ? "Transferência {$saque->asaas_id} ainda sem resultado final no Asaas." : 'Sem id de transferência: confira no painel se o Pix saiu.',
+                        "Depois de conferir: php artisan saques:resolver {$saque->id} pago|falhou --motivo=... --admin=<e-mail>",
+                    ]);
+                }
+            });
+
+        return $resultado;
     }
 
     // Encerra o saque uma única vez; falha devolve o valor ao saldo

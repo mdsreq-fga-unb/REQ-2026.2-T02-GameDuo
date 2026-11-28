@@ -28,4 +28,7 @@ return [
     // RN31: canal para detalhar problemas da sessão
     'email_sac' => env('EMAIL_SAC') ?: 'sac@gameduo.example',
 
+    // quem recebe os alertas de dinheiro parado ou divergente (B04, B05, B09)
+    'email_alertas' => env('EMAIL_ALERTAS') ?: (env('EMAIL_SAC') ?: 'sac@gameduo.example'),
+
 ];

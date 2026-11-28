@@ -136,7 +136,7 @@ describe('PaginaPagamento', () => {
   it('pedido vencido oferece uma nova compra', async () => {
     servidor({ ...base, status: "vencida" });
     abrir();
-    expect(await screen.findByText(/O tempo para pagar acabou\. Você não foi cobrado\./)).toBeInTheDocument();
+    expect(await screen.findByText(/O tempo para pagar acabou\. Se você pagou mesmo assim, as moedas não entram sozinhas/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Pedido não concluído" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Fazer nova compra" }));
     expect(screen.getByTestId("destino")).toHaveTextContent("/comprar-moedas");
