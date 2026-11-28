@@ -8,8 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Usuario foi criada direto no Supabase; nos testes (SQLite) ela só
-        // nasce depois das migrations, então aqui não há o que alterar.
+        // Usuario vem do Supabase ou da migration de 23/10 (ponto 11)
         if (! Schema::hasTable('Usuario') || Schema::hasColumn('Usuario', 'role')) {
             return;
         }
