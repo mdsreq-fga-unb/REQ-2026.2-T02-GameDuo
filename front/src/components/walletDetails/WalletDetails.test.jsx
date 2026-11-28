@@ -51,6 +51,14 @@ describe('WalletDetails', () => {
     expect(atualizar).toHaveBeenCalled();
   });
 
+  it('explica a carência quando o valor passa do disponível', () => {
+    renderizar(<WalletDetails carteira={{ ...base, recebimentos }} onAtualizar={() => {}} />);
+    fireEvent.change(screen.getByLabelText("Valor do saque (R$)"), { target: { value: "150" } });
+    fireEvent.click(screen.getByRole("button", { name: "Solicitar saque" }));
+    expect(screen.getByText(/disponível para saque \(R\$\s100,00\)\. R\$\s59,50 ainda está em carência/)).toBeInTheDocument();
+    expect(api).not.toHaveBeenCalledWith("/saques", expect.objectContaining({ method: "POST" }));
+  });
+
   // F16: extrato do que já entrou e saiu
   it('mostra o extrato de recebimentos do prestador', () => {
     const extrato = [

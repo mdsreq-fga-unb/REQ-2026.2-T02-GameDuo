@@ -81,7 +81,9 @@ class CarteiraService
             ->where('prestador_email', $usuario->email)
             ->orderBy('inicio')
             ->get();
-        $parte = fn (Contratacao $c) => $c->preco * config('gameduo.percentual_prestador') / 100;
+        // F13: conta em centavos inteiros e só divide no fim (sem resíduo de float nas somas)
+        $centavos = fn (Contratacao $c) => intdiv($c->preco * 100 * config('gameduo.percentual_prestador'), 100);
+        $parte = fn (Contratacao $c) => $centavos($c) / 100;
 
         return [
             'disponivel' => $this->recebimento->disponivel($usuario->email) / 100,
@@ -106,7 +108,7 @@ class CarteiraService
                     'em' => $m->created_at,
                     'disponivel_em' => $m->disponivel_em,
                 ])->values(),
-            'a_receber' => $aReceber->sum($parte),
+            'a_receber' => $aReceber->sum($centavos) / 100,
             'previstos' => $aReceber->map(fn (Contratacao $c) => [
                 'contratacao_id' => $c->id,
                 'titulo' => $c->titulo,

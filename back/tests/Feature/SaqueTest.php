@@ -359,4 +359,14 @@ class SaqueTest extends TestCase
         $this->assertDatabaseCount('Saque', 0);
         $this->getJson('/api/carteira')->assertJsonPath('recebimentos.dados_completos', false);
     }
+
+    // saque acima do disponível explica a carência e quando o próximo valor libera
+    public function test_saque_acima_do_disponivel_explica_a_carencia(): void
+    {
+        $mensagem = $this->sacar(120)->assertUnprocessable()->json('errors.valor.0');
+
+        $this->assertStringContainsString('disponível para saque (R$ 100,00)', $mensagem);
+        $this->assertStringContainsString('R$ 50,00 ainda está em carência', $mensagem);
+        $this->assertStringContainsString('fica disponível em '.now()->addDay()->timezone('America/Sao_Paulo')->format('d/m/Y'), $mensagem);
+    }
 }

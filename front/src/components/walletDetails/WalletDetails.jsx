@@ -39,6 +39,14 @@ function Lista({ titulo, itens }) {
 const previsao = (data) => (data ? `Liberação prevista até ${formatarDataHora(data)}` : "Em análise pela administração");
 
 // carteira: resposta de GET /carteira · onAtualizar: recarrega a carteira depois do saque
+// explica a carência quando o valor pedido passa do disponível
+function mensagemAcimaDoDisponivel(recebimentos) {
+  const base = `O valor é maior que o disponível para saque (${formatarReais(recebimentos.disponivel)}).`;
+  const proxima = recebimentos.carencias?.[0];
+  if (!proxima || !recebimentos.em_carencia) return base;
+  return `${base} ${formatarReais(recebimentos.em_carencia)} ainda está em carência; ${formatarReais(proxima.valor)} fica disponível em ${formatarData(proxima.disponivel_em)}.`;
+}
+
 // F16: nomes dos lançamentos do extrato do prestador
 const tiposRecebimento = { repasse: "Repasse", saque: "Saque", estorno_saque: "Saque devolvido" };
 
@@ -66,7 +74,7 @@ function WalletDetails({ carteira, onAtualizar }) {
     event.preventDefault();
     if (!valor.trim() || Number.isNaN(numero) || numero <= 0) setErro("Informe um valor em reais, como 25,50.");
     else if (numero < recebimentos.saque_minimo) setErro(`O valor mínimo é ${formatarReais(recebimentos.saque_minimo)}.`);
-    else if (numero > recebimentos.disponivel) setErro("O valor é maior que o saldo disponível para saque.");
+    else if (numero > recebimentos.disponivel) setErro(mensagemAcimaDoDisponivel(recebimentos));
     else {
       setErro("");
       setFeedback(null);

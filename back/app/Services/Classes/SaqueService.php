@@ -58,10 +58,20 @@ class SaqueService
                     'valor' => 'O valor mínimo de saque é R$ '.number_format($minimo / 100, 2, ',', '.').'.',
                 ]);
             }
-            if ($centavos > $this->recebimento->disponivel($usuario->email)) {
-                throw ValidationException::withMessages([
-                    'valor' => 'O valor é maior que o saldo disponível para saque.',
-                ]);
+            $disponivel = $this->recebimento->disponivel($usuario->email);
+            if ($centavos > $disponivel) {
+                // F-carência: explica quanto está em carência e quando o próximo valor libera
+                $reais = fn (int $c) => 'R$ '.number_format($c / 100, 2, ',', '.');
+                $mensagem = "O valor é maior que o disponível para saque ({$reais($disponivel)}).";
+                $carencia = $this->recebimento->emCarencia($usuario->email);
+                if ($carencia->isNotEmpty()) {
+                    $proximo = $carencia->first();
+                    $mensagem .= " {$reais((int) $carencia->sum('centavos'))} ainda está em carência; "
+                        .$reais($proximo->centavos).' fica disponível em '
+                        .$proximo->disponivel_em->timezone(config('gameduo.fuso'))->format('d/m/Y').'.';
+                }
+
+                throw ValidationException::withMessages(['valor' => $mensagem]);
             }
 
             // F5: o mesmo valor pedido de novo em seguida é clique duplo ou reenvio, não outro saque.

@@ -503,4 +503,15 @@ class ContratacaoTest extends TestCase
         $this->assertSame(1, \App\Models\MovimentoRecebimento::where('tipo', 'repasse')->count());
         $this->assertSame(1, \App\Models\MovimentoRecebimento::where('tipo', 'comissao')->count());
     }
+
+    // F13: somas em centavos, sem 2.0999999999999996
+    public function test_a_receber_soma_sem_residuo_de_float(): void
+    {
+        $this->oferta->update(['preco' => 1]);
+        foreach (['2026-11-24T12:00:00Z', '2026-11-24T13:00:00Z', '2026-12-01T12:00:00Z'] as $inicio) {
+            $this->contratar(inicio: $inicio)->assertCreated();
+        }
+
+        $this->como('coach@gameduo.com')->getJson('/api/carteira')->assertJsonPath('recebimentos.a_receber', 2.1);
+    }
 }
