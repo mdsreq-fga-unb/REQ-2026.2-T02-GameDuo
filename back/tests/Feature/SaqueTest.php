@@ -142,6 +142,38 @@ class SaqueTest extends TestCase
         $this->getJson('/api/saques')->assertJsonPath('saques.0.status', 'falhou')->assertJsonPath('saques.0.motivo_falha', 'Chave inexistente');
     }
 
+    // achado 43 / S6: o registro do aviso não guarda a chave Pix nem os dados bancários
+    public function test_registro_do_aviso_nao_guarda_chave_pix(): void
+    {
+        $this->asaas();
+        $this->sacar(60);
+        $this->transferenciaNoAsaas('DONE');
+
+        $this->aviso('evt_1', 'TRANSFER_DONE', [
+            'id' => 'tra_1', 'status' => 'DONE', 'value' => 60, 'externalReference' => Saque::value('referencia'),
+            'pixAddressKey' => 'pix@segredo.com', 'bankAccount' => ['cpfCnpj' => '52998224725', 'ownerName' => 'Fulano'],
+        ])->assertOk();
+
+        $gravado = json_encode(\App\Models\WebhookRecebido::sole()->payload);
+        $this->assertStringNotContainsString('pix@segredo.com', $gravado);
+        $this->assertStringNotContainsString('52998224725', $gravado);
+        $this->assertStringContainsString('tra_1', $gravado);
+    }
+
+    public function test_migration_limpa_avisos_gravados_antes_da_correcao(): void
+    {
+        \Illuminate\Support\Facades\DB::table('WebhookRecebido')->insert([
+            'evento_id' => 'evt_antigo', 'tipo' => 'TRANSFER_DONE', 'created_at' => now(), 'updated_at' => now(),
+            'payload' => json_encode(['id' => 'evt_antigo', 'event' => 'TRANSFER_DONE', 'transfer' => ['id' => 'tra_9', 'status' => 'DONE', 'pixAddressKey' => 'pix@segredo.com']]),
+        ]);
+
+        (require database_path('migrations/2026_11_28_100001_limpa_dados_sensiveis_dos_avisos.php'))->up();
+
+        $gravado = \Illuminate\Support\Facades\DB::table('WebhookRecebido')->value('payload');
+        $this->assertStringNotContainsString('pix@segredo.com', $gravado);
+        $this->assertStringContainsString('tra_9', $gravado);
+    }
+
     // ponto 26 / F7: aviso forjado ou divergente não estorna nem conclui o saque
     public function test_aviso_so_vale_o_que_o_asaas_confirma(): void
     {

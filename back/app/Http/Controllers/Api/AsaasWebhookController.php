@@ -11,6 +11,7 @@ use App\Support\Alertas;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -57,7 +58,9 @@ class AsaasWebhookController extends Controller
         WebhookRecebido::create([
             'evento_id' => $request->input('id'),
             'tipo' => $evento,
-            'payload' => $request->all(),
+            // achado 43 / S6: só o que o sistema usa. O aviso TRANSFER_* traz a chave Pix e os
+            // dados bancários do prestador, que não podem ficar em texto puro no registro.
+            'payload' => self::resumoDoAviso($request->all()),
         ]);
 
         // RF28: resultado de um saque
@@ -85,6 +88,18 @@ class AsaasWebhookController extends Controller
                 ->where('status', Cobranca::PENDENTE)
                 ->update(['status' => self::STATUS_POR_EVENTO[$evento]]);
         }
+    }
+
+    public static function resumoDoAviso(array $aviso): array
+    {
+        $campos = ['id', 'status', 'value', 'externalReference', 'billingType', 'failReason'];
+
+        return array_filter([
+            'id' => $aviso['id'] ?? null,
+            'event' => $aviso['event'] ?? null,
+            'payment' => isset($aviso['payment']) ? Arr::only((array) $aviso['payment'], $campos) : null,
+            'transfer' => isset($aviso['transfer']) ? Arr::only((array) $aviso['transfer'], $campos) : null,
+        ], fn ($valor) => $valor !== null);
     }
 
     // Pelo id do Asaas; se a resposta da criação se perdeu, pela nossa referência (F6).
