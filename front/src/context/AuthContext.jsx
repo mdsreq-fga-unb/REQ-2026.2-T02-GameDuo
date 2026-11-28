@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, lerToken, salvarToken } from '../services/api';
+import { api, lerToken, salvarToken, SESSAO_EXPIRADA } from '../services/api';
 
 // Guarda quem está logado e oferece entrar / sair para qualquer tela.
 // usuario: { email, nome, nickname, prestador, role } ou null (visitante).
@@ -25,6 +25,13 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (lerToken()) atualizarUsuario().finally(() => setCarregando(false));
   }, [atualizarUsuario]);
+
+  // a API avisa quando o token venceu: o cabeçalho deixa de mostrar a pessoa logada
+  useEffect(() => {
+    const expirou = () => setUsuario(null);
+    window.addEventListener(SESSAO_EXPIRADA, expirou);
+    return () => window.removeEventListener(SESSAO_EXPIRADA, expirou);
+  }, []);
 
   const entrar = async (email, senha) => {
     const data = await api("/login", { method: "POST", body: { email, senha } });

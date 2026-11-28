@@ -4,6 +4,7 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? "";
 
 const TOKEN_KEY = "gameduo:token";
+export const SESSAO_EXPIRADA = "gameduo:sessao-expirada";
 
 export function lerToken() {
   try {
@@ -51,6 +52,14 @@ export async function api(path, { method = "GET", body } = {}) {
   }
 
   const data = await response.json().catch(() => ({}));
+
+  // S-sessão: token vencido ou inválido. Limpa a sessão, avisa a tela e não mostra o
+  // "Unauthenticated." do Laravel (o login errado continua com a própria mensagem).
+  if (response.status === 401 && token && path !== "/login") {
+    salvarToken(null);
+    if (typeof window !== "undefined") window.dispatchEvent(new Event(SESSAO_EXPIRADA));
+    throw new ApiError(401, "Sua sessão expirou. Entre de novo para continuar.");
+  }
 
   if (!response.ok) {
     const message = response.status === 429
