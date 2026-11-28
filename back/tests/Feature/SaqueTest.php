@@ -45,9 +45,23 @@ class SaqueTest extends TestCase
         ]);
     }
 
+    private array $transferenciaNoAsaas = [];
+
     private function asaas(array $corpo = ['id' => 'tra_1', 'status' => 'PENDING'], int $status = 200): void
     {
-        Http::fake(['asaas.teste/v3/transfers' => Http::response($corpo, $status)]);
+        Http::fake([
+            'asaas.teste/v3/transfers' => Http::response($corpo, $status),
+            'asaas.teste/v3/transfers/tra_1' => fn () => Http::response($this->transferenciaNoAsaas),
+        ]);
+    }
+
+    // o que a API do Asaas devolve ao consultar a transferência tra_1 (ponto 26 / F7)
+    private function transferenciaNoAsaas(string $status, array $diferencas = []): void
+    {
+        $this->transferenciaNoAsaas = [
+            'id' => 'tra_1', 'status' => $status, 'value' => 60,
+            'externalReference' => Saque::value('referencia'), ...$diferencas,
+        ];
     }
 
     private function sacar(float|int $valor): TestResponse
@@ -104,6 +118,7 @@ class SaqueTest extends TestCase
         $this->asaas();
         $this->sacar(60);
         $transferencia = ['id' => 'tra_1', 'status' => 'DONE', 'externalReference' => Saque::value('referencia')];
+        $this->transferenciaNoAsaas('DONE');
 
         $this->aviso('evt_1', 'TRANSFER_DONE', $transferencia)->assertOk();
         $this->aviso('evt_1', 'TRANSFER_DONE', $transferencia)->assertOk();
@@ -118,12 +133,31 @@ class SaqueTest extends TestCase
         $this->asaas();
         $this->sacar(60);
         $transferencia = ['id' => 'tra_1', 'status' => 'FAILED', 'failReason' => 'Chave inexistente'];
+        $this->transferenciaNoAsaas('FAILED', ['failReason' => 'Chave inexistente']);
 
         $this->aviso('evt_1', 'TRANSFER_FAILED', $transferencia);
         $this->aviso('evt_2', 'TRANSFER_FAILED', $transferencia);
 
         $this->assertSame(10000, $this->disponivel());
         $this->getJson('/api/saques')->assertJsonPath('saques.0.status', 'falhou')->assertJsonPath('saques.0.motivo_falha', 'Chave inexistente');
+    }
+
+    // ponto 26 / F7: aviso forjado ou divergente não estorna nem conclui o saque
+    public function test_aviso_so_vale_o_que_o_asaas_confirma(): void
+    {
+        $this->asaas();
+        $this->sacar(60);
+        $falhou = ['id' => 'tra_1', 'status' => 'FAILED', 'externalReference' => Saque::value('referencia')];
+
+        $this->transferenciaNoAsaas('PENDING');
+        $this->aviso('evt_1', 'TRANSFER_FAILED', $falhou)->assertOk();
+        $this->transferenciaNoAsaas('FAILED', ['value' => 6000]);
+        $this->aviso('evt_2', 'TRANSFER_FAILED', $falhou)->assertOk();
+        $this->transferenciaNoAsaas('FAILED');
+        $this->aviso('evt_3', 'TRANSFER_FAILED', [...$falhou, 'id' => 'tra_de_outro'])->assertOk();
+
+        $this->assertDatabaseHas('Saque', ['asaas_id' => 'tra_1', 'status' => 'processando']);
+        $this->assertSame(4000, $this->disponivel());
     }
 
     public function test_recusa_do_asaas_estorna_na_hora(): void

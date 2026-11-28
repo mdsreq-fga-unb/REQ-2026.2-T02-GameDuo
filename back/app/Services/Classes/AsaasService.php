@@ -60,6 +60,18 @@ class AsaasService
         ])->throw()->json() ?? [];
     }
 
+    // Os avisos do webhook só dizem que algo mudou; o que vale é o que a API do Asaas devolve
+    // (ponto 26 / F7). Erro de rede ou HTTP sobe como exceção para o job tentar de novo.
+    public function buscarPagamento(string $id): array
+    {
+        return $this->http()->get('/payments/'.rawurlencode($id))->throw()->json() ?? [];
+    }
+
+    public function buscarTransferencia(string $id): array
+    {
+        return $this->http()->get('/transfers/'.rawurlencode($id))->throw()->json() ?? [];
+    }
+
     private function http(): PendingRequest
     {
         return Http::baseUrl(config('asaas.url'))

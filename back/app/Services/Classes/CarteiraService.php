@@ -8,11 +8,17 @@ use App\Models\MovimentoMoeda;
 use App\Models\Usuario;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class CarteiraService
 {
-    public function __construct(private RecebimentoService $recebimento)
-    {
+    // status do Asaas em que o dinheiro da cobrança já entrou
+    private const PAGAMENTO_RECEBIDO = ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'];
+
+    public function __construct(
+        private RecebimentoService $recebimento,
+        private AsaasService $asaas,
+    ) {
     }
 
     public function saldo(Usuario $usuario): int
@@ -103,6 +109,20 @@ class CarteiraService
     // quando o Asaas manda PAYMENT_CONFIRMED e depois PAYMENT_RECEIVED da mesma cobrança
     public function creditarCompra(int $cobrancaId): void
     {
+        $cobranca = Cobranca::find($cobrancaId);
+
+        if (! $cobranca || $cobranca->status === Cobranca::PAGA) {
+            return;
+        }
+
+        // Ponto 26: um aviso autenticado não basta para criar moedas. Confere no Asaas
+        // se a cobrança foi mesmo paga, com o valor e a referência desta compra.
+        if (! $this->pagamentoConfere($cobranca, $this->asaas->buscarPagamento((string) $cobranca->asaas_id))) {
+            Log::warning('Aviso de pagamento não confere com o Asaas; nada foi creditado.', ['cobranca_id' => $cobranca->id]);
+
+            return;
+        }
+
         DB::transaction(function () use ($cobrancaId) {
             $cobranca = Cobranca::lockForUpdate()->find($cobrancaId);
 
@@ -125,5 +145,13 @@ class CarteiraService
                 'chave' => "compra:{$cobranca->id}",
             ]);
         });
+    }
+
+    private function pagamentoConfere(Cobranca $cobranca, array $pagamento): bool
+    {
+        return ($pagamento['id'] ?? null) === $cobranca->asaas_id
+            && in_array($pagamento['status'] ?? null, self::PAGAMENTO_RECEBIDO, true)
+            && (int) round((float) ($pagamento['value'] ?? -1) * 100) === (int) round((float) $cobranca->valor * 100)
+            && (blank($cobranca->referencia) || ($pagamento['externalReference'] ?? null) === $cobranca->referencia);
     }
 }

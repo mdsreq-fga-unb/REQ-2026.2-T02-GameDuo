@@ -2,6 +2,7 @@
 
 namespace App\Services\Classes;
 
+use App\Jobs\ConferirTransferencia;
 use App\Jobs\EnviarSaque;
 use App\Models\MovimentoRecebimento;
 use App\Models\Provedor;
@@ -11,6 +12,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -132,9 +134,42 @@ class SaqueService
             )
             ->first();
 
-        if ($saque) {
-            $this->aplicarRetorno($saque->id, $transferencia);
+        if (! $saque) {
+            return;
         }
+
+        // um aviso com outro id de transferência não mexe num saque que já tem a sua
+        $avisoId = $transferencia['id'] ?? null;
+        if (filled($saque->asaas_id) && filled($avisoId) && $avisoId !== $saque->asaas_id) {
+            Log::warning('Aviso de transferência com id diferente do saque; ignorado.', ['saque_id' => $saque->id]);
+
+            return;
+        }
+
+        $transferenciaId = $saque->asaas_id ?: $avisoId;
+        if (filled($transferenciaId)) {
+            ConferirTransferencia::dispatch($saque->id, (string) $transferenciaId);
+        }
+    }
+
+    // Ponto 26 / F7: o status que vale é o da transferência consultada no Asaas,
+    // e ela tem de ser deste saque (mesma referência e mesmo valor).
+    public function conferirTransferencia(int $saqueId, string $transferenciaId): void
+    {
+        $saque = Saque::findOrFail($saqueId);
+        $real = $this->asaas->buscarTransferencia($transferenciaId);
+
+        $confere = ($real['id'] ?? null) === $transferenciaId
+            && ($real['externalReference'] ?? null) === $saque->referencia
+            && (int) round((float) ($real['value'] ?? -1) * 100) === $saque->centavos;
+
+        if (! $confere) {
+            Log::warning('Transferência consultada não corresponde ao saque; nada foi alterado.', ['saque_id' => $saqueId]);
+
+            return;
+        }
+
+        $this->aplicarRetorno($saqueId, $real);
     }
 
     // Encerra o saque uma única vez; falha devolve o valor ao saldo
