@@ -67,6 +67,10 @@ return [
 
     'timezone' => 'UTC',
 
+    // Achado 28 / R2: IPs dos proxies (Nginx, Cloudflare) em que confiar para o X-Forwarded-For,
+    // separados por vírgula. Lido aqui (e não no bootstrap) para valer depois do .env e com config:cache.
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

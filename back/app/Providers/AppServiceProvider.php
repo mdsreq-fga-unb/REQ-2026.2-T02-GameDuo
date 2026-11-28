@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -22,7 +23,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        self::confiarNosProxies();
         $this->limitesDeTentativas();
+    }
+
+    // Achado 28 / R2: atrás de proxy, sem isto todos os usuários teriam o IP do proxy e dividiriam
+    // o limite de tentativas. No bootstrap o env() era lido antes de o .env carregar e não valia.
+    public static function confiarNosProxies(): void
+    {
+        $proxies = array_values(array_filter(array_map('trim', explode(',', (string) config('app.trusted_proxies')))));
+        $proxies === [] ? TrustProxies::flushState() : TrustProxies::at($proxies);
     }
 
     // Achado 28: cada rota com o seu contador. Antes, "throttle:N,1" dividia o mesmo contador
