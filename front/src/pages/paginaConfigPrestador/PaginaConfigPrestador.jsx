@@ -26,6 +26,10 @@ function PaginaConfigPrestador() {
   const { usuario, setUsuario } = useAuth();
   const [perfil, setPerfil] = useState(perfilVazio);
   const [recebimento, setRecebimento] = useState(recebimentoVazio);
+  // o que está salvo vem mascarado da API (achado 34): só para conferência
+  const [recebimentoAtual, setRecebimentoAtual] = useState(null);
+  const [senhaAtual, setSenhaAtual] = useState("");
+  const [verSenha, setVerSenha] = useState(false);
   const [errors, setErrors] = useState({});
   const [feedback, setFeedback] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -40,11 +44,8 @@ function PaginaConfigPrestador() {
     Promise.all([api("/prestador/perfil"), api("/prestador/recebimento")])
       .then(([dadosPerfil, dadosRecebimento]) => {
         setPerfil({ ...dadosPerfil.perfil, apresentacao: dadosPerfil.perfil.apresentacao ?? "" });
-        setRecebimento({
-          tipo_chave: dadosRecebimento.tipo_chave ?? "CPF",
-          dados: dadosRecebimento.dados ?? "",
-          cpf_titular: mascararCpf(dadosRecebimento.cpf_titular ?? ""),
-        });
+        setRecebimentoAtual(dadosRecebimento);
+        setRecebimento({ ...recebimentoVazio, tipo_chave: dadosRecebimento.tipo_chave ?? "CPF" });
         setCarregado(true);
       })
       .catch((err) => setFeedback({ kind: "error", text: err.message }));
@@ -56,7 +57,7 @@ function PaginaConfigPrestador() {
   const mudarJogos = (nomes) =>
     mudarPerfil("jogos")(nomes.map((jogo) => perfil.jogos.find((item) => item.jogo === jogo) ?? { jogo, nivel: "" }));
 
-  const enviar = async (caminho, method, body) => {
+  const enviar = async (caminho, method, body, aoSalvar) => {
     setEnviando(true);
     setErrors({});
     setFeedback(null);
@@ -65,6 +66,7 @@ function PaginaConfigPrestador() {
       if (data.usuario) setUsuario(data.usuario);
       if (data.perfil) setPerfil(data.perfil);
       setFeedback({ kind: "success", text: data.message });
+      await aoSalvar?.();
     } catch (err) {
       const campos = errosPorCampo(err);
       setErrors(campos);
@@ -82,7 +84,13 @@ function PaginaConfigPrestador() {
   };
   const salvarRecebimento = (event) => {
     event.preventDefault();
-    if (usuario.prestador) enviar("/prestador/recebimento", "PUT", recebimento);
+    if (usuario.prestador) {
+      enviar("/prestador/recebimento", "PUT", { ...recebimento, senha_atual: senhaAtual }, async () => {
+        setSenhaAtual("");
+        setRecebimento({ ...recebimentoVazio, tipo_chave: recebimento.tipo_chave });
+        setRecebimentoAtual(await api("/prestador/recebimento"));
+      });
+    }
     else enviar("/prestador", "POST", { ...dadosPerfil, ...recebimento });
   };
 
@@ -128,10 +136,19 @@ function PaginaConfigPrestador() {
             <DialogPanel>
               <h2>Dados de recebimento</h2>
               <p className="detail-copy">Só você vê estes dados. Eles são usados para o saque por Pix.</p>
+              {recebimentoAtual?.cadastrado && (
+                <p className="detail-copy">
+                  Cadastrado hoje: {tiposChave[recebimentoAtual.tipo_chave]} {recebimentoAtual.dados} · titular {recebimentoAtual.cpf_titular}.
+                  Para trocar, informe os dados novos e sua senha.
+                </p>
+              )}
               <form onSubmit={salvarRecebimento} className="offer-form">
                 <Select label="Tipo da chave Pix" value={tiposChave[recebimento.tipo_chave]} options={Object.values(tiposChave)} onChange={(rotulo) => mudarRecebimento("tipo_chave")(codigoDoTipo(rotulo))} />
                 <Input label="Chave Pix" value={recebimento.dados} onChange={mudarRecebimento("dados")} error={errors.dados ?? errors.tipo_chave} />
                 <Input label="CPF do titular" value={recebimento.cpf_titular} onChange={(valor) => mudarRecebimento("cpf_titular")(mascararCpf(valor))} placeholder="000.000.000-00" inputMode="numeric" error={errors.cpf_titular} />
+                {usuario.prestador && (
+                  <Input label="Sua senha" type="password" reveal={verSenha} onReveal={() => setVerSenha(!verSenha)} value={senhaAtual} onChange={setSenhaAtual} autoComplete="current-password" help="Pedimos a senha para proteger o seu dinheiro. Você recebe um e-mail a cada troca." error={errors.senha_atual} />
+                )}
                 <Button type="submit" className="btn--full" disabled={enviando}>{usuario.prestador ? "Salvar dados" : "Ativar perfil de prestador"}</Button>
               </form>
             </DialogPanel>

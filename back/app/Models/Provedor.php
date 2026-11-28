@@ -54,6 +54,30 @@ class Provedor extends Model
   }
 
   // RN06: sem chave, tipo e CPF não há saque
+  // ***.982.247-** : o suficiente para o dono reconhecer, sem expor o número
+  public static function mascararCpf(?string $cpf): ?string
+  {
+    $digitos = preg_replace('/\D/', '', (string) $cpf);
+
+    return strlen($digitos) === 11
+      ? '***.'.substr($digitos, 3, 3).'.'.substr($digitos, 6, 3).'-**'
+      : null;
+  }
+
+  public static function mascararChave(?string $tipo, ?string $chave): ?string
+  {
+    if (blank($chave)) {
+      return null;
+    }
+
+    return match ($tipo) {
+      'CPF' => self::mascararCpf($chave) ?? '***',
+      'EMAIL' => mb_substr($chave, 0, 1).'***'.(str_contains($chave, '@') ? mb_strstr($chave, '@') : ''),
+      'PHONE' => '(**) *****-'.substr($chave, -4),
+      default => mb_substr($chave, 0, 4).'…'.mb_substr($chave, -4),
+    };
+  }
+
   public function recebimentoCompleto(): bool
   {
     return filled($this->dados) && filled($this->tipo_chave) && filled($this->cpf_titular);

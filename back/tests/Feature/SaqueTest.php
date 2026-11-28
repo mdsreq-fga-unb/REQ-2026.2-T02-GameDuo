@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\EnviarSaque;
+use App\Mail\RecebimentoAlteradoMail;
 use App\Models\MovimentoRecebimento;
 use App\Models\Provedor;
 use App\Models\Saque;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Tests\CriaTabelasDoSupabase;
@@ -177,14 +179,52 @@ class SaqueTest extends TestCase
 
     public function test_prestador_mantem_dados_de_recebimento(): void
     {
-        $this->putJson('/api/prestador/recebimento', ['tipo_chave' => 'PHONE', 'dados' => '+55 (61) 99999-8888', 'cpf_titular' => '529.982.247-25'])->assertOk();
-        $this->actingAs(Usuario::find('coach@gameduo.com'), 'api');
-        $this->getJson('/api/prestador/recebimento')
-            ->assertJsonPath('dados', '61999998888')
-            ->assertJsonPath('cpf_titular', '52998224725');
+        Mail::fake();
+        $this->putJson('/api/prestador/recebimento', ['tipo_chave' => 'PHONE', 'dados' => '+55 (61) 99999-8888', 'cpf_titular' => '529.982.247-25', 'senha_atual' => 'senha123'])->assertOk();
+        $this->assertSame('61999998888', Provedor::first()->dados);
+        $this->assertSame('52998224725', Provedor::first()->cpf_titular);
         $this->assertStringNotContainsString('52998224725', Provedor::first()->getRawOriginal('cpf_titular'));
 
-        $this->putJson('/api/prestador/recebimento', ['tipo_chave' => 'EMAIL', 'dados' => 'nao-email', 'cpf_titular' => '11111111111'])
+        $this->putJson('/api/prestador/recebimento', ['tipo_chave' => 'EMAIL', 'dados' => 'nao-email', 'cpf_titular' => '11111111111', 'senha_atual' => 'senha123'])
             ->assertJsonValidationErrors(['dados', 'cpf_titular']);
+    }
+
+    // achado 34 / F1 / S5: o token sozinho não troca para onde o dinheiro vai
+    public function test_trocar_dados_de_recebimento_exige_a_senha(): void
+    {
+        Mail::fake();
+        $novos = ['tipo_chave' => 'EVP', 'dados' => '123e4567-e89b-12d3-a456-426614174000', 'cpf_titular' => '529.982.247-25'];
+
+        $this->putJson('/api/prestador/recebimento', $novos)
+            ->assertJsonValidationErrors(['senha_atual' => 'Informe sua senha para alterar os dados de recebimento.']);
+        $this->putJson('/api/prestador/recebimento', [...$novos, 'senha_atual' => 'errada'])
+            ->assertJsonValidationErrors(['senha_atual' => 'A senha não confere.']);
+        $this->assertSame('EMAIL', Provedor::first()->tipo_chave);
+        Mail::assertNothingSent();
+
+        $this->putJson('/api/prestador/recebimento', [...$novos, 'senha_atual' => 'senha123'])->assertOk();
+        $this->assertSame('EVP', Provedor::first()->tipo_chave);
+        Mail::assertSent(RecebimentoAlteradoMail::class, fn ($mail) => $mail->hasTo('coach@gameduo.com')
+            && ! str_contains($mail->render(), '123e4567-e89b-12d3-a456-426614174000'));
+    }
+
+    public function test_consulta_de_recebimento_devolve_dados_mascarados(): void
+    {
+        Provedor::first()->update(['tipo_chave' => 'CPF', 'dados' => '52998224725']);
+
+        $resposta = $this->getJson('/api/prestador/recebimento')
+            ->assertOk()
+            ->assertJsonPath('cadastrado', true)
+            ->assertJsonPath('tipo_chave', 'CPF')
+            ->assertJsonPath('dados', '***.982.247-**')
+            ->assertJsonPath('cpf_titular', '***.982.247-**');
+        $this->assertStringNotContainsString('52998224725', $resposta->getContent());
+    }
+
+    // ponto 31: a chave do tipo CPF tem de ser o CPF do titular
+    public function test_chave_cpf_deve_ser_do_titular(): void
+    {
+        $this->putJson('/api/prestador/recebimento', ['tipo_chave' => 'CPF', 'dados' => '111.444.777-35', 'cpf_titular' => '529.982.247-25', 'senha_atual' => 'senha123'])
+            ->assertJsonValidationErrors(['dados' => 'A chave CPF deve ser o CPF do titular.']);
     }
 }

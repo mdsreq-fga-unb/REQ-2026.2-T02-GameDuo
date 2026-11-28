@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PerfilPrestadorRequest;
 use App\Http\Requests\PrestadorRequest;
 use App\Http\Requests\RecebimentoRequest;
+use App\Mail\RecebimentoAlteradoMail;
 use App\Models\Oferta;
 use App\Models\Provedor;
 use App\Services\Classes\PrestadorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 class PrestadorController extends Controller
@@ -51,21 +53,36 @@ class PrestadorController extends Controller
         ]);
     }
 
-    // RF05: só o próprio prestador vê
+    // RF05: só o próprio prestador vê, e mesmo ele recebe os dados mascarados:
+    // um token vazado não revela o CPF nem a chave completa (achado 34 / S5)
     public function recebimento(Request $request): JsonResponse
     {
         $provedor = $request->user()->provedor;
 
         return response()->json([
-            'dados' => $provedor->dados,
+            'cadastrado' => $provedor->recebimentoCompleto(),
             'tipo_chave' => $provedor->tipo_chave,
-            'cpf_titular' => $provedor->cpf_titular,
+            'dados' => Provedor::mascararChave($provedor->tipo_chave, $provedor->dados),
+            'cpf_titular' => Provedor::mascararCpf($provedor->cpf_titular),
         ]);
     }
 
     public function atualizarRecebimento(RecebimentoRequest $request): JsonResponse
     {
-        $request->user()->provedor->update($request->validated());
+        $usuario = $request->user();
+        $provedor = $usuario->provedor;
+        $provedor->update($request->safe()->except('senha_atual'));
+
+        // avisa o dono: se não foi ele, ainda dá tempo de agir antes de um saque
+        try {
+            Mail::to($usuario->email)->send(new RecebimentoAlteradoMail(
+                $usuario->nickname ?? $usuario->nome,
+                $provedor->tipo_chave,
+                Provedor::mascararChave($provedor->tipo_chave, $provedor->dados),
+            ));
+        } catch (Throwable $exception) {
+            report($exception);
+        }
 
         return response()->json(['message' => 'Dados de recebimento atualizados!']);
     }
