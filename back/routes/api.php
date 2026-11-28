@@ -86,7 +86,7 @@ Route::middleware('auth:api')->group(function () {
 
         // RF44: consultar usuários (somente leitura)
         Route::get('/usuarios', [AdminUsuarioController::class, 'index']);
-        Route::get('/usuarios/{email}', [AdminUsuarioController::class, 'show']);
+        Route::get('/usuarios/{ref}', [AdminUsuarioController::class, 'show']);
 
         // RF50: manter jogos (exclusão só de jogo sem ofertas; os demais se desativam)
         Route::get('/jogos', [AdminJogoController::class, 'index']);

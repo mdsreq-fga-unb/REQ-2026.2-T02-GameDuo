@@ -71,7 +71,7 @@ function App() {
           {/* Área administrativa */}
           <Route path="/admin" element={<RotaAdmin><PaginaPainelAdmin /></RotaAdmin>} />
           <Route path="/admin/usuarios" element={<RotaAdmin><PaginaAdminUsuarios /></RotaAdmin>} />
-          <Route path="/admin/usuarios/:email" element={<RotaAdmin><PaginaAdminDetalheUsuario /></RotaAdmin>} />
+          <Route path="/admin/usuarios/:ref" element={<RotaAdmin><PaginaAdminDetalheUsuario /></RotaAdmin>} />
           <Route path="/admin/jogos" element={<RotaAdmin><PaginaAdminJogos /></RotaAdmin>} />
           <Route path="/admin/jogos/novo" element={<RotaAdmin><PaginaAdminFormularioJogo /></RotaAdmin>} />
           <Route path="/admin/jogos/:id/editar" element={<RotaAdmin><PaginaAdminFormularioJogo /></RotaAdmin>} />
