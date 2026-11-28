@@ -220,6 +220,11 @@ class SaqueService
                 $noAsaas = null;
             }
 
+            // R12 (revisão): resposta sem status não é "sem transferência": só com --forcar
+            if ($noAsaas === null && ! $forcar) {
+                throw new RuntimeException('O Asaas não informou o status da transferência. Confira no painel e, se for o caso, use --forcar.');
+            }
+
             $final = self::FINAIS[$noAsaas ?? ''] ?? null;
             if ($final !== null && $final !== $resultado) {
                 throw new RuntimeException("O Asaas informa a transferência como {$noAsaas}: o saque não pode ser marcado como {$resultado}.");
@@ -303,8 +308,19 @@ class SaqueService
         }
 
         $final = self::FINAIS[$transferencia['status'] ?? ''] ?? null;
-        if ($final) {
-            $this->finalizar($saqueId, $final, $transferencia['failReason'] ?? null);
+        if ($final && ! $this->finalizar($saqueId, $final, $transferencia['failReason'] ?? null)) {
+            // R4 (revisão): o saque já estava encerrado. Se o Asaas diz o contrário (ex.: estornado como
+            // falhou pela administração e o Pix saiu), o dinheiro pode ter saído em dobro: avisa já.
+            $saque = Saque::find($saqueId);
+            if ($saque && $saque->status !== $final) {
+                Log::warning('Resultado do Asaas contradiz saque já encerrado.', ['saque_id' => $saqueId]);
+                Alertas::admin("saque-contradiz:{$saqueId}", 'Saque encerrado com resultado diferente do Asaas', [
+                    "Saque #{$saqueId} está como {$saque->status} (por {$saque->resolvido_por}), mas o Asaas informa a transferência como {$transferencia['status']}.",
+                    $final === Saque::PAGO
+                        ? 'O Pix saiu e o valor também foi estornado ao saldo do prestador: confira e corrija antes de um novo saque.'
+                        : 'O saque foi dado como pago, mas a transferência não foi concluída: confira se o prestador recebeu.',
+                ]);
+            }
         }
     }
 

@@ -163,6 +163,51 @@ class ReconciliacaoTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    // R4 (revisão): estornado pela administração e o Pix saiu mesmo assim → alerta, sem mudar nada sozinho
+    public function test_resultado_do_asaas_contra_saque_ja_encerrado_alerta_a_administracao(): void
+    {
+        $saque = $this->saque(Saque::VERIFICACAO, null, 1);
+        $this->artisan('saques:resolver', ['id' => $saque->id, 'resultado' => 'falhou', '--motivo' => 'sem resposta', '--admin' => 'admin@gameduo.com'])->assertSuccessful();
+        $this->noAsaas['tra_9'] = ['id' => 'tra_9', 'status' => 'DONE', 'value' => 20, 'externalReference' => $saque->referencia];
+
+        app(\App\Services\Classes\SaqueService::class)->conferirTransferencia($saque->id, 'tra_9');
+
+        $this->assertSame(Saque::FALHOU, $saque->fresh()->status);
+        $this->assertSame(1, MovimentoRecebimento::where('saque_id', $saque->id)->where('tipo', MovimentoRecebimento::ESTORNO_SAQUE)->count());
+        Mail::assertSent(AlertaAdminMail::class, 1);
+
+        // o mesmo resultado de novo (aviso repetido) não gera outro e-mail no dia
+        app(\App\Services\Classes\SaqueService::class)->conferirTransferencia($saque->id, 'tra_9');
+        Mail::assertSent(AlertaAdminMail::class, 1);
+    }
+
+    public function test_resultado_igual_ao_do_saque_encerrado_nao_alerta(): void
+    {
+        $saque = $this->saque(Saque::PROCESSANDO, 'tra_1', 1);
+        $this->noAsaas['tra_1'] = ['id' => 'tra_1', 'status' => 'DONE', 'value' => 20, 'externalReference' => $saque->referencia];
+        $servico = app(\App\Services\Classes\SaqueService::class);
+
+        $servico->conferirTransferencia($saque->id, 'tra_1');
+        $servico->conferirTransferencia($saque->id, 'tra_1');
+
+        $this->assertSame(Saque::PAGO, $saque->fresh()->status);
+        Mail::assertNothingSent();
+    }
+
+    // R12 (revisão): Asaas sem o status da transferência não autoriza encerrar sem --forcar
+    public function test_resolver_sem_status_do_asaas_exige_forcar(): void
+    {
+        $saque = $this->saque(Saque::VERIFICACAO, 'tra_5', 1);
+        $this->noAsaas['tra_5'] = [];
+        $args = ['id' => $saque->id, 'resultado' => 'falhou', '--motivo' => 'x', '--admin' => 'admin@gameduo.com'];
+
+        $this->artisan('saques:resolver', $args)->expectsOutputToContain('não informou o status')->assertFailed();
+        $this->assertSame(Saque::VERIFICACAO, $saque->fresh()->status);
+
+        $this->artisan('saques:resolver', [...$args, '--forcar' => true])->assertSuccessful();
+        $this->assertSame(Saque::FALHOU, $saque->fresh()->status);
+    }
+
     public function test_saque_sem_resultado_avisa_a_administracao_uma_vez(): void
     {
         $semId = $this->saque(Saque::VERIFICACAO, null, 1);
