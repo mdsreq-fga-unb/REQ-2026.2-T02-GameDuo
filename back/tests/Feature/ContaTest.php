@@ -155,4 +155,30 @@ class ContaTest extends TestCase
         $this->assertStringContainsString('(e mais 3 erros)', $mensagem);
         $this->assertStringNotContainsString('more error', $mensagem);
     }
+
+    // S12: e-mail que não existe também passa pela conferência de senha (tempo parecido)
+    public function test_login_de_email_inexistente_tambem_confere_hash(): void
+    {
+        \Illuminate\Support\Facades\Hash::partialMock()->shouldReceive('check')->once()->andReturnFalse();
+
+        $this->postJson('/api/login', ['email' => 'ninguem@gameduo.com', 'senha' => 'qualquer'])
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'E-mail ou senha inválidos.');
+    }
+
+    // S13: nickname não se passa pela equipe nem traz símbolos; o antigo pode ser mantido
+    public function test_nickname_reservado_ou_com_simbolos_e_recusado(): void
+    {
+        foreach (['Suporte GameDuo', 'adm1n_não', 'Administração', '<b>ana</b>'] as $nickname) {
+            $this->postJson('/api/usuarios', ['nome' => 'X', 'nickname' => $nickname, 'email' => 'x@gameduo.com', 'senha' => 'Senha-forte-123'])
+                ->assertJsonValidationErrors('nickname');
+        }
+        $this->postJson('/api/usuarios', ['nome' => 'X', 'nickname' => 'Ana Beatriz_2', 'email' => 'x@gameduo.com', 'senha' => 'Senha-forte-123', 'senha_confirmation' => 'Senha-forte-123'])
+            ->assertCreated();
+
+        Usuario::whereKey('ana@gameduo.com')->update(['nickname' => 'admin antigo']);
+        $this->withToken($this->tokenDe('ana@gameduo.com'))
+            ->putJson('/api/me', ['nome' => 'Ana Nova', 'nickname' => 'admin antigo'])
+            ->assertOk();
+    }
 }

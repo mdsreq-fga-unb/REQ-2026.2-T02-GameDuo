@@ -17,7 +17,7 @@ class AtualizarContaRequest extends FormRequest
     {
         $regras = [
             'nome' => ['required', 'string', 'max:100'],
-            'nickname' => ['required', 'string', 'max:50', CadastroUsuarioRequest::nicknameLivre($this->user()->email)],
+            'nickname' => ['required', 'string', 'max:50', CadastroUsuarioRequest::nicknamePermitido($this->user()->nickname), CadastroUsuarioRequest::nicknameLivre($this->user()->email)],
         ];
 
         // trocar a senha é opcional

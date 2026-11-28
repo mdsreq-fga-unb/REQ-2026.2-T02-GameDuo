@@ -27,7 +27,7 @@ class CadastroUsuarioRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email', 'max:100', 'unique:Usuario,email'],
             'nome' => ['required', 'string', 'max:100'],
-            'nickname' => ['required', 'string', 'max:50', self::nicknameLivre()],
+            'nickname' => ['required', 'string', 'max:50', self::nicknamePermitido(), self::nicknameLivre()],
             'senha' => self::regrasDaSenha(),
         ];
     }
@@ -38,6 +38,36 @@ class CadastroUsuarioRequest extends FormRequest
     }
 
     // o nickname é a identificação pública: "Ana" e "ana" são o mesmo
+    // S13: o nickname é público; não pode se passar pela equipe nem trazer símbolos estranhos.
+    // $atual: quem já tem um nickname antigo pode mantê-lo ao corrigir outros dados.
+    public static function nicknamePermitido(?string $atual = null): Closure
+    {
+        return function (string $campo, mixed $valor, Closure $falha) use ($atual) {
+            $valor = (string) $valor;
+            if ($atual !== null && mb_strtolower($valor) === mb_strtolower($atual)) {
+                return;
+            }
+            if (! preg_match('/^[\p{L}\p{N} ._#-]+$/u', $valor)) {
+                $falha('Use só letras, números, espaço, ponto, hífen, sublinhado ou #.');
+
+                return;
+            }
+
+            // "adm1n", "supor7e": números que imitam letras contam como letras
+            $simples = strtr(
+                preg_replace('/[^a-z0-9]/', '', mb_strtolower(\Illuminate\Support\Str::ascii($valor))),
+                ['0' => 'o', '1' => 'i', '3' => 'e', '4' => 'a', '5' => 's', '7' => 't'],
+            );
+            foreach (['admin', 'administra', 'suporte', 'gameduo', 'moderador', 'staff', 'oficial', 'sac'] as $reservado) {
+                if (str_contains($simples, $reservado)) {
+                    $falha('Este nickname é reservado. Escolha outro.');
+
+                    return;
+                }
+            }
+        };
+    }
+
     public static function nicknameLivre(?string $exceto = null): Closure
     {
         return function (string $campo, mixed $valor, Closure $falha) use ($exceto) {
