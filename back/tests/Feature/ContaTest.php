@@ -146,4 +146,13 @@ class ContaTest extends TestCase
 
         $this->assertDatabaseMissing('Usuario', ['email' => 'nova@gameduo.com']);
     }
+
+    // achado 32: o resumo da validação não mistura inglês
+    public function test_mensagem_de_validacao_toda_em_portugues(): void
+    {
+        $mensagem = $this->postJson('/api/usuarios', [])->assertUnprocessable()->json('message');
+
+        $this->assertStringContainsString('(e mais 3 erros)', $mensagem);
+        $this->assertStringNotContainsString('more error', $mensagem);
+    }
 }

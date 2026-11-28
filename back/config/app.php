@@ -78,7 +78,9 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // achado 32: o sistema é todo em português (lang/en.json repete as traduções
+    // para não depender do .env antigo, que ainda pode trazer APP_LOCALE=en)
+    'locale' => env('APP_LOCALE', 'pt_BR'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
