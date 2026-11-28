@@ -54,7 +54,7 @@ Route::middleware('auth:api')->group(function () {
     // compra de moedas (Asaas) e carteira do cliente
     Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout');
     Route::get('/checkout/{cobranca}', [CheckoutController::class, 'show'])->whereNumber('cobranca');
-    Route::get('/checkout/{cobranca}/pix', [CheckoutController::class, 'pix'])->whereNumber('cobranca')->middleware('throttle:checkout');
+    Route::get('/checkout/{cobranca}/pix', [CheckoutController::class, 'pix'])->whereNumber('cobranca')->middleware('throttle:checkout-pix');
     Route::get('/carteira', [CarteiraController::class, 'saldo']);
     Route::get('/carteira/extrato', [CarteiraController::class, 'extrato']);
 
@@ -70,7 +70,7 @@ Route::middleware('auth:api')->group(function () {
         Route::put('/prestador/perfil', [PrestadorController::class, 'atualizarPerfil']);
         Route::get('/prestador/recebimento', [PrestadorController::class, 'recebimento']);
         // confere a senha (B01): mesmo limite da troca de senha
-        Route::put('/prestador/recebimento', [PrestadorController::class, 'atualizarRecebimento'])->middleware('throttle:conta');
+        Route::put('/prestador/recebimento', [PrestadorController::class, 'atualizarRecebimento'])->middleware('throttle:recebimento');
         Route::get('/saques', [SaqueController::class, 'index']);
         Route::post('/saques', [SaqueController::class, 'store'])->middleware('throttle:saque');
         Route::get('/ofertas/{oferta}/agenda', [AgendaController::class, 'show'])->whereNumber('oferta');

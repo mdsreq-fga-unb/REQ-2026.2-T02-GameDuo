@@ -260,6 +260,21 @@ class SaqueTest extends TestCase
         $this->assertSame(4000, $this->disponivel());
     }
 
+    // R10 (revisão): recusado pelo Asaas e estornado, o mesmo valor pode ser pedido de novo em seguida
+    public function test_saque_recusado_nao_bloqueia_o_mesmo_valor(): void
+    {
+        $recusar = true;
+        Http::fake(['asaas.teste/v3/transfers' => function () use (&$recusar) {
+            return $recusar ? Http::response(['errors' => []], 400) : Http::response(['id' => 'tra_2', 'status' => 'PENDING']);
+        }]);
+        $this->sacar(20)->assertCreated();
+        $this->assertDatabaseHas('Saque', ['status' => 'falhou']);
+
+        $recusar = false;
+        $this->sacar(20)->assertCreated();
+        $this->assertDatabaseCount('Saque', 2);
+    }
+
     // F5: clique duplo ou reenvio do mesmo pedido não pode virar dois Pix
     public function test_pedido_repetido_logo_em_seguida_nao_cria_outro_saque(): void
     {

@@ -338,6 +338,30 @@ class CheckoutTest extends TestCase
             ->assertNotFound();
     }
 
+    // R8 (revisão): buscar o QR várias vezes não gasta o limite de compras
+    public function test_buscar_o_qr_de_novo_nao_gasta_o_limite_de_compra(): void
+    {
+        $n = 0;
+        Http::fake([
+            'asaas.teste/v3/customers' => Http::response(['id' => 'cus_1']),
+            'asaas.teste/v3/payments' => function () use (&$n) {
+                return Http::response(['id' => 'pay_'.++$n, 'customer' => 'cus_1']);
+            },
+            'asaas.teste/v3/payments/*/pixQrCode' => Http::response(['encodedImage' => 'iVBORw0KGgo=', 'payload' => '00020126pix']),
+        ]);
+        $token = $this->tokenDe('jogador@gameduo.com');
+        $id = $this->withToken($token)
+            ->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix', 'cpf' => '52998224725'])
+            ->json('cobranca.id');
+
+        foreach (range(1, 12) as $_) {
+            $this->withToken($token)->getJson("/api/checkout/{$id}/pix")->assertOk();
+        }
+        $this->withToken($token)
+            ->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix'])
+            ->assertCreated();
+    }
+
     public function test_checkout_exige_login(): void
     {
         $this->postJson('/api/checkout', ['pacote' => 'basico', 'forma' => 'pix'])->assertUnauthorized();

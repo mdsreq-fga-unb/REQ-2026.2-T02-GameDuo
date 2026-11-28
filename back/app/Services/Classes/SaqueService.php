@@ -79,6 +79,8 @@ class SaqueService
             abort_if(
                 Saque::where('email', $usuario->email)
                     ->where('centavos', $centavos)
+                    // R10 (revisão): um saque recusado e estornado não impede pedir o mesmo valor de novo
+                    ->where('status', '!=', Saque::FALHOU)
                     ->where('created_at', '>', now()->subMinutes(2))
                     ->exists(),
                 409,

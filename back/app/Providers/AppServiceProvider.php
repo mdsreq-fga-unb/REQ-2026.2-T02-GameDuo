@@ -55,7 +55,8 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         // com login: por usuário e por ação
-        foreach (['conta' => 10, 'checkout' => 10, 'contratacao' => 20, 'saque' => 10] as $acao => $porMinuto) {
+        // R8 (revisão): buscar o QR de novo e trocar a chave Pix têm contador próprio
+        foreach (['conta' => 10, 'recebimento' => 10, 'checkout' => 10, 'checkout-pix' => 30, 'contratacao' => 20, 'saque' => 10] as $acao => $porMinuto) {
             RateLimiter::for($acao, fn (Request $request) => Limit::perMinute($porMinuto)
                 ->by($acao.':'.($request->user()?->getAuthIdentifier() ?? $ip($request))));
         }
