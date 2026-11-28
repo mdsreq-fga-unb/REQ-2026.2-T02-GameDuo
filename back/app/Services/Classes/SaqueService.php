@@ -64,6 +64,17 @@ class SaqueService
                 ]);
             }
 
+            // F5: o mesmo valor pedido de novo em seguida é clique duplo ou reenvio, não outro saque.
+            // A trava acima faz a checagem valer também para pedidos simultâneos.
+            abort_if(
+                Saque::where('email', $usuario->email)
+                    ->where('centavos', $centavos)
+                    ->where('created_at', '>', now()->subMinutes(2))
+                    ->exists(),
+                409,
+                'Você acabou de pedir um saque deste valor. Confira em Meus saques antes de pedir outro.'
+            );
+
             $saque = Saque::create([
                 'email' => $usuario->email,
                 'centavos' => $centavos,

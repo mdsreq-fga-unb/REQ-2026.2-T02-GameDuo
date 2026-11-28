@@ -214,6 +214,23 @@ class SaqueTest extends TestCase
         $this->assertSame(4000, $this->disponivel());
     }
 
+    // F5: clique duplo ou reenvio do mesmo pedido não pode virar dois Pix
+    public function test_pedido_repetido_logo_em_seguida_nao_cria_outro_saque(): void
+    {
+        $n = 0;
+        Http::fake(['asaas.teste/v3/transfers' => function () use (&$n) {
+            return Http::response(['id' => 'tra_'.++$n, 'status' => 'PENDING']);
+        }]);
+        $this->sacar(20)->assertCreated();
+        $this->sacar(20)->assertStatus(409)->assertJsonPath('message', 'Você acabou de pedir um saque deste valor. Confira em Meus saques antes de pedir outro.');
+        $this->assertDatabaseCount('Saque', 1);
+
+        $this->sacar(30)->assertCreated();
+        $this->travel(3)->minutes();
+        $this->sacar(20)->assertCreated();
+        $this->assertDatabaseCount('Saque', 3);
+    }
+
     public function test_pedido_perdido_na_fila_e_reenfileirado(): void
     {
         Queue::fake();
