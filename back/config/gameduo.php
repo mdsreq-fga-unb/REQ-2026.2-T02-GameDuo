@@ -35,6 +35,8 @@ return [
         'senha' => env('ADMIN_PASSWORD'),
         'nome' => env('ADMIN_NOME') ?: 'Administrador',
         'nickname' => env('ADMIN_NICKNAME') ?: 'Admin',
+        // S1: promover uma conta comum que já existe exige pedido explícito
+        'promover' => (bool) env('ADMIN_PROMOVER', false),
     ],
 
     // quem recebe os alertas de dinheiro parado ou divergente (B04, B05, B09)

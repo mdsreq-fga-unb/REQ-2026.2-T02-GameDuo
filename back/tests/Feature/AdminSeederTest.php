@@ -43,6 +43,20 @@ class AdminSeederTest extends TestCase
         $this->assertTrue(Hash::check('trocada-pelo-ciro', Usuario::find('admin@gameduo.com')->senha));
     }
 
+    // S1 (revisão de segurança): quem se cadastrou antes com o ADMIN_EMAIL não vira admin sozinho
+    public function test_conta_comum_existente_so_vira_admin_com_pedido_explicito(): void
+    {
+        $this->postJson('/api/usuarios', ['email' => 'admin@gameduo.com', 'nome' => 'Intruso', 'nickname' => 'intruso',
+            'senha' => 'Senha-do-intruso-1', 'senha_confirmation' => 'Senha-do-intruso-1'])->assertCreated();
+
+        $this->artisan('db:seed', ['--class' => 'AdminSeeder'])->expectsOutputToContain('ADMIN_PROMOVER=true');
+        $this->assertSame('user', Usuario::find('admin@gameduo.com')->role);
+
+        config(['gameduo.admin.promover' => true]);
+        $this->artisan('db:seed', ['--class' => 'AdminSeeder'])->assertSuccessful();
+        $this->assertSame('admin', Usuario::find('admin@gameduo.com')->role);
+    }
+
     public function test_recusa_conta_de_prestador_e_nickname_em_uso(): void
     {
         $this->criarUsuario('admin@gameduo.com', prestador: true);

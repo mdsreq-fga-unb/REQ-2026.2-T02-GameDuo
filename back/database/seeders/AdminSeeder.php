@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 
 // Cria (ou promove) a conta de administrador com os dados de config/gameduo.php (vindos do .env).
 // Pode rodar quantas vezes quiser: nunca cria duas contas e não troca a senha de quem já existe.
+// Conta comum já existente só é promovida com ADMIN_PROMOVER=true (S1).
 class AdminSeeder extends Seeder
 {
     public function run(): void
@@ -36,6 +37,13 @@ class AdminSeeder extends Seeder
         }
 
         $admin = Usuario::firstOrNew(['email' => $email]);
+        // S1 (revisão de segurança): o cadastro público não confirma e-mail. Quem se cadastrasse antes
+        // com o ADMIN_EMAIL viraria admin com a própria senha. Conta comum existente só com ADMIN_PROMOVER=true.
+        if ($admin->exists && $admin->role !== 'admin' && ! config('gameduo.admin.promover')) {
+            $this->command?->error("{$email} já tem uma conta comum. Confira se é mesmo da equipe e rode de novo com ADMIN_PROMOVER=true.");
+
+            return;
+        }
         if (! $admin->exists) {
             $emUso = Usuario::whereRaw('LOWER(nickname) = ?', [mb_strtolower($nickname)])->exists();
             if ($emUso) {
