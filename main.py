@@ -505,6 +505,20 @@ def define_env(env):
                   for r in d["rnf"] if _mvp(r)]
         return tabela(["Requisito", "Nome", "Tratamento", "Iterações"], linhas)
 
+    @env.macro
+    def prontidao_rnf():
+        """DoR dos RNFs do MVP: critério verificável, parâmetro pendente e RFs em que se aplica."""
+        d = dados()
+        linhas = []
+        for r in d["rnf"]:
+            if not _mvp(r):
+                continue
+            rfs = [x["id"] for x in d["rf"] if _mvp(x) and r["id"] in x.get("rnfs_associados", [])]
+            linhas.append([(chip(d, r["id"]), r["id"]), e(r["nome"]),
+                           e(r.get("criterio_mvp") or "—"), e(r.get("parametro_pendente") or "—"),
+                           f'<span class="req-chips">{chips(d, rfs, "todos os incrementos")}</span>'])
+        return tabela(["RNF", "Nome", "Critério verificável no MVP", "Parâmetro pendente", "RFs em que se aplica"], linhas)
+
     # ------------------------------------------------- rastreabilidade
 
     @env.macro
