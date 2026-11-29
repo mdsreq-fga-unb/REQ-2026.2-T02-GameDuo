@@ -336,7 +336,7 @@ rf:
     iteracao: 6
     status: Em andamento
   rnfs_associados: [RNF09]
-  depende_de: [RF02, RF15, RF22]
+  depende_de: [RF02]
 - id: RF17
   nome: Reagendar serviço
   descricao: O sistema deve permitir aos participantes solicitar, aceitar, recusar ou contrapropor um reagendamento e registrar o resultado da negociação.
@@ -448,7 +448,7 @@ rf:
     jornada: Créditos e recebimentos
     iteracao: 8
   rnfs_associados: [RNF13]
-  depende_de: [RF22]
+  depende_de: [RF22,RF25]
 - id: RF24
   nome: Consultar histórico de prestação
   descricao: O sistema deve permitir ao prestador consultar os serviços realizados e a situação dos recebimentos correspondentes.
@@ -481,7 +481,7 @@ rf:
     iteracao: 7
     status: Em andamento
   rnfs_associados: [RNF03]
-  depende_de: [RF16, RF23]
+  depende_de: [RF16]
 - id: RF26
   nome: Liberar valores retidos
   descricao: O sistema deve liberar os valores retidos de uma contratação encerrada para distribuição.
