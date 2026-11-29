@@ -372,7 +372,7 @@ Caso o vídeo não carregue acima, assista diretamente no YouTube: [GameDuo | Va
 
 ## Iteração 8 — Construção {#iteracao-8}
 
-**Status:** Em andamento.  
+**Status:** Executada. Os seis RFs em débito técnico listados abaixo foram concluídos e validados na [Iteração 9](#iteracao-9).  
 **Período:** 11/11/2026 a 17/11/2026.
 
 ### Decisões feitas pela equipe
@@ -389,8 +389,15 @@ Devido a falta de conciliação de tempo com os usuários finais, foi decidido q
 
 ## Iteração 9 — Construção {#iteracao-9}
 
-**Status:** Planejada.  
+**Status:** Em andamento.  
 **Período:** 18/11/2026 a 01/12/2026.
+
+!!! abstract "Resumo"
+    Os 23 RFs e os 11 RNFs do MVP foram concluídos e validados com o sistema rodando. A 1ª validação, em 25/11, gerou um inventário de correções. Os itens corrigíveis foram corrigidos, cada um com teste automático, e todo o sistema foi validado de novo em 28/11: 153 casos, com 142 aprovados. O que ainda não está aprovado depende de decisão do cliente ou é configuração do ambiente de produção.
+
+### Validação dos requisitos do MVP {#validacao-mvp}
+
+O resultado por requisito, as decisões pendentes com o cliente e as capturas de tela estão em [Validação do MVP](../entregas/validacao-mvp.md).
 
 ## Iteração 10 — Transição {#iteracao-10}
 
