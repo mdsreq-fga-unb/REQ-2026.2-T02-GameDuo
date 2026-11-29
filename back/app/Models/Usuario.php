@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
@@ -48,6 +50,24 @@ class Usuario extends Authenticatable implements JWTSubject
   }
 
   // e-mail parcialmente escondido para listagens: fulano@gmail.com → fu***@gmail.com
+  // Achado 35: identificador opaco para a área de administração. A lista não entrega o
+  // e-mail e a URL do detalhe não o mostra; só o servidor (com a APP_KEY) sabe de quem é.
+  public function referenciaAdmin(): string
+  {
+    return rtrim(strtr(base64_encode(Crypt::encryptString($this->email)), "+/", "-_"), "=");
+  }
+
+  public static function daReferenciaAdmin(string $referencia): ?self
+  {
+    try {
+      $email = Crypt::decryptString((string) base64_decode(strtr($referencia, "-_", "+/"), true));
+    } catch (DecryptException) {
+      return null;
+    }
+
+    return self::with("provedor")->find($email);
+  }
+
   public function emailMascarado(): string
   {
     [$nome, $dominio] = explode("@", $this->email, 2) + [1 => ""];

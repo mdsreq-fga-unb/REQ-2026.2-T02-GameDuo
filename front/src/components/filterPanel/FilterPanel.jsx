@@ -13,7 +13,7 @@ function FilterPanel({ filters, resultCount, onChange, onApply, onClear }) {
     <section className="filter-panel" aria-label="Filtros de ofertas">
       <div className="filter-panel__head">
         <span>BUSCAR PARTIDA</span>
-        <small>{resultCount} ofertas encontradas</small>
+        <small>{resultCount} {resultCount === 1 ? "oferta encontrada" : "ofertas encontradas"}</small>
       </div>
       <div className="filters">
         <ModalityTabs value={filters.modality} onChange={(value) => onChange("modality", value)} />

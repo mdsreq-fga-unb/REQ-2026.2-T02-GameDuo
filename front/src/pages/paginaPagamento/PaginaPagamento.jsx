@@ -46,7 +46,7 @@ function Conferindo({ onVerificar, verificando }) {
   );
 }
 
-function PainelPix({ pix, codigo, onVerificar, verificando }) {
+function PainelPix({ pix, codigo, onVerificar, verificando, carregandoQr, erroQr, onTentarQr }) {
   const campoRef = useRef(null);
   const [copiado, setCopiado] = useState(false);
 
@@ -71,10 +71,20 @@ function PainelPix({ pix, codigo, onVerificar, verificando }) {
       <div className="pay-qr">
         {pix?.qrcode ? (
           <img src={`data:image/png;base64,${pix.qrcode}`} alt="QR Code Pix para pagamento" width="220" height="220" />
-        ) : (
+        ) : carregandoQr ? (
+          <p role="status">Gerando o QR Code...</p>
+        ) : codigo ? (
           <p>Use o código copia e cola abaixo para pagar.</p>
+        ) : (
+          <p>O QR Code ainda não está pronto.</p>
         )}
       </div>
+      {erroQr && !carregandoQr && (
+        <div className="pay-qr-retry">
+          <Message kind="error">{erroQr}</Message>
+          <Button variant="secondary" onClick={onTentarQr}>Tentar de novo</Button>
+        </div>
+      )}
       <ol className="pay-steps">
         <li><span>Abra o app do seu banco e escolha <b>Pix</b>.</span></li>
         <li><span>Escaneie o QR Code ou cole o código abaixo.</span></li>
@@ -134,7 +144,7 @@ function PainelEncerrado({ status, navigate }) {
   return (
     <div className="pay-closed">
       <Message kind="error">
-        {status === "vencida" ? "O tempo para pagar acabou." : "Este pedido foi cancelado."} Você não foi cobrado.
+        {status === "vencida" ? "O tempo para pagar acabou." : "Este pedido foi cancelado."} Se você pagou mesmo assim, as moedas não entram sozinhas: fale com o suporte para receber as moedas ou o estorno.
       </Message>
       <div className="pay-actions">
         <Button onClick={() => navigate("/comprar-moedas")}>Fazer nova compra</Button>
@@ -149,7 +159,9 @@ function PaginaPagamento() {
   const navigate = useNavigate();
   const location = useLocation();
   const [cobranca, setCobranca] = useState(location.state?.cobranca ?? null);
-  const [pix] = useState(location.state?.pix ?? null);
+  const [pix, setPix] = useState(location.state?.pix ?? null);
+  const [carregandoQr, setCarregandoQr] = useState(false);
+  const [erroQr, setErroQr] = useState("");
   const [saldo, setSaldo] = useState(null);
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
@@ -195,6 +207,29 @@ function PaginaPagamento() {
     api("/carteira").then((data) => setSaldo(data.saldo)).catch(() => {});
   }, [status]);
 
+  // achado 46: pedido reaberto ou QR que falhou na compra — busca o QR de novo no servidor
+  const buscarQr = useCallback(async () => {
+    setCarregandoQr(true);
+    setErroQr("");
+    try {
+      const data = await api(`/checkout/${id}/pix`);
+      setPix(data.pix);
+      if (data.cobranca) setCobranca(data.cobranca);
+    } catch (err) {
+      setErroQr(err.message || "Não foi possível carregar o QR Code agora.");
+    } finally {
+      setCarregandoQr(false);
+    }
+  }, [id]);
+
+  const precisaQr = status === "pendente" && cobranca?.forma === "pix" && !pix?.qrcode;
+  const jaBuscouQr = useRef(false);
+  useEffect(() => {
+    if (!precisaQr || jaBuscouQr.current) return;
+    jaBuscouQr.current = true;
+    buscarQr();
+  }, [precisaQr, buscarQr]);
+
   const verificarAgora = async () => {
     setVerificando(true);
     await consultar();
@@ -230,7 +265,7 @@ function PaginaPagamento() {
               <DialogPanel>
                 <StatusBadge status={status} />
                 {status === "pendente" && cobranca.forma === "pix" && (
-                  <PainelPix pix={pix} codigo={codigoPix} onVerificar={verificarAgora} verificando={verificando} />
+                  <PainelPix pix={pix} codigo={codigoPix} onVerificar={verificarAgora} verificando={verificando} carregandoQr={carregandoQr} erroQr={erroQr} onTentarQr={buscarQr} />
                 )}
                 {status === "pendente" && cobranca.forma === "cartao" && (
                   <PainelCartao link={cobranca.link_pagamento} onVerificar={verificarAgora} verificando={verificando} />

@@ -34,6 +34,8 @@ return [
 
         'sqlite' => [
             'driver' => 'sqlite',
+            // S7: erro de banco no log sem os valores da query (hash de senha, chave Pix)
+            'mask_bindings_in_exception_messages' => true,
             'url' => env('DB_URL'),
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
@@ -86,6 +88,8 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
+            // S7: erro de banco no log sem os valores da query (hash de senha, chave Pix)
+            'mask_bindings_in_exception_messages' => true,
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', 'aws-1-sa-east-1.pooler.supabase.com'),
             'port' => env('DB_PORT', '5432'),

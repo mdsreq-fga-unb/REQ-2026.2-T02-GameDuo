@@ -4,32 +4,20 @@ namespace Tests;
 
 use App\Models\Provedor;
 use App\Models\Usuario;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 
-// Usuario e Provedor foram criadas direto no Supabase (sem migration),
-// então os testes recriam essas tabelas no SQLite em memória.
+// Usuario e Provedor agora vêm das migrations (ponto 11), como em um banco novo.
 trait CriaTabelasDoSupabase
 {
+    // mantido para os testes existentes: as tabelas já existem depois do RefreshDatabase
     protected function criarTabelasDoSupabase(): void
     {
-        Schema::create('Usuario', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('nome');
-            $table->string('nickname')->nullable();
-            $table->string('senha');
-            $table->string('role', 10)->default('user');
-        });
-
-        Schema::create('Provedor', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->text('apresentacao')->nullable();
-            $table->text('dados');
-        });
+        assert(Schema::hasTable('Usuario') && Schema::hasTable('Provedor'));
     }
 
-    protected function criarUsuario(string $email, bool $prestador = false): Usuario
+    // prestador nasce com o perfil completo (RN05); $perfil = false simula a conta antiga
+    protected function criarUsuario(string $email, bool $prestador = false, bool $perfil = true): Usuario
     {
         $usuario = Usuario::create([
             'email' => $email,
@@ -39,7 +27,10 @@ trait CriaTabelasDoSupabase
         ]);
 
         if ($prestador) {
-            Provedor::create(['email' => $email, 'dados' => 'pix@teste.com']);
+            Provedor::create(['email' => $email, 'dados' => 'pix@teste.com', ...($perfil ? [
+                'apresentacao' => 'Coach', 'jogos' => [['jogo' => 'Counter-Strike 2', 'nivel' => 'Faceit 10']],
+                'modalidades' => ['Coaching'], 'formatos' => ['Individual'], 'idiomas' => ['Português'],
+            ] : [])]);
         }
 
         return $usuario;

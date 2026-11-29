@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Cobranca;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\CriaTabelasDoSupabase;
 use Tests\TestCase;
 
@@ -13,11 +14,13 @@ class AsaasWebhookTest extends TestCase
 
     private Cobranca $cobranca;
 
+    private array $pagamentoNoAsaas = [];
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['asaas.webhook_token' => 'token-webhook']);
+        config(['asaas.webhook_token' => 'token-webhook', 'asaas.url' => 'https://asaas.teste/v3', 'asaas.api_key' => 'k']);
 
         $this->criarTabelasDoSupabase();
         $this->criarUsuario('jogador@gameduo.com');
@@ -33,6 +36,17 @@ class AsaasWebhookTest extends TestCase
             'asaas_id' => 'pay_1',
             'asaas_cliente_id' => 'cus_1',
         ]);
+        $this->noAsaas();
+        Http::fake(['asaas.teste/v3/payments/pay_1' => fn () => Http::response($this->pagamentoNoAsaas)]);
+    }
+
+    // o que a API do Asaas devolve ao consultar a cobrança (ponto 26)
+    private function noAsaas(array $diferencas = []): void
+    {
+        $this->pagamentoNoAsaas = [
+            'id' => 'pay_1', 'status' => 'RECEIVED', 'value' => 100,
+            'externalReference' => $this->cobranca->referencia, ...$diferencas,
+        ];
     }
 
     private function aviso(string $id, string $evento = 'PAYMENT_RECEIVED', string $token = 'token-webhook')
@@ -76,6 +90,19 @@ class AsaasWebhookTest extends TestCase
             ->assertJsonPath('movimentos.0.tipo', 'compra');
     }
 
+    // R6 (revisão): o crédito só entra na fila depois do commit do aviso. Sem isso, um worker rápido
+    // pegaria a cobrança achada pela referência ainda sem o asaas_id gravado e não creditaria.
+    public function test_credito_vai_para_a_fila_so_depois_do_commit_do_aviso(): void
+    {
+        \Illuminate\Support\Facades\Queue::fake();
+        $this->cobranca->update(['asaas_id' => null]);
+
+        $this->aviso('evt_commit')->assertOk();
+
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\CreditarMoedas::class, fn ($job) => $job->afterCommit === true);
+        $this->assertSame('pay_1', $this->cobranca->fresh()->asaas_id);
+    }
+
     public function test_aviso_duplicado_nao_credita_em_dobro(): void
     {
         $this->aviso('evt_1')->assertOk();
@@ -92,6 +119,27 @@ class AsaasWebhookTest extends TestCase
 
         $this->assertDatabaseCount('MovimentoMoeda', 1);
         $this->assertSame(100, $this->saldo());
+    }
+
+    // ponto 26: o aviso autenticado não basta; vale o que o Asaas confirma
+    public function test_nao_credita_se_o_asaas_nao_confirma_o_pagamento(): void
+    {
+        $this->noAsaas(['status' => 'PENDING']);
+        $this->aviso('evt_1')->assertOk();
+
+        $this->assertSame(Cobranca::PENDENTE, $this->cobranca->fresh()->status);
+        $this->assertSame(0, $this->saldo());
+    }
+
+    public function test_nao_credita_se_o_valor_ou_a_referencia_nao_batem(): void
+    {
+        $this->noAsaas(['value' => 5]);
+        $this->aviso('evt_1')->assertOk();
+        $this->noAsaas(['externalReference' => 'outra-compra']);
+        $this->aviso('evt_2')->assertOk();
+
+        $this->assertDatabaseCount('MovimentoMoeda', 0);
+        $this->assertSame(Cobranca::PENDENTE, $this->cobranca->fresh()->status);
     }
 
     public function test_vencimento_marca_cobranca_sem_creditar(): void

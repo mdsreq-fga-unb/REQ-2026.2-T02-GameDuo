@@ -9,12 +9,15 @@ export function iniciais(texto = "") {
 }
 
 export function paraCard(oferta) {
-  const nickname = oferta.prestador?.nickname || oferta.prestador?.nome || "prestador";
+  const nickname = oferta.prestador?.nickname || "prestador";
   return {
     id: oferta.id,
     title: oferta.titulo,
     description: oferta.descricao,
     nickname,
+    providerCode: oferta.prestador?.codigo ?? null,
+    communication: oferta.comunicacao ?? null,
+    conditions: oferta.condicoes ?? null,
     game: oferta.jogo,
     modality: oferta.modalidade,
     duration: `${oferta.duracao} min`,

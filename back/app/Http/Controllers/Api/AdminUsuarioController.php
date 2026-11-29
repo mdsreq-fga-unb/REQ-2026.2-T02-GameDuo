@@ -23,9 +23,11 @@ class AdminUsuarioController extends Controller
             ->withExists('provedor')
             ->when($busca !== '', function ($query) use ($busca) {
                 // LOWER(...) LIKE funciona igual no Postgres (Supabase) e no SQLite (testes)
-                $query->where(function ($query) use ($busca) {
-                    $query->whereRaw('LOWER(nickname) LIKE ?', ["%{$busca}%"])
-                        ->orWhereRaw('LOWER(email) LIKE ?', ["%{$busca}%"]);
+                // M3: % e _ digitados valem como texto, não como curinga
+                $termo = '%'.addcslashes($busca, '%_\\').'%';
+                $query->where(function ($query) use ($termo) {
+                    $query->whereRaw("LOWER(nickname) LIKE ? ESCAPE '\\'", [$termo])
+                        ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '\\'", [$termo]);
                 });
             })
             ->when($tipo === 'prestadores', fn ($query) => $query->has('provedor'))
@@ -36,8 +38,8 @@ class AdminUsuarioController extends Controller
 
         return response()->json([
             'itens' => $resultado->getCollection()->map(fn (Usuario $usuario) => [
-                // o e-mail é a chave do usuário: o front usa para abrir o detalhe
-                'email' => $usuario->email,
+                // achado 35: sem o e-mail completo; o detalhe abre pela referência opaca
+                'ref' => $usuario->referenciaAdmin(),
                 'email_mascarado' => $usuario->emailMascarado(),
                 'nickname' => $usuario->nickname,
                 'presta_servico' => (bool) $usuario->provedor_exists,
@@ -49,9 +51,9 @@ class AdminUsuarioController extends Controller
         ]);
     }
 
-    public function show(string $email): JsonResponse
+    public function show(string $ref): JsonResponse
     {
-        $usuario = Usuario::with('provedor')->find(mb_strtolower($email));
+        $usuario = Usuario::daReferenciaAdmin($ref);
 
         if (! $usuario) {
             return response()->json([
@@ -67,8 +69,9 @@ class AdminUsuarioController extends Controller
             'nickname' => $usuario->nickname,
             'role' => $usuario->role,
             'presta_servico' => $usuario->ehPrestador(),
-            'jogos' => (clone $ofertas)->distinct()->orderBy('jogo')->pluck('jogo'),
-            'ofertas_ativas' => $ofertas->count(),
+            // RF04 / M4: os jogos que o prestador declarou no perfil
+            'jogos' => collect($usuario->provedor?->jogos ?? [])->pluck('jogo')->filter()->sort()->values(),
+            'ofertas_ativas' => $ofertas->ativas()->count(),
             // só diz SE existe; a chave Pix em si nunca sai daqui
             'dados_recebimento_cadastrados' => filled($usuario->provedor?->dados),
         ]);

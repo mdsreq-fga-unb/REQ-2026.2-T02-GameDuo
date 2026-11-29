@@ -7,12 +7,12 @@ import DialogPanel from '../../components/dialogPanel/DialogPanel';
 import Message from '../../components/message/Message';
 import { api } from '../../services/api';
 
-// Rota: /admin/usuarios/:email — RF44, somente consulta.
+// Rota: /admin/usuarios/:ref — RF44, somente consulta. A referência é opaca (achado 35).
 // Sem botões de editar, banir ou sancionar; senha e chave Pix nunca chegam aqui.
 function PaginaAdminDetalheUsuario() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { email } = useParams();
+  const { ref } = useParams();
   const [usuario, setUsuario] = useState(null);
   const [error, setError] = useState("");
 
@@ -20,7 +20,7 @@ function PaginaAdminDetalheUsuario() {
   const voltar = () => navigate(`/admin/usuarios${location.state?.lista ?? ""}`);
 
   useEffect(() => {
-    api(`/admin/usuarios/${encodeURIComponent(email)}`)
+    api(`/admin/usuarios/${encodeURIComponent(ref)}`)
       .then(setUsuario)
       .catch((err) => {
         if (err.status === 401) {
@@ -29,7 +29,7 @@ function PaginaAdminDetalheUsuario() {
         }
         setError(err.message);
       });
-  }, [email, navigate, location.pathname]);
+  }, [ref, navigate, location.pathname]);
 
   return (
     <MainLayout>

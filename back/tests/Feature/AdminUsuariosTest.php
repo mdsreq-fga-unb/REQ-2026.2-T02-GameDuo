@@ -48,6 +48,12 @@ class AdminUsuariosTest extends TestCase
         return $this->withToken($this->tokenDoAdmin())->getJson('/api/admin/usuarios' . $query);
     }
 
+    // achado 35: o detalhe abre pela referência opaca que a lista entrega
+    private function refDe(string $email): string
+    {
+        return \App\Models\Usuario::find($email)->referenciaAdmin();
+    }
+
     public function test_lista_todos_com_email_mascarado(): void
     {
         $this->listar()
@@ -64,6 +70,9 @@ class AdminUsuariosTest extends TestCase
     public function test_lista_nao_expoe_senha_nem_pix(): void
     {
         $response = $this->listar()->assertOk();
+        // achado 35: nem o e-mail completo
+        $this->assertStringNotContainsString('fulano@gmail.com', $response->getContent());
+        $response->assertJsonMissingPath('itens.0.email');
 
         $this->assertStringNotContainsString('senha', $response->getContent());
         $this->assertStringNotContainsString('pix@teste.com', $response->getContent());
@@ -83,6 +92,13 @@ class AdminUsuariosTest extends TestCase
             ->assertOk()
             ->assertJsonPath('total', 1)
             ->assertJsonPath('itens.0.nickname', 'ciro');
+    }
+
+    // M3: % e _ não funcionam como curinga
+    public function test_busca_trata_curingas_como_texto(): void
+    {
+        $this->listar('?busca=%25')->assertOk()->assertJsonPath('total', 0);
+        $this->listar('?busca=_')->assertOk()->assertJsonPath('total', 0);
     }
 
     public function test_busca_sem_resultado_devolve_lista_vazia(): void
@@ -132,14 +148,15 @@ class AdminUsuariosTest extends TestCase
         $this->criarOfertaDo('fulano@gmail.com', 'Counter-Strike 2');
 
         $response = $this->withToken($this->tokenDoAdmin())
-            ->getJson('/api/admin/usuarios/fulano@gmail.com')
+            ->getJson('/api/admin/usuarios/'.$this->refDe('fulano@gmail.com'))
             ->assertOk()
             ->assertJson([
                 'email' => 'fulano@gmail.com',
                 'nickname' => 'fulano',
                 'role' => 'user',
                 'presta_servico' => true,
-                'jogos' => ['Counter-Strike 2', 'League of Legends'],
+                // M4: jogos do perfil (RF04), não das ofertas
+                'jogos' => ['Counter-Strike 2'],
                 'ofertas_ativas' => 3,
                 'dados_recebimento_cadastrados' => true,
             ]);
@@ -152,7 +169,7 @@ class AdminUsuariosTest extends TestCase
     public function test_detalhe_de_quem_nao_presta_servico(): void
     {
         $this->withToken($this->tokenDoAdmin())
-            ->getJson('/api/admin/usuarios/beltrano@gmail.com')
+            ->getJson('/api/admin/usuarios/'.$this->refDe('beltrano@gmail.com'))
             ->assertOk()
             ->assertJson([
                 'presta_servico' => false,
@@ -167,6 +184,10 @@ class AdminUsuariosTest extends TestCase
         $this->withToken($this->tokenDoAdmin())
             ->getJson('/api/admin/usuarios/naoexiste@gmail.com')
             ->assertNotFound();
+        // e-mail em texto puro na URL não abre o detalhe
+        $this->withToken($this->tokenDoAdmin())
+            ->getJson('/api/admin/usuarios/fulano@gmail.com')
+            ->assertNotFound();
     }
 
     public function test_usuario_comum_nao_consulta(): void
@@ -174,7 +195,7 @@ class AdminUsuariosTest extends TestCase
         $token = $this->tokenDe('beltrano@gmail.com');
 
         $this->withToken($token)->getJson('/api/admin/usuarios')->assertForbidden();
-        $this->withToken($token)->getJson('/api/admin/usuarios/fulano@gmail.com')->assertForbidden();
+        $this->withToken($token)->getJson('/api/admin/usuarios/'.$this->refDe('fulano@gmail.com'))->assertForbidden();
     }
 
     public function test_visitante_nao_consulta(): void

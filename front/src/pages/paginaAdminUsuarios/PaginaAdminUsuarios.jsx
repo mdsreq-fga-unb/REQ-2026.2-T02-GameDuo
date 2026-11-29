@@ -77,9 +77,9 @@ function PaginaAdminUsuarios() {
     setSearchParams({});
   };
 
-  const verDetalhes = (email) => {
+  const verDetalhes = (ref) => {
     // leva a busca atual junto, para o detalhe saber para onde voltar
-    navigate(`/admin/usuarios/${encodeURIComponent(email)}`, { state: { lista: location.search } });
+    navigate(`/admin/usuarios/${encodeURIComponent(ref)}`, { state: { lista: location.search } });
   };
 
   return (
@@ -109,13 +109,13 @@ function PaginaAdminUsuarios() {
           <>
             <ul className="admin-lista">
               {resultado.itens.map((item) => (
-                <li key={item.email} className="admin-item">
+                <li key={item.ref} className="admin-item">
                   <span className="admin-item__dados">
                     <b>{item.nickname}</b>
                     <small>{item.email_mascarado}</small>
                     <small>Presta serviço: {item.presta_servico ? "Sim" : "Não"}</small>
                   </span>
-                  <Button variant="secondary" onClick={() => verDetalhes(item.email)}>Ver Detalhes</Button>
+                  <Button variant="secondary" onClick={() => verDetalhes(item.ref)}>Ver Detalhes</Button>
                 </li>
               ))}
             </ul>

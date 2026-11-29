@@ -3,6 +3,9 @@
 .env
 .env.backup
 .env.production
+# ponto 19: qualquer cópia do .env (ex.: .env.supabase); só o modelo é versionado
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 /.codex

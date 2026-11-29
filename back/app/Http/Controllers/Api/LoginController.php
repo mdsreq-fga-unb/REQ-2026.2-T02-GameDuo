@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AtualizarContaRequest;
 use App\Http\Requests\LoginRequest;
 use App\Services\Classes\LoginService;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Throwable;
 
 class LoginController extends Controller
@@ -50,6 +53,32 @@ class LoginController extends Controller
     {
         return response()->json([
             'usuario' => $request->user()->resumo(),
+        ]);
+    }
+
+    // RF01: correção dos dados da conta
+    public function atualizar(AtualizarContaRequest $request): JsonResponse
+    {
+        $dados = $request->validated();
+        $usuario = $request->user();
+
+        $usuario->fill(['nome' => $dados['nome'], 'nickname' => $dados['nickname']]);
+        if (filled($dados['senha'] ?? null)) {
+            $usuario->senha = Hash::make($dados['senha']);
+        }
+        try {
+            $usuario->save();
+        } catch (UniqueConstraintViolationException) {
+            // R1: outro pedido levou o mesmo nickname entre a validação e o salvamento
+            return response()->json([
+                'message' => 'Este nickname já está em uso.',
+                'errors' => ['nickname' => ['Este nickname já está em uso.']],
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'Dados atualizados!',
+            'usuario' => $usuario->resumo(),
         ]);
     }
 

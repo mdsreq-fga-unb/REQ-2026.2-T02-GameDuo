@@ -26,7 +26,8 @@ return [
     |
     */
 
-    'env' => env('APP_ENV', 'local'),
+    // S2 (revisão de segurança): sem APP_ENV/APP_DEBUG no .env, falha fechado (produção, sem depuração)
+    'env' => env('APP_ENV', 'production'),
 
     /*
     |--------------------------------------------------------------------------
@@ -39,7 +40,7 @@ return [
     |
     */
 
-    'debug' => (bool) env('APP_DEBUG', true),
+    'debug' => (bool) env('APP_DEBUG', false),
 
     /*
     |--------------------------------------------------------------------------
@@ -67,6 +68,10 @@ return [
 
     'timezone' => 'UTC',
 
+    // Achado 28 / R2: IPs dos proxies (Nginx, Cloudflare) em que confiar para o X-Forwarded-For,
+    // separados por vírgula. Lido aqui (e não no bootstrap) para valer depois do .env e com config:cache.
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
@@ -78,7 +83,9 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // achado 32: o sistema é todo em português (lang/en.json repete as traduções
+    // para não depender do .env antigo, que ainda pode trazer APP_LOCALE=en)
+    'locale' => env('APP_LOCALE', 'pt_BR'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

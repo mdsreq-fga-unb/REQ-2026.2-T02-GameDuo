@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\JogoRequest;
 use App\Models\CatalogoJogo;
 use App\Models\Oferta;
+use App\Models\Provedor;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 // RF50: o admin cadastra, edita, ativa/desativa e exclui jogos (só os que nenhuma oferta usa).
 class AdminJogoController extends Controller
@@ -55,7 +57,23 @@ class AdminJogoController extends Controller
         }
 
         try {
-            $jogo->update($dados);
+            // O4: ofertas e perfis guardam o nome do jogo; renomear leva o nome novo junto,
+            // senão as ofertas ficam com o nome antigo e somem do filtro do catálogo.
+            // A contratação guarda o nome do momento e não muda.
+            DB::transaction(function () use ($jogo, $dados) {
+                $antigo = $jogo->nome;
+                $jogo->update($dados);
+
+                if ($antigo !== $jogo->nome) {
+                    Oferta::where('jogo', $antigo)->update(['jogo' => $jogo->nome]);
+                    Provedor::whereNotNull('jogos')->get()->each(function (Provedor $provedor) use ($antigo, $jogo) {
+                        $jogos = collect($provedor->jogos);
+                        if ($jogos->contains('jogo', $antigo)) {
+                            $provedor->update(['jogos' => $jogos->map(fn ($j) => ($j['jogo'] ?? null) === $antigo ? [...$j, 'jogo' => $jogo->nome] : $j)->all()]);
+                        }
+                    });
+                }
+            });
         } catch (UniqueConstraintViolationException) {
             return $this->nomeRepetido();
         }

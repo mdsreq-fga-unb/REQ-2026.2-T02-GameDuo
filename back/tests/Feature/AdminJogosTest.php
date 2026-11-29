@@ -20,7 +20,8 @@ class AdminJogosTest extends TestCase
         'titulo' => 'Coaching de mira',
         'modalidade' => 'Coaching',
         'duracao' => 60,
-        'preco' => 100,
+        'preco' => 100, 'comunicacao' => 'Discord', 'contato' => 'coach#1',
+        'descricao' => 'Treino de mira.', 'condicoes' => 'Ter microfone.',
     ];
 
     protected function setUp(): void
@@ -153,6 +154,24 @@ class AdminJogosTest extends TestCase
         $this->withToken($this->tokenDe('coach@gameduo.com'))
             ->putJson("/api/ofertas/{$oferta->id}", [...$this->oferta, 'jogo' => 'League of Legends', 'preco' => 150])
             ->assertOk();
+    }
+
+    // O4: renomear jogo em uso leva o nome novo para as ofertas e o perfil do prestador
+    public function test_renomear_jogo_em_uso_atualiza_ofertas_e_perfis(): void
+    {
+        $this->criarUsuario('coach@gameduo.com', prestador: true);
+        \App\Models\Provedor::find('coach@gameduo.com')->update(['jogos' => [['jogo' => 'League of Legends', 'nivel' => 'Ouro']]]);
+        $oferta = new Oferta([...$this->oferta, 'jogo' => 'League of Legends']);
+        $oferta->email = 'coach@gameduo.com';
+        $oferta->save();
+
+        $this->withToken($this->tokenDoAdmin())
+            ->putJson('/api/admin/jogos/' . $this->idDe('League of Legends'), ['nome' => 'LoL', 'ativo' => true])
+            ->assertOk();
+
+        $this->assertSame('LoL', $oferta->fresh()->jogo);
+        $this->assertSame([['jogo' => 'LoL', 'nivel' => 'Ouro']], \App\Models\Provedor::find('coach@gameduo.com')->jogos);
+        $this->getJson('/api/ofertas?jogo=LoL')->assertJsonCount(1, 'ofertas');
     }
 
     public function test_admin_exclui_jogo_sem_ofertas(): void
