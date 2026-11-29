@@ -24,7 +24,7 @@ Esta página registra o que foi feito para cada apontamento da avaliação da Un
 | #39 | DoD | Atendida | — |
 | #40 | Backlog do Produto | Atendida | — |
 | #41 | MVP | Atendida em parte | Submeter a Ciro as mudanças de 14/11 |
-| #42 | Cronograma | Atendida | Capacidade estimada, a confirmar por cada integrante |
+| #42 | Cronograma | Atendida em parte | Capacidade de cada integrante |
 | #43 | Site do Projeto | Atendida | — |
 
 ## O que foi feito em cada issue
@@ -116,7 +116,7 @@ Esta página registra o que foi feito para cada apontamento da avaliação da Un
 
 - O [cronograma](../visao-produto/6.cronograma-entregas.md#64-construcao) registra o resultado real da Iteração 8 e o trabalho restante, estimado pelo que falta e não pelos pontos originais.
 - Também registra o fallback do gateway, que não foi acionado, e reserva tempo para correções depois da demonstração.
-- A capacidade de cada integrante foi estimada (cerca de 60 horas até 10/12) e comparada com o trabalho restante estimado (51 horas). A estimativa está identificada como tal e deve ser confirmada por cada integrante; daqui em diante, as horas gastas passam a ser anotadas.
+- **Pendente:** a disponibilidade de cada integrante nunca foi medida; ela fica para o planejamento da Iteração 10, para ser comparada com o trabalho restante estimado.
 
 ### #43 — Site do Projeto
 
