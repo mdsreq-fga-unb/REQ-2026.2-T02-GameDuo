@@ -10,7 +10,15 @@ Este é o site oficial da documentação do produto **GameDuo**.
 
 O **GameDuo** é uma plataforma que conecta jogadores para a contratação de sessões de **coaching** (orientação técnica) e parcerias remuneradas para jogar em dupla (**duo**) em jogos competitivos de alta exigência, como *League of Legends*.
 
-Hoje, esse tipo de contratação acontece de forma informal, por canais como WhatsApp e Discord, sem verificação de credenciais nem garantia de pagamento — o que gera desconfiança entre as partes. O GameDuo resolve isso com um fluxo de contratação padronizado e seguro, verificação do nível técnico (elo) dos prestadores e custódia do pagamento até a validação da sessão.
+Hoje, esse tipo de contratação acontece de forma informal, por canais como WhatsApp e Discord, sem verificação de credenciais nem garantia de pagamento — o que gera desconfiança entre as partes. O GameDuo pretende resolver isso com um fluxo de contratação padronizado e seguro, verificação do nível técnico (elo) dos prestadores e custódia do pagamento até a validação da sessão.
+
+!!! info "O que a primeira versão (MVP) entrega"
+    O MVP entrega o fluxo de contratação de ponta a ponta: catálogo, agenda, contratação com créditos retidos até a conclusão da sessão, registro do resultado, divisão da receita e saque. Duas partes da visão ainda **não** estão nele:
+
+    - **Verificação do nível técnico:** no MVP, o nível é **declarado pelo prestador** e o perfil avisa que ele não foi verificado ([RN13](visao-produto/8.4regras-negocio.md#rn13)). A verificação por API do jogo, a reputação e os indicadores de atendimento ficam para versões futuras.
+    - **Pagamento real:** a compra de créditos e o saque funcionam com o gateway Asaas em **ambiente de testes (sandbox)**, que faz parte do recorte de validação. A operação com dinheiro real depende da conta de produção do cliente, ainda não configurada nem demonstrada.
+
+    Problemas na sessão são analisados pela administração fora do sistema, a partir do e-mail de atendimento ([RN44](visao-produto/8.4regras-negocio.md#rn44)). O alcance de cada característica está na [seção 2.3](visao-produto/2.solucao-proposta.md#23-caracteristicas-de-produto-cp) e no [MVP](visao-produto/10.3mvp.md).
 
 <div class="grid cards" markdown>
 
@@ -30,7 +38,7 @@ Hoje, esse tipo de contratação acontece de forma informal, por canais como Wha
 
     ---
 
-    Verificação de credenciais, custódia de pagamento e moderação contra toxicidade.
+    Na visão do produto: verificação de credenciais, custódia de pagamento e moderação contra toxicidade. No MVP: nível declarado pelo prestador, créditos retidos até a conclusão da sessão (pagamento em ambiente de testes) e análise de problemas pela administração.
 
 </div>
 
@@ -175,3 +183,4 @@ Atualizações terão as seguintes motivações:
 | 29/11/2026 | 0.41 | Status dos requisitos passam a seguir o DoD (todos os itens do MVP em andamento até a integração do PR #44), com explicação no catálogo; data de referência nas páginas geradas; histórico da situação na entrega de 17/11 preservado no cronograma; índice das Evidências com as Iterações 8 e 9 atualizadas | Pedro Araujo |
 | 29/11/2026 | 0.42 | DoR completo para os 23 RFs do MVP: registros retroativos de RF03, RF05, RF07, RF09, RF13, RF15, RF18, RF25, RF26, RF27, RF28, RF31 e RF44, data de registro nos dez registros anteriores, tabela de prontidão dos RNFs gerada pelo catálogo e prontidão do MVP atualizada, com o registro de 17/11 como histórico | Pedro Araujo |
 | 29/11/2026 | 0.43 | Registro de testes (9.6) preenchido para os 34 itens do MVP a partir da revalidação de 28/11 (critério, cenário, resultado, problema, data, versão e ambiente) e nova seção 9.8 com o registro de conclusão (DoD) de cada item, separando verificação da equipe, avaliação do Ciro e aceite; página Validação do MVP passa a usar a mesma fonte (`data/validacao.yaml`) | Pedro Araujo |
+| 29/11/2026 | 0.44 | Página inicial, solução proposta e Engenharia de Requisitos separam a visão do produto completo do que a primeira versão entrega: nível declarado (sem verificação), pagamento em ambiente de testes e análise de problemas pela administração; o alcance das CPs fica só na rastreabilidade; revisada a afirmação sobre "múltiplas perspectivas de usuários" | Pedro Araujo |

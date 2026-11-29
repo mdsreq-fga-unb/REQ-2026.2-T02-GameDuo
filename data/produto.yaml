@@ -76,7 +76,7 @@ caracteristicas:
   oe_secundario: OE1
   mvp:
     atendimento: Parcial
-    alcance: Compra, carteira, reserva, liberação, divisão e saque entram; execução de decisão financeira no sistema (RF40), acompanhamento administrativo (RF46) e configuração de comissões e penalidades (RF47 e RF48) não.
+    alcance: Compra, carteira, reserva, liberação, divisão e saque entram, com o gateway em ambiente de testes (sandbox) e custódia em créditos internos, sem split no gateway; a operação com dinheiro real ainda não foi configurada nem demonstrada; execução de decisão financeira no sistema (RF40), acompanhamento administrativo (RF46) e configuração de comissões e penalidades (RF47 e RF48) não.
 - id: CP5
   nome: Regras de conclusão e disputa
   valor_negocio: Torna a custódia operável na prática
