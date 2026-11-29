@@ -17,7 +17,7 @@ objetivos:
   descricao: Reduzir riscos de fraude, inadimplência e abandono de serviço nas transações, com regras explícitas de disputa e prazos definidos.
   mvp:
     atendimento: Parcial
-    alcance: Compra confirmada pelo gateway, retenção dos créditos, prazo de 48 horas e carência de 30 dias são tratados no sistema. A disputa é decidida pela administração fora do sistema e executada por lançamento na carteira (RN44); decisão, execução financeira e encerramento de ocorrência no sistema (RF39, RF40 e RF42) permanecem no backlog.
+    alcance: Compra confirmada pelo gateway, retenção dos créditos, prazo de 48 horas e carência de 30 dias são tratados no sistema. A disputa é decidida pela administração fora do sistema e executada por um comando administrativo que registra o lançamento e o motivo na carteira (RN44, RN56); decisão, execução financeira e encerramento de ocorrência no sistema (RF39, RF40 e RF42) permanecem no backlog.
 - id: OE3
   nome: Credencial técnica
   descricao: Assegurar que o ranque (Elo) e as estatísticas declaradas pelo prestador correspondam à conta verificada, quando a API do jogo permitir essa verificação.

@@ -33,7 +33,9 @@
 #   rnfs_associados        vínculos RF→RNF já documentados nas regras de negócio e
 #                          nos critérios dos RNFs; lista parcial, a revisar pela equipe
 #   depende_de             RFs que precisam estar disponíveis para que o requisito
-#                          funcione no fluxo do MVP (preenchido apenas nos RFs do MVP)
+#                          funcione no fluxo do MVP (preenchido apenas nos RFs do MVP).
+#                          RF16 e RF25 formam uma só operação: a contratação usa a reserva
+#                          (RF25 é a capacidade; RF16 a aciona). Ver 8.3.6.
 #
 # Campos dos RNFs
 #   classificacao             classificação URPS+/Sommerville
@@ -350,7 +352,7 @@ rf:
     iteracao: 6
     status: Em andamento
   rnfs_associados: [RNF09]
-  depende_de: [RF02, RF15, RF22]
+  depende_de: [RF02, RF15, RF22, RF25]
 - id: RF17
   nome: Reagendar serviço
   descricao: O sistema deve permitir aos participantes solicitar, aceitar, recusar ou contrapropor um reagendamento e registrar o resultado da negociação.
@@ -497,7 +499,7 @@ rf:
     iteracao: 7
     status: Em andamento
   rnfs_associados: [RNF03]
-  depende_de: [RF16, RF23]
+  depende_de: [RF23]
 - id: RF26
   nome: Liberar valores retidos
   descricao: O sistema deve liberar os valores retidos de uma contratação encerrada para distribuição.
