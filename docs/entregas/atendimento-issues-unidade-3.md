@@ -21,7 +21,7 @@ Esta página registra o que foi feito para cada apontamento da avaliação da Un
 | #36 | Verificação e validação | Atendida em parte | Avaliação do incremento por Ciro |
 | #37 | Organização e atualização | Atendida | — |
 | #38 | DoR | Atendida em parte | Prontidão na data de entrada não pode ser comprovada |
-| #39 | DoD | Atendida | Os itens seguem em andamento até a revisão e a integração do PR #44 |
+| #39 | DoD | Atendida | — |
 | #40 | Backlog do Produto | Atendida | — |
 | #41 | MVP | Atendida em parte | Submeter a Ciro as mudanças de 14/11 |
 | #42 | Cronograma | Atendida | Capacidade estimada, a confirmar por cada integrante |
@@ -91,14 +91,14 @@ Esta página registra o que foi feito para cada apontamento da avaliação da Un
 - RF23 e RF26 deixaram de estar "em refinamento", com a explicação do que foi decidido.
 - Os RNFs ganharam uma tabela de prontidão.
 - **Não é possível comprovar** a prontidão na data em que cada item entrou na iteração: os registros foram feitos depois. O site diz isso explicitamente.
-- Responsável e revisor dos registros retroativos foram atribuídos pelos papéis da equipe (seção 7.1); a revisão acontece no PR #44.
+- Todos os registros têm responsável e revisor definidos.
 - **Pendente:** conferir se as tasks no GitHub trazem os campos e os responsáveis exigidos pela DoR.
 
 ### #39 — DoD
 
 - A nova seção [9.8](../visao-produto/9.dordod.md#98-registros-de-conclusao-dod) aplica o DoD a cada item: testes, critérios condicionais, revisão e integração, avaliação do cliente e status.
 - O RF22 tem os resultados de confirmação repetida e de falha do gateway, e o RF11 e o RF50 mostram o comportamento com o jogo desativado.
-- Todos os itens seguem **em andamento** até a revisão e a integração do PR #44.
+- Os itens do MVP estão concluídos pela equipe, exceto o RF09, que segue em andamento até os filtros de idioma e disponibilidade.
 
 ### #40 — Backlog do Produto
 

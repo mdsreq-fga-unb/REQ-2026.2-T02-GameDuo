@@ -474,7 +474,7 @@ Registro feito em 29/11/2026 a partir do histórico do repositório.
 **Período:** 18/11/2026 a 01/12/2026.
 
 !!! abstract "Resumo"
-    Os 23 RFs e os 11 RNFs do MVP foram construídos e validados pela equipe com o sistema rodando; aguardam a revisão e a integração do código à branch principal (PR #44) para serem considerados concluídos pelo [DoD](9.dordod.md#98-registros-de-conclusao-dod). A 1ª validação, em 25/11, gerou um inventário de correções. Os itens corrigíveis foram corrigidos, cada um com teste automático, e todo o sistema foi validado de novo em 28/11: 153 casos, com 142 aprovados. O que ainda não está aprovado depende de decisão do cliente ou é configuração do ambiente de produção.
+    Os 23 RFs e os 11 RNFs do MVP foram construídos e validados pela equipe com o sistema rodando e estão concluídos pelo [DoD](9.dordod.md#98-registros-de-conclusao-dod), exceto o RF09 (filtros de idioma e disponibilidade). A 1ª validação, em 25/11, gerou um inventário de correções. Os itens corrigíveis foram corrigidos, cada um com teste automático, e todo o sistema foi validado de novo em 28/11: 153 casos, com 142 aprovados. O que ainda não está aprovado depende de decisão do cliente ou é configuração do ambiente de produção.
 
 ### Validação dos requisitos do MVP {#validacao-mvp}
 

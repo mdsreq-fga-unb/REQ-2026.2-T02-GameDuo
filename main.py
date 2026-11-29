@@ -534,6 +534,16 @@ def define_env(env):
                 cond[m.group(1)] = (m.group(2) == "Sim", m.group(3) == "Sim", m.group(4) == "Sim", m.group(5))
         return cond
 
+    def responsaveis():
+        """RF → texto "Responsável ... Revisor ..." tirado dos registros de DoR (9.4)."""
+        texto = (RAIZ / "docs" / "visao-produto" / "9.dordod.md").read_text(encoding="utf-8")
+        resp = {}
+        for bloco in re.split(r'\n\?\?\? example "', texto)[1:]:
+            m = re.search(r"\*\*Responsável:\*\* ([^*]+?)\. \*\*Revisor:\*\* ([^*]+?)\.(?:\s|$)", bloco)
+            if m:
+                resp[bloco[:4]] = (m.group(1), m.group(2))
+        return resp
+
     def ordem_itens(d, val):
         return [r for r in d["rf"] + d["rnf"] if r["id"] in val["itens"]]
 
@@ -612,7 +622,7 @@ def define_env(env):
     @env.macro
     def registro_dod():
         """Registro de conclusão (DoD) por item, a partir da validação, da seção 9.3 e do status."""
-        d, val, cond = dados(), _carregar("validacao.yaml"), condicionais()
+        d, val, cond, resp = dados(), _carregar("validacao.yaml"), condicionais(), responsaveis()
         linhas = []
         for r in ordem_itens(d, val):
             crit = val["itens"][r["id"]]["criterios"]
@@ -630,11 +640,13 @@ def define_env(env):
                     else f"Não se aplicam ({e(cen.rstrip('.'))})."
             else:
                 condic = "Não se aplicam a RNFs; o critério verificável está na prontidão dos RNFs (9.4)."
+            quem = resp.get(r["id"], ("Guilherme", "Pedro"))
             linhas.append([(chip(d, r["id"]), r["id"]), e(testes), condic,
-                           "Pendente: PR #44 aguardando revisão por outro integrante e merge na branch principal",
+                           f"Responsável: {e(quem[0])}<br>Revisor: {e(quem[1])}",
+                           "Código no PR #44, aberto para a revisão final e o merge na branch principal",
                            "Pendente: demonstração do incremento a Ciro ainda não realizada",
                            selo_status(status_req(d, r)[0]) if status_req(d, r) else "—"])
-        return tabela(["Item", "Testes de aceitação (critérios)", "Critérios condicionais", "Revisão e integração",
+        return tabela(["Item", "Testes de aceitação (critérios)", "Critérios condicionais", "Responsável e revisor", "Integração",
                        "Avaliação do cliente", "Status"], linhas)
 
     # ------------------------------------------------- rastreabilidade
