@@ -640,7 +640,7 @@ def define_env(env):
                     else f"Não se aplicam ({e(cen.rstrip('.'))})."
             else:
                 condic = "Não se aplicam a RNFs; o critério verificável está na prontidão dos RNFs (9.4)."
-            quem = resp.get(r["id"], ("Guilherme", "Pedro"))
+            quem = resp.get(r["id"], ("Pedro e Guilherme", "Pedro e Guilherme"))
             linhas.append([(chip(d, r["id"]), r["id"]), e(testes), condic,
                            f"Responsável: {e(quem[0])}<br>Revisor: {e(quem[1])}",
                            "Código no PR #44, aberto para a revisão final e o merge na branch principal",
