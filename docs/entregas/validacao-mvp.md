@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Validação do MVP
 
 Esta página registra a validação dos requisitos do MVP feita na [Iteração 9](../visao-produto/evidencias.md#iteracao-9): os 23 requisitos funcionais, os 11 não funcionais e as regras de negócio ligadas a eles, conferidos com o sistema rodando. Ela cumpre o [registro de testes da seção 9.6](../visao-produto/9.dordod.md#96-registro-de-testes) para os itens do MVP.
@@ -15,59 +19,29 @@ Esta página registra a validação dos requisitos do MVP feita na [Iteração 9
 - **Prazos** como as 48 horas da RN29 e a carência de 30 dias da RN40 foram simulados adiantando datas no banco local de testes.
 - **Concorrência:** contratações e saques simultâneos foram testados no PostgreSQL, e não só nos testes automáticos, que usam SQLite.
 - **Critério do resultado:** o resultado de um requisito é o pior resultado entre os seus casos.
+- **Quem avaliou:** esta é a verificação feita pela equipe, na versão do PR #44 (commit `15543121`). Ela não é a avaliação do incremento por Ciro, que ainda não aconteceu, nem o aceite do produto; a aprovação do recorte do MVP na Reunião 5 também não é aceite das funcionalidades.
 - **Privacidade das evidências:** as capturas usam contas de teste, e e-mails, CPF, chaves Pix e tokens aparecem mascarados.
 
 Legenda: ✅ aprovado · ⚠️ com ressalva · ❌ reprovado · ⏭️ não testável.
 
 ## Resultado por requisito
 
-A coluna **25/11** mostra a 1ª validação e a coluna **28/11** mostra a revalidação, que é o resultado vigente. A coluna **Achados** traz os números dos problemas encontrados em 25/11.
+A coluna **25/11** mostra a 1ª validação e a coluna **28/11** mostra a revalidação, que é o resultado vigente. As duas tabelas são geradas a partir do arquivo `data/validacao.yaml`, a mesma fonte do registro de testes.
 
 ### Requisitos funcionais
 
-| Requisito | Nome | 25/11 | 28/11 (vigente) | Casos | Achados |
-| --- | --- | --- | --- | --- | --- |
-| RF01 | Cadastrar usuários | ⚠️ Com ressalva | ⚠️ Com ressalva | 5 | 32, 42 |
-| RF02 | Autenticar usuários | ⚠️ Com ressalva | ✅ Aprovado | 3 | 28 |
-| RF03 | Recuperar senha | ✅ Aprovado | ✅ Aprovado | 6 |  |
-| RF04 | Configurar perfil de prestação | ⚠️ Com ressalva | ✅ Aprovado | 6 | 44 |
-| RF05 | Manter dados de recebimento | ⚠️ Com ressalva | ✅ Aprovado | 4 | 34 |
-| RF07 | Consultar perfil de prestador | ✅ Aprovado | ✅ Aprovado | 4 |  |
-| RF09 | Filtrar ofertas do catálogo | ❌ Reprovado | ❌ Reprovado | 4 | 36 |
-| RF10 | Consultar detalhes de oferta | ❌ Reprovado | ✅ Aprovado | 2 | 33 |
-| RF11 | Manter ofertas | ❌ Reprovado | ⚠️ Com ressalva | 8 | 37, 44 |
-| RF13 | Encerrar oferta | ✅ Aprovado | ✅ Aprovado | 3 |  |
-| RF14 | Configurar agenda semanal | ❌ Reprovado | ✅ Aprovado | 7 | 38 |
-| RF15 | Consultar disponibilidade de atendimento | ✅ Aprovado | ✅ Aprovado | 4 |  |
-| RF16 | Agendar serviço | ⚠️ Com ressalva | ✅ Aprovado | 8 | 40 |
-| RF18 | Cancelar contratação | ✅ Aprovado | ✅ Aprovado | 7 |  |
-| RF22 | Comprar combo de créditos | ⚠️ Com ressalva | ⚠️ Com ressalva | 7 |  |
-| RF23 | Consultar carteira | ✅ Aprovado | ✅ Aprovado | 5 |  |
-| RF25 | Reservar créditos | ✅ Aprovado | ✅ Aprovado | 3 |  |
-| RF26 | Liberar valores retidos | ⚠️ Com ressalva | ✅ Aprovado | 3 |  |
-| RF27 | Processar divisão de receita | ✅ Aprovado | ✅ Aprovado | 2 |  |
-| RF28 | Processar saques | ⚠️ Com ressalva | ✅ Aprovado (ver limitação) | 9 |  |
-| RF31 | Registrar resultado da sessão | ✅ Aprovado | ✅ Aprovado | 3 |  |
-| RF44 | Consultar usuários | ❌ Reprovado | ⚠️ Com ressalva | 5 | 35, 41 |
-| RF50 | Manter jogos do catálogo | ⚠️ Com ressalva | ⚠️ Com ressalva | 5 |  |
+{{ resultado_requisitos('rf') }}
 
 ### Requisitos não funcionais
 
-| Requisito | Nome | 25/11 | 28/11 (vigente) | Casos | Achados |
-| --- | --- | --- | --- | --- | --- |
-| RNF02 | Restrição de acesso | ✅ Aprovado | ✅ Aprovado | 26 |  |
-| RNF03 | Auditabilidade administrativa e financeira | ❌ Reprovado | ✅ Aprovado | 1 | 39 |
-| RNF06 | Tecnologias de implementação | ✅ Aprovado | ✅ Aprovado | 1 |  |
-| RNF07 | Proteção de dados pessoais | ❌ Reprovado | ⚠️ Com ressalva | 11 | 33, 35, 41, 43, 45 |
-| RNF09 | Consistência da agenda | ✅ Aprovado | ✅ Aprovado | 8 |  |
-| RNF10 | Identificação do usuário logado | ✅ Aprovado | ✅ Aprovado | 3 |  |
-| RNF11 | Prevenção de ações involuntárias | ✅ Aprovado | ✅ Aprovado | 3 |  |
-| RNF13 | Integridade financeira | ❌ Reprovado | ✅ Aprovado | 19 |  |
-| RNF14 | Proteção de credenciais e comunicação | ⚠️ Com ressalva | ✅ Aprovado | 9 | 28, 34 |
-| RNF15 | Tolerância a falhas de integração | ✅ Aprovado | ✅ Aprovado | 7 |  |
-| RNF16 | Responsividade de interface | ✅ Aprovado | ✅ Aprovado | 20 |  |
+{{ resultado_requisitos('rnf') }}
 
-??? note "Regras de negócio do MVP (clique para abrir)"
+O resultado de cada critério de aceitação, com o cenário executado, o problema encontrado e a data, está no [registro de testes (9.6)](../visao-produto/9.dordod.md#961-registro-dos-itens-do-mvp-revalidacao-de-28112026). O que falta para cada item ser considerado concluído está no [registro de conclusão (9.8)](../visao-produto/9.dordod.md#98-registros-de-conclusao-dod).
+
+??? note "Regras de negócio do MVP conferidas na validação (clique para abrir)"
+
+    As regras RN45 a RN56 foram declaradas em 29/11/2026 a partir deste mesmo comportamento validado; os casos que as exercitam estão no registro de testes dos RFs a que se ligam.
+
 
     | RN | Regra (resumo) | Ligada a | 25/11 | 28/11 | Casos |
     | --- | --- | --- | --- | --- | --- |
