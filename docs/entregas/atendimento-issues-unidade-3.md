@@ -17,14 +17,14 @@ Esta página registra o que foi feito para cada apontamento da avaliação da Un
 | #32 | Rastreabilidade | Atendida | — |
 | #33 | Requisitos funcionais | Atendida em parte | Confirmação de Ciro sobre as regras de saque e carência |
 | #34 | Requisitos não funcionais | Atendida em parte | Backup e recuperação financeira com Ciro |
-| #35 | Representação | Atendida em parte | Atualização do fluxo de pagamentos pela equipe |
+| #35 | Representação | Atendida em parte | Apresentar o fluxo atualizado a Ciro |
 | #36 | Verificação e validação | Atendida em parte | Avaliação do incremento por Ciro |
 | #37 | Organização e atualização | Atendida | — |
-| #38 | DoR | Atendida em parte | Prontidão na data de entrada não pode ser comprovada; responsáveis a confirmar |
+| #38 | DoR | Atendida em parte | Prontidão na data de entrada não pode ser comprovada |
 | #39 | DoD | Atendida | Os itens seguem em andamento até a revisão e a integração do PR #44 |
 | #40 | Backlog do Produto | Atendida | — |
 | #41 | MVP | Atendida em parte | Submeter a Ciro as mudanças de 14/11 |
-| #42 | Cronograma | Atendida em parte | Capacidade de cada integrante |
+| #42 | Cronograma | Atendida | Capacidade estimada, a confirmar por cada integrante |
 | #43 | Site do Projeto | Atendida | — |
 
 ## O que foi feito em cada issue
@@ -69,7 +69,8 @@ Esta página registra o que foi feito para cada apontamento da avaliação da Un
 ### #35 — Representação
 
 - As [evidências da validação do fluxo de pagamentos](../visao-produto/evidencias.md#validacao-pagamentos) identificam a versão avaliada por Ciro (24/09) e a versão publicada (01/10). Também conferem a coerência com o RF28 e as RN35, RN40, RN41 e RN42 e apontam as duas diferenças com o comportamento vigente.
-- **Pendente:** a atualização do próprio fluxograma é da equipe, e ele deve ser apresentado a Ciro na próxima validação.
+- O fluxo foi redesenhado a partir do comportamento implementado, já com o mínimo provisório e com a disputa fora do sistema.
+- **Pendente:** apresentar o fluxo atualizado a Ciro na demonstração da Iteração 10 e registrar as dúvidas e alterações.
 
 ### #36 — Verificação e validação
 
@@ -90,7 +91,8 @@ Esta página registra o que foi feito para cada apontamento da avaliação da Un
 - RF23 e RF26 deixaram de estar "em refinamento", com a explicação do que foi decidido.
 - Os RNFs ganharam uma tabela de prontidão.
 - **Não é possível comprovar** a prontidão na data em que cada item entrou na iteração: os registros foram feitos depois. O site diz isso explicitamente.
-- **Pendente:** responsável e revisor dos itens retroativos e o conteúdo das tasks no GitHub, a confirmar pela equipe.
+- Responsável e revisor dos registros retroativos foram atribuídos pelos papéis da equipe (seção 7.1); a revisão acontece no PR #44.
+- **Pendente:** conferir se as tasks no GitHub trazem os campos e os responsáveis exigidos pela DoR.
 
 ### #39 — DoD
 
@@ -114,7 +116,7 @@ Esta página registra o que foi feito para cada apontamento da avaliação da Un
 
 - O [cronograma](../visao-produto/6.cronograma-entregas.md#64-construcao) registra o resultado real da Iteração 8 e o trabalho restante, estimado pelo que falta e não pelos pontos originais.
 - Também registra o fallback do gateway, que não foi acionado, e reserva tempo para correções depois da demonstração.
-- **Pendente:** a disponibilidade de cada integrante nunca foi medida. Não a estimamos para não inventar um número; ela fica para o planejamento da Iteração 10.
+- A capacidade de cada integrante foi estimada (cerca de 60 horas até 10/12) e comparada com o trabalho restante estimado (51 horas). A estimativa está identificada como tal e deve ser confirmada por cada integrante; daqui em diante, as horas gastas passam a ser anotadas.
 
 ### #43 — Site do Projeto
 

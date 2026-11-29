@@ -181,7 +181,30 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
     - o fluxo não informa o valor mínimo de saque; hoje ele é R$ 20,00, provisório ([RN42](8.4regras-negocio.md#rn42));
     - o fluxo envia a disputa para uma fila de moderação no sistema, que foi retirada do MVP em 14/11 (RF38, ainda a confirmar com Ciro); no MVP, a disputa é tratada fora do sistema ([RN44](8.4regras-negocio.md#rn44), [RN56](8.4regras-negocio.md#rn56)).
 
-    **Pendente (equipe):** atualizar o fluxo com essas duas diferenças e apresentá-lo a Ciro na próxima validação, registrando as dúvidas e alterações que surgirem.
+    **Versão atualizada (29/11/2026):** o diagrama abaixo redesenha o fluxo a partir do comportamento implementado e validado, já com o mínimo provisório e com a disputa fora do sistema. Ele **ainda não foi apresentado a Ciro** e será levado à demonstração da Iteração 10; as dúvidas e alterações que surgirem serão registradas aqui.
+
+```mermaid
+flowchart TD
+    A[Consumidor escolhe um combo] --> B[Cobrança criada no Asaas<br>Pix ou cartão, vence em 1 dia]
+    B --> C{Asaas confirma o pagamento?}
+    C -- não / vencida --> C1[Sem créditos<br>pagamento tardio: administração confere]
+    C -- sim --> D[Créditos disponíveis na carteira]
+    D --> E[Contratação de um horário<br>reserva o valor na mesma operação]
+    E --> F{Antes do horário}
+    F -- cancelamento --> F1[Devolução integral ao consumidor]
+    F -- sessão acontece --> G[Participantes registram o resultado<br>prazo de 48 h]
+    G -- os dois: ocorreu<br>ou prazo sem problema --> H[Liberação: 70% prestador, 30% plataforma]
+    G -- não ocorreu / problema --> G1[Valor segue retido<br>relato ao e-mail de SAC]
+    G1 --> G2[Administração decide fora do sistema<br>e executa por comando com motivo]
+    G2 -- devolver --> F1
+    G2 -- liberar --> H
+    H --> I[Carência de 30 dias]
+    I --> J[Saldo disponível para saque]
+    J --> K[Prestador pede o saque<br>mínimo R$ 20,00, provisório]
+    K --> L[Valor reservado e Pix enviado pelo Asaas]
+    L -- confirmado --> M[Saque pago]
+    L -- falhou --> J
+```
 
 #### Artefatos
 
