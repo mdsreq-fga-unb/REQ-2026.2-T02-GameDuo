@@ -22,8 +22,12 @@
 #   entrega.jornada        parte da jornada do MVP que o requisito apoia
 #   entrega.iteracao       iteração planejada (o status vem de cronograma.yaml)
 #   entrega.status         opcional; quando preenchido, substitui o status da iteração.
-#                          Usado quando o item não foi concluído no período da iteração
-#                          planejada (Executada | Em andamento | Planejada)
+#                          Reflete o resultado do item segundo o DoD (seção 9.2), e não
+#                          o encerramento da iteração: "Executada" só quando todos os
+#                          critérios aplicáveis do DoD foram atendidos, inclusive a
+#                          integração à branch principal (Executada | Em andamento | Planejada).
+#                          Em 29/11/2026 todos os itens do MVP estão "Em andamento":
+#                          validados pela equipe, aguardando revisão e integração do PR #44
 #   entrega.alcance_mvp    opcional; quando preenchido, o RF está no MVP com alcance parcial
 #                          ("MVP parcial") e o texto diz o que entra e o que fica de fora
 #   rnfs_associados        vínculos RF→RNF já documentados nas regras de negócio e
@@ -39,7 +43,8 @@
 #   entrega.tratamento        tratamento registrado no quadro "MVP Definido"
 #   entrega.iteracoes         iterações em que o RNF passa a se aplicar
 #   entrega.status            opcional; quando preenchido, substitui o status calculado
-#                             a partir das iterações (Executada | Em andamento | Planejada)
+#                             a partir das iterações; segue o mesmo critério do DoD dos RFs
+#                             (Executada | Em andamento | Planejada)
 
 rf:
 - id: RF01
@@ -59,6 +64,7 @@ rf:
     escopo: MVP
     jornada: Conta e acesso
     iteracao: 6
+    status: Em andamento
   rnfs_associados: []
   depende_de: []
 - id: RF02
@@ -78,6 +84,7 @@ rf:
     escopo: MVP
     jornada: Conta e acesso
     iteracao: 6
+    status: Em andamento
   rnfs_associados: [RNF02]
   depende_de: [RF01]
 - id: RF03
@@ -97,6 +104,7 @@ rf:
     escopo: MVP
     jornada: Conta e acesso
     iteracao: 8
+    status: Em andamento
   rnfs_associados: []
   depende_de: [RF01]
 - id: RF04
@@ -116,6 +124,7 @@ rf:
     escopo: MVP
     jornada: Perfil de prestação
     iteracao: 6
+    status: Em andamento
   rnfs_associados: []
   depende_de: [RF02]
 - id: RF05
@@ -135,6 +144,7 @@ rf:
     escopo: MVP
     jornada: Perfil de prestação
     iteracao: 9
+    status: Em andamento
   rnfs_associados: []
   depende_de: [RF04]
 - id: RF06
@@ -167,6 +177,7 @@ rf:
     escopo: MVP
     jornada: Perfil de prestação
     iteracao: 9
+    status: Em andamento
     alcance_mvp: No MVP, o perfil exibe apresentação, jogos, modalidades e o nível declarado pelo prestador (RN13). Credenciais verificadas, reputação e indicadores dependem de RF06, RF08 e RF34, fora do recorte. Consultar o perfil não comprova o nível técnico do prestador.
   rnfs_associados: []
   depende_de: [RF04]
@@ -200,6 +211,7 @@ rf:
     escopo: MVP
     jornada: Catálogo e ofertas
     iteracao: 9
+    status: Em andamento
     alcance_mvp: No MVP, a busca usa os filtros de modalidade, jogo, preço, idioma e disponibilidade; o elo filtrado é o declarado. Os filtros de reputação e selo dependem de RF06 e RF34, fora do recorte.
   rnfs_associados: []
   depende_de: [RF11, RF50]
@@ -220,6 +232,7 @@ rf:
     escopo: MVP
     jornada: Catálogo e ofertas
     iteracao: 6
+    status: Em andamento
   rnfs_associados: []
   depende_de: [RF11]
 - id: RF11
@@ -239,6 +252,7 @@ rf:
     escopo: MVP
     jornada: Catálogo e ofertas
     iteracao: 6
+    status: Em andamento
     alcance_mvp: No MVP, as ofertas são de coaching e duo (RN08). Ofertas de conteúdo, com vídeos ou documentos associados, ficam fora do recorte.
   rnfs_associados: []
   depende_de: [RF04, RF50]
@@ -428,6 +442,7 @@ rf:
     escopo: MVP
     jornada: Créditos e recebimentos
     iteracao: 7
+    status: Em andamento
   rnfs_associados: [RNF03]
   depende_de: [RF02]
 - id: RF23
@@ -447,6 +462,7 @@ rf:
     escopo: MVP
     jornada: Créditos e recebimentos
     iteracao: 8
+    status: Em andamento
   rnfs_associados: [RNF13]
   depende_de: [RF22]
 - id: RF24
@@ -499,6 +515,7 @@ rf:
     escopo: MVP
     jornada: Créditos e recebimentos
     iteracao: 8
+    status: Em andamento
   rnfs_associados: [RNF03]
   depende_de: [RF25, RF31]
 - id: RF27
@@ -518,6 +535,7 @@ rf:
     escopo: MVP
     jornada: Créditos e recebimentos
     iteracao: 8
+    status: Em andamento
   rnfs_associados: [RNF03]
   depende_de: [RF26]
 - id: RF28
@@ -539,6 +557,7 @@ rf:
     escopo: MVP
     jornada: Créditos e recebimentos
     iteracao: 9
+    status: Em andamento
   rnfs_associados: [RNF03, RNF13]
   depende_de: [RF05, RF27]
 - id: RF29
@@ -584,6 +603,7 @@ rf:
     escopo: MVP
     jornada: Resultado e atendimento
     iteracao: 8
+    status: Em andamento
   rnfs_associados: []
   depende_de: [RF16]
 - id: RF32
@@ -759,6 +779,7 @@ rf:
     escopo: MVP
     jornada: Consulta administrativa
     iteracao: 9
+    status: Em andamento
     alcance_mvp: No MVP, a administração consulta os dados cadastrais autorizados. A consulta de sanções depende de RF41, fora do recorte.
   rnfs_associados: [RNF02]
   depende_de: [RF02]
@@ -844,6 +865,7 @@ rf:
     escopo: MVP
     jornada: Catálogo e ofertas
     iteracao: 7
+    status: Em andamento
   rnfs_associados: [RNF02]
   depende_de: [RF02]
 - id: RF51
@@ -924,6 +946,7 @@ rnf:
     escopo: MVP
     tratamento: Obrigatório
     iteracoes: [6, 7, 8, 9]
+    status: Em andamento
 - id: RNF03
   nome: Auditabilidade administrativa e financeira
   descricao: As alterações administrativas e movimentações financeiras devem possuir registros rastreáveis de autoria, data, operação, registro afetado e resultado.
@@ -973,6 +996,7 @@ rnf:
     escopo: MVP
     tratamento: Obrigatório
     iteracoes: [6, 7, 8, 9]
+    status: Em andamento
 - id: RNF07
   nome: Proteção de dados pessoais
   descricao: O tratamento de dados pessoais deve observar os requisitos aplicáveis da LGPD.
@@ -1010,6 +1034,7 @@ rnf:
     escopo: MVP
     tratamento: Obrigatório
     iteracoes: [6]
+    status: Em andamento
 - id: RNF10
   nome: Identificação do usuário logado
   descricao: O sistema deve exibir de forma visível, em todas as telas autenticadas, o nickname do usuário logado e os perfis habilitados em sua conta (prestação e administração). Toda conta autenticada pode atuar como consumidora.
@@ -1022,6 +1047,7 @@ rnf:
     escopo: MVP
     tratamento: Obrigatório
     iteracoes: [6, 7, 8, 9]
+    status: Em andamento
 - id: RNF11
   nome: Prevenção de ações involuntárias
   descricao: A interface deve exigir confirmação explícita antes do cancelamento de contratação, encerramento de oferta ou aplicação de sanção.
@@ -1035,6 +1061,7 @@ rnf:
     escopo: MVP
     tratamento: Associado aos RFs selecionados (parcial)
     iteracoes: [7]
+    status: Em andamento
 - id: RNF12
   nome: Consistência visual entre telas
   descricao: O sistema deve manter um padrão visual consistente de cores, tipografia, botões e espaçamentos em todas as telas, seguindo um guia de estilo definido.
@@ -1058,6 +1085,7 @@ rnf:
     escopo: MVP
     tratamento: Obrigatório
     iteracoes: [7, 8, 9]
+    status: Em andamento
 - id: RNF14
   nome: Proteção de credenciais e comunicação
   descricao: O sistema deve proteger as credenciais armazenadas e a transmissão de dados pessoais e financeiros.
@@ -1071,6 +1099,7 @@ rnf:
     escopo: MVP
     tratamento: Obrigatório
     iteracoes: [6, 7, 8, 9]
+    status: Em andamento
 - id: RNF15
   nome: Tolerância a falhas de integração
   descricao: O sistema deve manter resultados consistentes e informar indisponibilidade ou falha nas integrações de jogos e pagamentos.
@@ -1084,6 +1113,7 @@ rnf:
     escopo: MVP
     tratamento: Associado aos RFs selecionados (parcial)
     iteracoes: [7, 9]
+    status: Em andamento
 - id: RNF16
   nome: Responsividade de interface
   descricao: O sistema deve adaptar a exibição das telas a diferentes tamanhos de dispositivo (desktop, tablet e celular), preservando a leitura do conteúdo e o acesso a todas as funcionalidades.
@@ -1097,3 +1127,4 @@ rnf:
     escopo: MVP
     tratamento: Obrigatório
     iteracoes: [8, 9]
+    status: Em andamento

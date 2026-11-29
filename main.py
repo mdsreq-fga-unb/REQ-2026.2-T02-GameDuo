@@ -247,6 +247,14 @@ def define_env(env):
         return sum(1 for r in d[tipo] if escopo is None or r["entrega"]["escopo"] == escopo)
 
     @env.macro
+    def situacao_em():
+        """Aviso com a data de referência dos status (cronograma.yaml → data_referencia)."""
+        data = _carregar("cronograma.yaml").get("data_referencia", "—")
+        return (f'<p class="gd-situacao"><strong>Situação em {data}.</strong> Os status desta página são gerados a partir do '
+                f'catálogo e valem para essa data; o histórico da entrega de 17/11/2026 está no '
+                f'<a href="{get_relative_url(PAGINA["cronograma"][:-3] + "/", env.page.url)}#historico-17-11">cronograma</a>.</p>')
+
+    @env.macro
     def status_iteracao(n):
         """Selo de status de uma iteração, conforme cronograma.yaml."""
         return f'<a id="iteracao-{n}"></a>' + selo_status(dados()["it"][n]["status"])

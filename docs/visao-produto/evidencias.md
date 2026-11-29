@@ -24,8 +24,8 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 | [5](#iteracao-5) | Elaboração | 07/10/2026 a 13/10/2026 | [Reunião 5 — Validação do MVP](#reuniao-5) |
 | [6](#iteracao-6) | Construção | 14/10/2026 a 27/10/2026 | Executada — modelagem do banco e diagrama de telas; RF14 e RF16 em andamento |
 | [7](#iteracao-7) | Construção | 28/10/2026 a 10/11/2026 | Executada — validação das telas pela equipe e reunião com Ciro; RF13, RF15, RF18 e RF25 em andamento |
-| [8](#iteracao-8) | Construção | 11/11/2026 a 17/11/2026 | Em andamento |
-| [9](#iteracao-9) | Construção | 18/11/2026 a 01/12/2026 | Planejada |
+| [8](#iteracao-8) | Construção | 11/11/2026 a 17/11/2026 | Executada — decisão sobre os usuários finais; os seis RFs em débito foram concluídos e validados na Iteração 9 |
+| [9](#iteracao-9) | Construção | 18/11/2026 a 01/12/2026 | Em andamento — [validação do MVP](#validacao-mvp) (25/11 e 28/11) |
 | [10](#iteracao-10) | Transição | 02/12/2026 a 10/12/2026 | Planejada |
 
 !!! note "Fontes e limites do registro"
