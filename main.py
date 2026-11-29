@@ -579,6 +579,36 @@ def define_env(env):
                            f'{SELO_RES[res["vigente"]]} {e(res["vigente"])}', (str(res["casos"]), res["casos"])])
         return tabela(["Requisito", "Nome", "25/11", "28/11 (vigente)", "Casos"], linhas)
 
+    ROTULO_DEFEITO = {"corrigidos": "corrigidos", "provados_por_teste": "provados por teste",
+                      "corrigidos_em_parte": "corrigidos em parte", "decisao_do_cliente": "decisão do cliente",
+                      "configuracao_de_producao": "configuração de produção",
+                      "limitacao_documentada": "limitação documentada", "documentacao": "documentação"}
+
+    def defeitos_txt(val, rid, grupos):
+        dfs = val.get("defeitos", {}).get(rid, {})
+        partes = [f'{ROTULO_DEFEITO[g]}: {", ".join(dfs[g])}' for g in grupos if dfs.get(g)]
+        return "<br>".join(partes) or "—"
+
+    @env.macro
+    def jornada_retomada():
+        """Ordem de execução da jornada de contratação, com o que foi feito, o que falta e os defeitos ligados."""
+        d, val = dados(), _carregar("validacao.yaml")
+        ordem = [("1", ["RF14"]), ("2", ["RF15"]), ("3", ["RF16", "RF25"]), ("4", ["RF31"]),
+                 ("5", ["RF26"]), ("6", ["RF27"]), ("7", ["RF28"])]
+        linhas = []
+        for n, ids in ordem:
+            feito, falta = [], []
+            for rid in ids:
+                res = val["resultado"][rid]["vigente"]
+                feito.append(f'{rid}: construído; validação de 28/11 {SELO_RES[res]} {e(res.lower())}')
+                pend = defeitos_txt(val, rid, ["decisao_do_cliente", "configuracao_de_producao", "limitacao_documentada"])
+                falta.append(f'{rid}: revisão e integração do PR #44' + (f'<br>{pend}' if pend != "—" else ""))
+            linhas.append([(n, int(n)), f'<span class="req-chips">{chips(d, ids)}</span>', "<br>".join(feito),
+                           "<br>".join(falta),
+                           "<br>".join(f'{rid}: {defeitos_txt(val, rid, ["corrigidos", "corrigidos_em_parte", "provados_por_teste"])}' for rid in ids)])
+        return tabela(["Ordem", "Itens", "O que já foi construído", "O que falta ou bloqueia", "Defeitos tratados (inventário)"],
+                      linhas, ordenavel=False)
+
     @env.macro
     def registro_dod():
         """Registro de conclusão (DoD) por item, a partir da validação, da seção 9.3 e do status."""

@@ -170,6 +170,19 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 !!! warning "Pontos em aberto"
     O pedido foi incorporado ao escopo como saque para a chave Pix cadastrada ([RN35](8.4regras-negocio.md#rn35)), planejado no backlog geral. O print registra o pedido e a concordância com o restante do fluxo, mas não comprova a atualização do documento do fluxo.
 
+!!! info "Versões do fluxo de pagamentos (conferido em 29/11/2026)"
+    | Versão | O que se sabe | Avaliada por Ciro? |
+    | --- | --- | --- |
+    | 24/09/2026, 3 páginas | Enviada por Guilherme no WhatsApp; Ciro pediu a rota de saque e concordou com o resto (print acima). | Sim, com o pedido de saque |
+    | 01/10/2026, 4 páginas | É o PDF publicado abaixo. Inclui o pedido de saque, a validação do valor mínimo e a carência de 30 dias. | Não há registro de que Ciro tenha visto esta versão |
+
+    **Coerência com o comportamento vigente:** a versão de 01/10 está de acordo com o [RF28](8.1requisitos-software.md#rf28), a [RN35](8.4regras-negocio.md#rn35), a [RN40](8.4regras-negocio.md#rn40) e a [RN41](8.4regras-negocio.md#rn41) (saque do saldo disponível para a chave Pix, carência de 30 dias e reserva do valor pedido). Há duas diferenças:
+
+    - o fluxo não informa o valor mínimo de saque; hoje ele é R$ 20,00, provisório ([RN42](8.4regras-negocio.md#rn42));
+    - o fluxo envia a disputa para uma fila de moderação no sistema, que foi retirada do MVP em 14/11 (RF38, ainda a confirmar com Ciro); no MVP, a disputa é tratada fora do sistema ([RN44](8.4regras-negocio.md#rn44), [RN56](8.4regras-negocio.md#rn56)).
+
+    **Pendente (equipe):** atualizar o fluxo com essas duas diferenças e apresentá-lo a Ciro na próxima validação, registrando as dúvidas e alterações que surgirem.
+
 #### Artefatos
 
 [Abrir PDF do fluxo de pagamentos](../pdfs/Game-Duo%20Fluxo%20de%20Pagamentos-%20Aprovado%20Pelo%20Ciro.pdf){ .md-button .md-button--primary target="_blank" rel="noopener" }

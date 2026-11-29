@@ -1362,6 +1362,40 @@ resultado:
   RNF15: {primeira: "Aprovado", casos_primeira: 2, vigente: "Aprovado", casos: 7}
   RNF16: {primeira: "Aprovado", casos_primeira: 20, vigente: "Aprovado", casos: 20}
 
+# Itens do inventário de correções (B##) ligados a cada requisito.
+defeitos:
+  RF01: {"corrigidos": ["B15", "B48", "B57"], "provados_por_teste": ["B40"], "decisao_do_cliente": ["B63"], "limitacao_documentada": ["B86"]}
+  RF02: {"corrigidos": ["B12", "B54", "B55"], "provados_por_teste": ["B40"], "configuracao_de_producao": ["B82"]}
+  RF03: {"corrigidos": ["B37"], "decisao_do_cliente": ["B74"], "limitacao_documentada": ["B88"]}
+  RF04: {"corrigidos": ["B21", "B23"], "corrigidos_em_parte": ["B33"], "provados_por_teste": ["B39"]}
+  RF05: {"corrigidos": ["B01", "B21"], "provados_por_teste": ["B36"]}
+  RF07: {"corrigidos": ["B13", "B23"], "provados_por_teste": ["B45"]}
+  RF09: {"corrigidos": ["B27", "B49"], "provados_por_teste": ["B38"], "decisao_do_cliente": ["B62", "B65"]}
+  RF10: {"corrigidos": ["B13"]}
+  RF11: {"corrigidos": ["B23", "B24", "B52"], "provados_por_teste": ["B41", "B44"], "decisao_do_cliente": ["B65"]}
+  RF13: {"provados_por_teste": ["B45"]}
+  RF14: {"corrigidos": ["B25", "B28", "B47", "B52"], "provados_por_teste": ["B45"], "decisao_do_cliente": ["B73"]}
+  RF15: {"decisao_do_cliente": ["B72"], "configuracao_de_producao": ["B84"]}
+  RF16: {"corrigidos": ["B32", "B53"], "provados_por_teste": ["B39"], "decisao_do_cliente": ["B72"]}
+  RF22: {"corrigidos": ["B02", "B04", "B07", "B08", "B09", "B60"], "provados_por_teste": ["B35", "B43"], "decisao_do_cliente": ["B69", "B70"], "configuracao_de_producao": ["B76", "B81"]}
+  RF23: {"configuracao_de_producao": ["B03"], "corrigidos": ["B26", "B31", "B58"]}
+  RF26: {"corrigidos": ["B26"], "limitacao_documentada": ["B29"], "provados_por_teste": ["B35"], "decisao_do_cliente": ["B66", "B71"], "configuracao_de_producao": ["B76"]}
+  RF27: {"provados_por_teste": ["B35"], "decisao_do_cliente": ["B67"], "limitacao_documentada": ["B89"]}
+  RF28: {"corrigidos": ["B01", "B02", "B05", "B06", "B59", "B61"], "configuracao_de_producao": ["B03", "B81"], "provados_por_teste": ["B36"], "decisao_do_cliente": ["B67", "B68", "B69"]}
+  RF31: {"provados_por_teste": ["B42"], "corrigidos": ["B47"], "decisao_do_cliente": ["B71"]}
+  RF44: {"corrigidos_em_parte": ["B33"], "corrigidos": ["B37", "B64"]}
+  RF50: {"corrigidos": ["B27"], "decisao_do_cliente": ["B65"]}
+  RNF02: {"corrigidos": ["B37", "B47"], "limitacao_documentada": ["B87"]}
+  RNF03: {"corrigidos": ["B26", "B31"], "limitacao_documentada": ["B29"]}
+  RNF06: {"corrigidos": ["B17", "B19"]}
+  RNF07: {"configuracao_de_producao": ["B03", "B75"], "corrigidos": ["B11", "B13", "B14", "B15", "B16", "B37", "B64"], "documentacao": ["B30"], "corrigidos_em_parte": ["B33"], "limitacao_documentada": ["B86"]}
+  RNF09: {"provados_por_teste": ["B34"]}
+  RNF10: {"corrigidos": ["B49", "B55", "B56"]}
+  RNF13: {"corrigidos": ["B02", "B06", "B07", "B10", "B58"], "provados_por_teste": ["B34", "B35"]}
+  RNF14: {"corrigidos": ["B01", "B12", "B15", "B18", "B37", "B54"], "configuracao_de_producao": ["B75", "B77", "B80", "B82"], "limitacao_documentada": ["B85"]}
+  RNF15: {"corrigidos": ["B02", "B04", "B05", "B06", "B07", "B60"], "configuracao_de_producao": ["B03", "B76", "B81"], "limitacao_documentada": ["B29"], "provados_por_teste": ["B35"], "decisao_do_cliente": ["B70"]}
+  RNF16: {"corrigidos": ["B49", "B50", "B78"]}
+
 casos:
   "B1":
     cenario: "Admin cadastra \"Valorant\" pela tela /admin/jogos/novo"
