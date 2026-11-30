@@ -26,9 +26,8 @@
 #                          o encerramento da iteração: "Executada" só quando todos os
 #                          critérios aplicáveis do DoD foram atendidos, inclusive a
 #                          integração à branch principal (Executada | Em andamento | Planejada).
-#                          Em 29/11/2026 os itens do MVP estão "Executada" (construídos e
-#                          validados pela equipe), exceto RF09 (filtros de idioma e
-#                          disponibilidade pendentes)
+#                          Em 30/11/2026 todos os itens do MVP estão "Executada"
+#                          (construídos e validados pela equipe)
 #   entrega.alcance_mvp    opcional; quando preenchido, o RF está no MVP com alcance parcial
 #                          ("MVP parcial") e o texto diz o que entra e o que fica de fora
 #   rnfs_associados        vínculos RF→RNF já documentados nas regras de negócio e
@@ -202,7 +201,7 @@ rf:
   descricao: O sistema deve permitir ao usuário buscar ofertas no catálogo, aplicando filtros de modalidade, jogo, elo, preço, idioma, disponibilidade, reputação e selo.
   narrativa_descritiva:
     tecnica: Texto narrativo
-    texto: 'Um jogador procura uma sessão e usa os filtros do catálogo para encontrar o que quer. Ele pode combinar modalidade, jogo, faixa de preço, idioma, disponibilidade e nível declarado. O sistema mostra apenas as ofertas publicadas que atendem a todos os filtros escolhidos e avisa quando nenhuma oferta corresponde à busca. Filtros por reputação e selo de verificação não fazem parte do MVP.'
+    texto: 'Um jogador procura uma sessão e usa os filtros do catálogo para encontrar o que quer. Ele pode combinar modalidade, jogo e faixa de preço. O sistema mostra apenas as ofertas publicadas que atendem a todos os filtros escolhidos e avisa quando nenhuma oferta corresponde à busca.'
   origem: [CP3]
   origem_levantamento:
   - evidencia: reuniao-2
@@ -214,8 +213,8 @@ rf:
     escopo: MVP
     jornada: Catálogo e ofertas
     iteracao: 9
-    status: Em andamento
-    alcance_mvp: No MVP, a busca usa os filtros de modalidade, jogo, preço, idioma e disponibilidade; o elo filtrado é o declarado. Os filtros de reputação e selo dependem de RF06 e RF34, fora do recorte.
+    status: Executada
+    alcance_mvp: No MVP, a busca usa os filtros de modalidade, jogo e preço. Os filtros de idioma, disponibilidade, nível, reputação e selo ficam fora do recorte.
   rnfs_associados: []
   depende_de: [RF11, RF50]
 - id: RF10

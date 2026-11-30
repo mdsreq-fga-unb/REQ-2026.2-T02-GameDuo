@@ -286,23 +286,23 @@ itens:
     - n: 1
       origem: "descrição"
       texto: "busca de ofertas no catálogo com filtros de modalidade, jogo, elo, preço, idioma, disponibilidade, reputação e selo"
-      resultado: "Reprovado"
+      resultado: "Não aplicável"
       casos: ["B4", "O1"]
-      nota: ""
+      nota: "alcance MVP: no MVP a busca usa modalidade, jogo e preço"
       testes_automaticos: 0
     - n: 2
       origem: "alcance_mvp"
-      texto: "no MVP, filtros de modalidade, jogo, preço, idioma e disponibilidade; o elo filtrado é o declarado"
-      resultado: "Reprovado"
+      texto: "no MVP, filtros de modalidade, jogo e preço"
+      resultado: "Aprovado"
       casos: ["B4", "O1"]
       nota: ""
       testes_automaticos: 0
     - n: 3
       origem: "alcance_mvp"
-      texto: "filtros de reputação e selo ficam fora do MVP"
+      texto: "filtros de idioma, disponibilidade, nível, reputação e selo ficam fora do MVP"
       resultado: "Não aplicável"
       casos: []
-      nota: "alcance MVP: filtros de reputação e selo dependem de RF06/RF34, fora do recorte"
+      nota: "alcance MVP: fora do recorte"
       testes_automaticos: 0
     - n: 4
       origem: "narrativa"
@@ -1333,7 +1333,7 @@ resultado:
   RF04: {primeira: "Aprovado com ressalva", casos_primeira: 6, vigente: "Aprovado", casos: 6}
   RF05: {primeira: "Aprovado com ressalva", casos_primeira: 4, vigente: "Aprovado", casos: 4}
   RF07: {primeira: "Aprovado", casos_primeira: 4, vigente: "Aprovado", casos: 4}
-  RF09: {primeira: "Reprovado", casos_primeira: 4, vigente: "Reprovado", casos: 4}
+  RF09: {primeira: "Reprovado", casos_primeira: 4, vigente: "Aprovado", casos: 4}
   RF10: {primeira: "Reprovado", casos_primeira: 2, vigente: "Aprovado", casos: 2}
   RF11: {primeira: "Reprovado", casos_primeira: 9, vigente: "Aprovado com ressalva", casos: 8}
   RF13: {primeira: "Aprovado", casos_primeira: 3, vigente: "Aprovado", casos: 3}

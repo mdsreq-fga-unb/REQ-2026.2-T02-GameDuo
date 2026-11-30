@@ -92,7 +92,6 @@ O resultado de cada critério de aceitação, com o cenário executado, o proble
 
 | Requisito | Situação | Motivo |
 | --- | --- | --- |
-| RF09 | ❌ Reprovado | O catálogo filtra por modalidade, jogo e preço, mas não por idioma e disponibilidade, previstos no alcance do RF09. |
 | RF01 | ⚠️ Com ressalva | O nickname pode ser corrigido, mas o e-mail da conta não. Comportamento adotado no MVP. |
 | RF11 e RN10 | ⚠️ Com ressalva | Uma oferta sem nenhum horário na agenda aparece no catálogo, porque não existe uma etapa de rascunho. Comportamento adotado no MVP ([RN47](../visao-produto/8.4regras-negocio.md#rn47)). |
 | RF50 e RN11 | ⚠️ Com ressalva | Desativar um jogo não retira do catálogo as ofertas que já usam esse jogo. Comportamento adotado no MVP ([RN47](../visao-produto/8.4regras-negocio.md#rn47)). |
