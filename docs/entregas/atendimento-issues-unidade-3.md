@@ -1,0 +1,23 @@
+# Atendimento às issues da Unidade 3
+
+Esta página relaciona os apontamentos da avaliação da Unidade 3 (issues #29 a #43) às seções do site em que foram tratados. Situação em 30/11/2026.
+
+| Issue | Tema | O que foi feito |
+| --- | --- | --- |
+| #29 | Visão de Produto e Projeto | A [página inicial](../index.md) e a [solução proposta](../visao-produto/2.solucao-proposta.md#23-caracteristicas-de-produto-cp) separam a visão do produto do que o MVP entrega: nível do prestador declarado, sem verificação, e pagamento em ambiente de testes (sandbox). A [Engenharia de Requisitos](../visao-produto/5.engenharia-requisitos.md) informa de onde veio o entendimento de consumidores e prestadores. |
+| #30 | Processo de ESW | As [evidências](../visao-produto/evidencias.md#resultado-iteracao-6) registram o resultado das Iterações 6 a 9: o que foi integrado, o que foi retomado na iteração seguinte e a revisão interna das telas, separada da avaliação do cliente. |
+| #31 | Processo de ER | A ER relaciona cada técnica aos [resultados concretos](../visao-produto/5.engenharia-requisitos.md#resultados-das-tecnicas) que produziu, incluindo o que foi verificado no gateway e as limitações encontradas. |
+| #32 | Rastreabilidade | O [MVP](../visao-produto/10.3mvp.md) cita o RF06 como verificação de credenciais e o RF08 como indicadores de atendimento. A seção [8.3.6](../visao-produto/8.3rastreabilidade.md#836-cadeia-de-contratacao-e-pagamento) explica a cadeia RF14 → RF15 → RF16 + RF25 → RF31 → RF26 → RF27 → RF28. |
+| #33 | Requisitos funcionais | RF16 e RF25 formam uma só operação, sem dependência circular ([8.3.6](../visao-produto/8.3rastreabilidade.md#836-cadeia-de-contratacao-e-pagamento)). A execução da decisão de disputa no MVP está na [RN56](../visao-produto/8.4regras-negocio.md#rn56), e os parâmetros de prazo, carência e saque estão nas [RN29](../visao-produto/8.4regras-negocio.md#rn29), [RN40](../visao-produto/8.4regras-negocio.md#rn40) e [RN42](../visao-produto/8.4regras-negocio.md#rn42). |
+| #34 | Requisitos não funcionais | O [catálogo](../visao-produto/8.1requisitos-software.md) explica o significado de cada status, e cada RNF tem status próprio. O [registro de testes](../visao-produto/9.dordod.md#961-registro-dos-itens-do-mvp-revalidacao-de-28112026) mostra os cenários de RNF09, RNF11, RNF13 e RNF15 com o resultado observado, e a [prontidão dos RNFs](../visao-produto/9.dordod.md#prontidao-dos-requisitos-nao-funcionais-do-mvp) mostra os parâmetros de RNF02, RNF07 e RNF14. |
+| #35 | Representação | As [evidências do fluxo de pagamentos](../visao-produto/evidencias.md#validacao-pagamentos) identificam a versão avaliada por Ciro e a versão com o saque, e conferem a coerência com o RF28 e as RN35, RN40, RN41 e RN42. |
+| #36 | Verificação e validação | O [registro de testes (9.6)](../visao-produto/9.dordod.md#961-registro-dos-itens-do-mvp-revalidacao-de-28112026) traz o resultado de cada critério dos itens do MVP, e a [Validação do MVP](validacao-mvp.md) reúne as evidências. A verificação da equipe aparece separada da avaliação do cliente. |
+| #37 | Organização e atualização | Os estados das iterações e dos requisitos foram atualizados, as páginas geradas mostram a data de referência e a situação da entrega de 17/11 foi preservada como [histórico](../visao-produto/6.cronograma-entregas.md#historico-17-11). |
+| #38 | DoR | Os [23 RFs do MVP](../visao-produto/9.dordod.md#94-registros-de-preparacao-dos-itens) têm registro de DoR, com responsável e revisor, e os RNFs têm tabela de prontidão. |
+| #39 | DoD | A seção [9.8](../visao-produto/9.dordod.md#98-registros-de-conclusao-dod) aplica o DoD a cada item, incluindo os cenários condicionais do RF22 (pagamento repetido e falha do gateway) e do RF11/RF50 (jogo desativado). |
+| #40 | Backlog do Produto | O [backlog](../visao-produto/10.1backlog-geral.md#ordem-da-jornada) mostra a ordem de execução da jornada de contratação e, para cada item, o que foi construído e os defeitos ligados a ele. |
+| #41 | MVP | O [MVP](../visao-produto/10.3mvp.md#alcance-efetivo-do-incremento) mostra o que estava utilizável em 17/11 e em 28/11 e o que é avaliado no sandbox. |
+| #42 | Cronograma | O [cronograma](../visao-produto/6.cronograma-entregas.md#64-construcao) registra o resultado real da Iteração 8 e replaneja as entregas pelo trabalho restante e pelas dependências da jornada. |
+| #43 | Site do Projeto | Os textos gerais foram conferidos, o alcance das características fica na rastreabilidade e as páginas de estado mostram a data de atualização. |
+
+As regras que o sistema já aplicava e não estavam escritas foram declaradas na [seção 8.4](../visao-produto/8.4regras-negocio.md) (RN45 a RN56).

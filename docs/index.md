@@ -10,7 +10,10 @@ Este é o site oficial da documentação do produto **GameDuo**.
 
 O **GameDuo** é uma plataforma que conecta jogadores para a contratação de sessões de **coaching** (orientação técnica) e parcerias remuneradas para jogar em dupla (**duo**) em jogos competitivos de alta exigência, como *League of Legends*.
 
-Hoje, esse tipo de contratação acontece de forma informal, por canais como WhatsApp e Discord, sem verificação de credenciais nem garantia de pagamento — o que gera desconfiança entre as partes. O GameDuo resolve isso com um fluxo de contratação padronizado e seguro, verificação do nível técnico (elo) dos prestadores e custódia do pagamento até a validação da sessão.
+Hoje, esse tipo de contratação acontece de forma informal, por canais como WhatsApp e Discord, sem verificação de credenciais nem garantia de pagamento — o que gera desconfiança entre as partes. O GameDuo pretende resolver isso com um fluxo de contratação padronizado e seguro, verificação do nível técnico (elo) dos prestadores e custódia do pagamento até a validação da sessão.
+
+!!! info "Visão do produto × MVP"
+    No MVP, o nível do prestador é **declarado**, sem verificação ([RN13](visao-produto/8.4regras-negocio.md#rn13)), e os pagamentos rodam no **ambiente de testes (sandbox)** do Asaas, com os créditos retidos até a conclusão da sessão. Problemas na sessão são analisados pela administração ([RN44](visao-produto/8.4regras-negocio.md#rn44)). O alcance de cada característica está no [MVP](visao-produto/10.3mvp.md).
 
 <div class="grid cards" markdown>
 
@@ -30,7 +33,7 @@ Hoje, esse tipo de contratação acontece de forma informal, por canais como Wha
 
     ---
 
-    Verificação de credenciais, custódia de pagamento e moderação contra toxicidade.
+    Na visão do produto: verificação de credenciais, custódia de pagamento e moderação contra toxicidade. No MVP: nível declarado pelo prestador, créditos retidos até a conclusão da sessão (pagamento em ambiente de testes) e análise de problemas pela administração.
 
 </div>
 
@@ -170,3 +173,17 @@ Atualizações terão as seguintes motivações:
 | 16/11/2026 | 0.36 | RF13, RF14, RF15, RF16, RF18 e RF25 em andamento, com status próprio no catálogo e cronograma separando período encerrado de item concluído; iterações de RF23 e RF07 e jornada do RF44 alinhadas ao catálogo; nota do RNF16 na priorização; RN44 na seção 2.3.1; RNF08 e RNF12 como evolutivos; diagrama de telas no DoR e no DoD; mudanças no recorte posteriores à Reunião 5 | Pedro Araujo |
 | 16/11/2026 | 0.37 | Registros de DoR padronizados, com validação do Ciro, para RF01, RF02, RF04, RF10, RF11, RF14, RF16, RF22, RF23 e RF50; RF16 sem o comportamento temporário, já que a compra de créditos foi entregue | Rodrigo Átila |
 | 17/11/2026 | 0.38 | Navegação por abas fixas, evidências recolhidas por iteração e registro da validação das telas da Iteração 7 | Rodrigo Átila |
+| 29/11/2026 | 0.39 | Validação do MVP (1ª validação em 25/11 e revalidação em 28/11) em nova página das Entregas, com resultado por requisito, decisões de regra adotadas e evidências; status dos RFs e das Iterações 8 e 9 atualizados; inventário de dados pessoais (8.2.1) revisado; registro de testes (9.6) apontando para a validação | Pedro Araujo |
+| 29/11/2026 | 0.40 | Regras de negócio declaradas a partir do comportamento implementado e validado: RN45 a RN56, parâmetros numéricos nas regras existentes (RN03, RN04, RN05, RN06, RN15, RN22, RN29, RN33, RN35, RN40 e RN42), e pausa da carência por denúncia movida para versões futuras (RN40-a) | Pedro Araujo |
+| 29/11/2026 | 0.41 | Status dos requisitos passam a seguir o DoD (itens do MVP executados, exceto RF09), com explicação no catálogo; data de referência nas páginas geradas; histórico da situação na entrega de 17/11 preservado no cronograma; índice das Evidências com as Iterações 8 e 9 atualizadas | Pedro Araujo |
+| 29/11/2026 | 0.42 | DoR completo para os 23 RFs do MVP: novos registros de RF03, RF05, RF07, RF09, RF13, RF15, RF18, RF25, RF26, RF27, RF28, RF31 e RF44, data de registro nos dez registros anteriores, tabela de prontidão dos RNFs gerada pelo catálogo e prontidão do MVP atualizada, com o registro de 17/11 como histórico | Pedro Araujo |
+| 29/11/2026 | 0.43 | Registro de testes (9.6) preenchido para os 34 itens do MVP a partir da revalidação de 28/11 (critério, cenário, resultado, problema, data, versão e ambiente) e nova seção 9.8 com o registro de conclusão (DoD) de cada item, separando verificação da equipe, avaliação do Ciro e aceite; página Validação do MVP passa a usar a mesma fonte (`data/validacao.yaml`) | Pedro Araujo |
+| 29/11/2026 | 0.44 | Página inicial, solução proposta e Engenharia de Requisitos separam a visão do produto completo do que a primeira versão entrega: nível declarado (sem verificação), pagamento em ambiente de testes e análise de problemas pela administração; o alcance das CPs fica só na rastreabilidade; revisada a afirmação sobre "múltiplas perspectivas de usuários" | Pedro Araujo |
+| 29/11/2026 | 0.45 | Rastreabilidade: RF06 como único requisito de verificação de credenciais (RF08 trata de indicadores); nova seção 8.3.6 com a cadeia de contratação e pagamento, RF16 e RF25 como uma só operação (dependência corrigida no catálogo) e aviso de que vínculo não é resultado; execução da decisão da RN44 no MVP descrita pela RN56 em todas as páginas que a citam | Pedro Araujo |
+| 29/11/2026 | 0.46 | Evidências: resultado das Iterações 6 a 9 (o que foi integrado, quando e por quem, o que ficou em andamento e como foi absorvido), revisão interna das telas separada da avaliação do cliente; Engenharia de Requisitos: resultados concretos de cada técnica e análise do gateway | Pedro Araujo |
+| 29/11/2026 | 0.47 | Versões do fluxo de pagamentos e sua coerência com RF28 e RN35–RN42; ordem de execução da jornada de contratação no backlog, com defeitos ligados aos itens; alcance efetivo do incremento em 17/11 e em 28/11, sandbox × produção e evidência prevista para a hipótese de confiança no MVP; replanejamento do cronograma com o resultado real da Iteração 8, trabalho restante e notas de 17/11 preservadas como histórico | Pedro Araujo |
+| 29/11/2026 | 0.48 | Nova página nas Entregas com o atendimento às issues #29 a #43 da avaliação da Unidade 3: o que foi feito em cada uma | Pedro Araujo |
+| 29/11/2026 | 0.49 | Esforço restante estimado no replanejamento; fluxo de pagamentos redesenhado a partir do comportamento implementado | Pedro Araujo |
+| 30/11/2026 | 0.50 | Consolidação dos ajustes das issues #29 a #43 e dos complementos de rastreabilidade e disponibilidade | Rodrigo Átila |
+| 30/11/2026 | 0.51 | Regras RN29, RN40 e RN42 declaradas como adotadas; DoR sem datas de registro; registro de testes e DoD atualizados com a integração pelo PR #44 | Rodrigo Átila |
+| 30/11/2026 | 0.52 | Alcance do RF09 no MVP (modalidade, jogo e preço) e seção da reunião de entrega nas Evidências | Rodrigo Átila |

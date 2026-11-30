@@ -1,0 +1,2337 @@
+# Gerado por ~/gameduo-validacao/gerar-validacao-yaml.py — não editar à mão.
+# Registro de testes da revalidação de 28/11/2026 (fonte única da seção 9.6,
+# dos registros de conclusão da seção 9.8 e da página Validação do MVP).
+
+execucao:
+  data: 28/11/2026
+  versao: branch fix/finaliza-mvp, commit 15543121 (PR #44)
+  ambiente: sistema rodando localmente (Laravel + PostgreSQL + front Vite), navegador Google Chrome via Playwright, API por HTTP, Asaas em sandbox com webhook por túnel; prazos simulados no banco local de testes
+  responsavel: Pedro Araujo
+  tipo: verificação pela equipe (caixa-preta); não é avaliação do cliente
+
+itens:
+  RF01:
+    criterios:
+    - n: 1
+      origem: "9.4"
+      texto: "Ao informar nickname, e-mail e senha válidos, a conta é criada e o usuário consegue entrar com o e-mail e a senha informados."
+      resultado: "Aprovado"
+      casos: ["C1"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "9.4"
+      texto: "Ao deixar um dos três campos em branco, a conta não é criada e a mensagem indica o campo que falta."
+      resultado: "Aprovado"
+      casos: ["C3"]
+      nota: "campo em branco: teste automático; senha inválida: C3"
+      testes_automaticos: 1
+    - n: 3
+      origem: "9.4"
+      texto: "Ao informar um e-mail ou um nickname já cadastrado, a conta não é criada e a mensagem indica o campo em conflito."
+      resultado: "Aprovado"
+      casos: ["C2"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "9.4"
+      texto: "Após o cadastro, o usuário consegue corrigir nickname e e-mail na tela de dados da conta."
+      resultado: "Aprovado com ressalva"
+      casos: ["C4", "N7"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "9.4"
+      texto: "A senha cadastrada não aparece em nenhuma resposta da API nem nos logs e é armazenada com hash próprio para senhas."
+      resultado: "Aprovado"
+      casos: ["N9", "X-S7"]
+      nota: "bcrypt, nunca nas respostas nem no log; provado por mutação (B37)"
+      testes_automaticos: 2
+  RF02:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "acesso ao sistema liberado somente após validação das credenciais informadas"
+      resultado: "Aprovado"
+      casos: ["C5", "C10", "C6"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "credenciais corretas (e-mail e senha) abrem a sessão e liberam as funções da conta"
+      resultado: "Aprovado"
+      casos: ["C6", "C1"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "credenciais incorretas: o sistema informa que o acesso não foi possível, sem revelar qual dado está errado"
+      resultado: "Aprovado"
+      casos: ["C5"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "visitante continua navegando pelo catálogo sem entrar"
+      resultado: "Aprovado"
+      casos: ["B5", "P3", "B2"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "RN02"
+      texto: "contratar exige que o visitante esteja autenticado"
+      resultado: "Aprovado"
+      casos: ["X-RF16-401"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN36"
+      texto: "acesso à área administrativa exige autorização administrativa além da autenticação"
+      resultado: "Aprovado"
+      casos: ["T-RN36", "M5", "N3a", "N3b", "N3c"]
+      nota: ""
+      testes_automaticos: 0
+  RF03:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "recuperação de senha por e-mail, com definição de nova senha após validação da solicitação"
+      resultado: "Aprovado"
+      casos: ["C6"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "sistema envia ao e-mail da conta um código ou link"
+      resultado: "Aprovado"
+      casos: ["C6"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "RN04"
+      texto: "código é de uso único"
+      resultado: "Aprovado"
+      casos: ["C7"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "RN04"
+      texto: "código expira após 30 minutos"
+      resultado: "Aprovado"
+      casos: ["C8"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "RN04"
+      texto: "redefinição só é concluída por código ou link enviado ao e-mail cadastrado na conta"
+      resultado: "Aprovado"
+      casos: ["C6", "C9"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN04"
+      texto: "após a redefinição, a senha anterior deixa de ser aceita"
+      resultado: "Aprovado"
+      casos: ["C6"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "narrativa"
+      texto: "código vencido ou já usado: a troca é recusada e o sistema permite pedir novo código"
+      resultado: "Aprovado"
+      casos: ["C7", "C8", "C9b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 8
+      origem: "narrativa"
+      texto: "recuperação feita apenas por e-mail"
+      resultado: "Aprovado"
+      casos: ["C6", "C6a"]
+      nota: ""
+      testes_automaticos: 0
+  RF04:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "perfil permite configurar apresentação, jogos, nível declarado, modalidades, formatos de atendimento e idiomas"
+      resultado: "Aprovado"
+      casos: ["P1"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "o nível é declarado pelo prestador e não é verificado pelo sistema no MVP"
+      resultado: "Aprovado"
+      casos: ["T-RN13"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "após configurar o perfil, o usuário pode publicar ofertas"
+      resultado: "Aprovado"
+      casos: ["B2"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "RN01"
+      texto: "a mesma conta pode atuar como consumidora e prestadora, sem segundo cadastro"
+      resultado: "Aprovado"
+      casos: ["P1"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "RN05"
+      texto: "atuar como prestador exige perfil com apresentação, jogos e níveis declarados, modalidades, formatos e idiomas"
+      resultado: "Aprovado"
+      casos: ["P1a", "X-S4"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN07"
+      texto: "configurar o perfil não retira a possibilidade de contratar como consumidora"
+      resultado: "Aprovado"
+      casos: ["X-RN07-contrata", "T-RN07"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "RN13"
+      texto: "nível de jogo é declarado pelo prestador; não há verificação por integração com o jogo"
+      resultado: "Aprovado"
+      casos: ["T-RN13"]
+      nota: ""
+      testes_automaticos: 0
+  RF05:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "prestador cadastra e atualiza os dados bancários de recebimento"
+      resultado: "Aprovado"
+      casos: ["P1", "S5", "D-RF28b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "dados de recebimento incluem chave Pix e CPF, e podem ser atualizados"
+      resultado: "Aprovado"
+      casos: ["P1", "P2a", "S5"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "pedido de saque só é permitido com dados obrigatórios completos"
+      resultado: "Aprovado"
+      casos: []
+      nota: "verificado por teste automático: SaqueTest::test_saque_com_dados_de_recebimento_incompletos_e_recusado"
+      testes_automaticos: 1
+    - n: 4
+      origem: "narrativa"
+      texto: "dados cadastrados aparecem somente para o próprio prestador"
+      resultado: "Aprovado com ressalva"
+      casos: ["N1b", "N2a", "M4", "P4"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "RN06"
+      texto: "para saque por Pix, o prestador deve ter chave Pix e CPF cadastrados"
+      resultado: "Aprovado"
+      casos: []
+      nota: "verificado por teste automático: SaqueTest::test_saque_com_dados_de_recebimento_incompletos_e_recusado, SaqueTest::test_respeita_minimo_saldo_carencia_e_dados"
+      testes_automaticos: 2
+  RF07:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "consulta exibe apresentação, jogos e modalidades do prestador"
+      resultado: "Aprovado"
+      casos: ["P3"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "alcance_mvp"
+      texto: "exibe o nível declarado pelo prestador (RN13)"
+      resultado: "Aprovado"
+      casos: ["P3", "T-RN13"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "alcance_mvp"
+      texto: "credenciais verificadas, reputação e indicadores ficam fora do MVP"
+      resultado: "Não aplicável"
+      casos: []
+      nota: "alcance MVP: credenciais, reputação e indicadores dependem de RF06/RF08/RF34, fora do recorte"
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "o perfil deixa claro que o nível é declarado e não comprova a habilidade técnica"
+      resultado: "Aprovado"
+      casos: ["P3", "T-RN13"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "RN02"
+      texto: "visitantes podem consultar o catálogo sem autenticação"
+      resultado: "Aprovado"
+      casos: ["P3"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN13"
+      texto: "nível declarado; sem verificação por integração com o jogo"
+      resultado: "Aprovado"
+      casos: ["T-RN13"]
+      nota: ""
+      testes_automaticos: 0
+  RF09:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "busca de ofertas no catálogo com filtros de modalidade, jogo, elo, preço, idioma, disponibilidade, reputação e selo"
+      resultado: "Não aplicável"
+      casos: ["B4", "O1"]
+      nota: "alcance MVP: no MVP a busca usa modalidade, jogo e preço"
+      testes_automaticos: 0
+    - n: 2
+      origem: "alcance_mvp"
+      texto: "no MVP, filtros de modalidade, jogo e preço"
+      resultado: "Aprovado"
+      casos: ["B4", "O1"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "alcance_mvp"
+      texto: "filtros de idioma, disponibilidade, nível, reputação e selo ficam fora do MVP"
+      resultado: "Não aplicável"
+      casos: []
+      nota: "alcance MVP: fora do recorte"
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "mostra apenas ofertas publicadas que atendem a todos os filtros escolhidos"
+      resultado: "Aprovado"
+      casos: ["B4"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "narrativa"
+      texto: "avisa quando nenhuma oferta corresponde à busca"
+      resultado: "Aprovado"
+      casos: ["B4", "O4"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN02"
+      texto: "visitantes podem consultar o catálogo sem autenticação"
+      resultado: "Aprovado"
+      casos: ["B4", "B2"]
+      nota: ""
+      testes_automaticos: 0
+  RF10:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "consulta mostra prestador, preço, duração, condições e forma de comunicação"
+      resultado: "Aprovado"
+      casos: ["B5"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "detalhes incluem prestador, jogo, modalidade, descrição, duração, preço, forma de comunicação e condições"
+      resultado: "Aprovado"
+      casos: ["B5"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "a partir da tela de detalhes, o consumidor segue para escolher horário e contratar"
+      resultado: "Aprovado"
+      casos: ["C-RF16a", "B7"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "oferta encerrada não pode ser aberta pelo catálogo"
+      resultado: "Aprovado"
+      casos: ["B8"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "RN09"
+      texto: "a oferta identifica jogo, modalidade, descrição, duração, preço, disponibilidade, forma de comunicação e condições"
+      resultado: "Aprovado"
+      casos: ["B5", "O2"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN21"
+      texto: "após a contratação, consumidor e prestador recebem forma de contato conforme a oferta"
+      resultado: "Aprovado"
+      casos: ["C-RN21"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "RN02"
+      texto: "visitantes podem consultar o catálogo sem autenticação"
+      resultado: "Aprovado"
+      casos: ["B5"]
+      nota: ""
+      testes_automaticos: 0
+  RF11:
+    criterios:
+    - n: 1
+      origem: "9.4"
+      texto: "Ao preencher todos os campos e publicar, a oferta aparece no catálogo com os dados informados."
+      resultado: "Aprovado"
+      casos: ["B2"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "9.4"
+      texto: "Ao publicar sem um dos campos exigidos pela RN09, a oferta não é publicada e a mensagem indica o campo que falta."
+      resultado: "Aprovado"
+      casos: ["O2"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "9.4"
+      texto: "Só é possível escolher as modalidades coaching e duo e os jogos cadastrados."
+      resultado: "Aprovado com ressalva"
+      casos: ["B1-prestador", "O5"]
+      nota: ""
+      testes_automaticos: 1
+    - n: 4
+      origem: "9.4"
+      texto: "Ao editar o preço de uma oferta, o novo valor aparece no catálogo e as contratações já registradas mantêm o preço anterior."
+      resultado: "Aprovado"
+      casos: ["B3", "C-RN12"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "9.4"
+      texto: "Um usuário sem perfil de prestação, ou outro prestador, não consegue criar ou editar a oferta, nem por chamada direta à API."
+      resultado: "Aprovado"
+      casos: ["N2b", "N4b", "X-S4"]
+      nota: ""
+      testes_automaticos: 0
+  RF13:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "prestador encerra oferta, retirando-a do catálogo e de sua lista de ofertas"
+      resultado: "Aprovado"
+      casos: ["B8", "B8-RNF11"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "sistema pede confirmação antes do encerramento"
+      resultado: "Aprovado"
+      casos: ["B8-RNF11"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "após confirmação, a oferta sai do catálogo e da lista de ofertas do prestador"
+      resultado: "Aprovado"
+      casos: ["B8-RNF11", "B8"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "contratações anteriores continuam valendo, com os dados da oferta do momento da contratação"
+      resultado: "Aprovado"
+      casos: ["C-RNF11", "C-RN12"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "RN11"
+      texto: "o encerramento impede novas contratações por esse anúncio"
+      resultado: "Aprovado"
+      casos: ["B8"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN11"
+      texto: "contratações anteriores permanecem válidas e devem ser cumpridas, salvo cancelamento (RN27)"
+      resultado: "Aprovado"
+      casos: ["C-RNF11"]
+      nota: ""
+      testes_automaticos: 0
+  RF14:
+    criterios:
+    - n: 1
+      origem: "9.4"
+      texto: "Ao cadastrar dias e intervalos para uma oferta, eles passam a aparecer como horários disponíveis dessa oferta."
+      resultado: "Aprovado"
+      casos: ["B6", "B6-B", "B7"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "9.4"
+      texto: "Ao informar um intervalo cujo fim é anterior ao início, ele não é salvo e a mensagem indica o intervalo com problema."
+      resultado: "Aprovado"
+      casos: ["O7"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "9.4"
+      texto: "Ao informar dois intervalos sobrepostos no mesmo dia, a agenda não é salva e a mensagem indica os intervalos em conflito."
+      resultado: "Aprovado"
+      casos: ["B6b", "O7"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "9.4"
+      texto: "Ao atualizar a agenda, um horário que já tem contratação registrada não volta a aparecer como disponível."
+      resultado: "Aprovado"
+      casos: ["X-RF14-reabre"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "9.4"
+      texto: "Somente o prestador dono da oferta consegue alterar a sua agenda, inclusive por chamada direta à API."
+      resultado: "Aprovado"
+      casos: ["N4c", "X-RF14-403"]
+      nota: "outro prestador e consumidor recebem 403"
+      testes_automaticos: 1
+  RF15:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "consumidor consulta os horários disponíveis do prestador em cada oferta"
+      resultado: "Aprovado"
+      casos: ["B7"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "mostra apenas horários livres da agenda semanal"
+      resultado: "Aprovado"
+      casos: ["B7"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "não mostra horários já contratados em qualquer oferta do prestador"
+      resultado: "Aprovado"
+      casos: ["C-RN20"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "sem horários livres, o sistema informa isso ao consumidor"
+      resultado: "Aprovado com ressalva"
+      casos: ["O3"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "RN16"
+      texto: "só é possível contratar horário compatível com a disponibilidade publicada pelo prestador"
+      resultado: "Aprovado"
+      casos: ["X-RF16-fora"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN20"
+      texto: "horário contratado deixa de estar disponível em todas as ofertas do prestador"
+      resultado: "Aprovado"
+      casos: ["C-RN20"]
+      nota: ""
+      testes_automaticos: 0
+  RF16:
+    criterios:
+    - n: 1
+      origem: "9.4"
+      texto: "Ao selecionar um horário disponível e confirmar, a contratação é registrada com o preço da oferta naquele momento."
+      resultado: "Aprovado"
+      casos: ["C-RF16a", "C-RN12"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "9.4"
+      texto: "Após a contratação, o horário deixa de aparecer como disponível em todas as ofertas do prestador."
+      resultado: "Aprovado"
+      casos: ["C-RN20"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "9.4"
+      texto: "Após a contratação, consumidor e prestador veem a forma de contato informada na oferta."
+      resultado: "Aprovado"
+      casos: ["C-RN21"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "9.4"
+      texto: "Um visitante não autenticado que tenta contratar é levado ao login e nenhuma contratação é registrada."
+      resultado: "Aprovado"
+      casos: ["X-RF16-401"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "9.4"
+      texto: "Um pedido para um horário fora da agenda publicada, inclusive por chamada direta à API, é recusado."
+      resultado: "Aprovado"
+      casos: ["X-RF16-fora"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "9.4"
+      texto: "Dois pedidos simultâneos para o mesmo horário geram uma única contratação, e o segundo consumidor recebe o aviso de que o horário não está mais disponível."
+      resultado: "Aprovado"
+      casos: ["C-RNF09"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "9.4"
+      texto: "Reenviar o mesmo pedido não cria uma segunda contratação."
+      resultado: "Aprovado"
+      casos: ["C-RNF09"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 8
+      origem: "9.4"
+      texto: "(complementação na Iteração 7) Com saldo disponível menor que o preço, a contratação não é registrada e a mensagem informa o saldo necessário (RN18)."
+      resultado: "Aprovado"
+      casos: ["C-RN18"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 9
+      origem: "9.4"
+      texto: "(complementação na Iteração 7) Ao contratar, o valor do serviço é reservado e deixa de compor o saldo disponível (RN19, RN24)."
+      resultado: "Aprovado"
+      casos: ["C-RF25a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 10
+      origem: "9.4"
+      texto: "(complementação na Iteração 7) Duas contratações simultâneas com saldo suficiente para apenas uma geram uma única contratação e uma única reserva (RNF13)."
+      resultado: "Aprovado"
+      casos: ["X-RNF13-saldo"]
+      nota: ""
+      testes_automaticos: 0
+  RF18:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "consumidor ou prestador cancela a contratação e consulta o resultado do cancelamento"
+      resultado: "Aprovado"
+      casos: ["C-RF18a", "C-RF18b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "cancelamento possível somente antes do horário marcado"
+      resultado: "Aprovado"
+      casos: ["C-RF18a", "C-RN27"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "sistema pede confirmação e registra o cancelamento"
+      resultado: "Aprovado"
+      casos: ["C-RF18a", "X-RF18-voltar"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "horário cancelado é liberado na agenda"
+      resultado: "Aprovado"
+      casos: ["X-RF18-vaga-volta"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "narrativa"
+      texto: "consumidor e prestador podem consultar o resultado do cancelamento"
+      resultado: "Aprovado"
+      casos: ["C-RF18a", "C-RF18b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN27"
+      texto: "consumidor e prestador podem cancelar até o horário marcado"
+      resultado: "Aprovado"
+      casos: ["C-RF18a", "C-RF18b", "C-RN27"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "RN27"
+      texto: "no MVP, o cancelamento devolve integralmente ao consumidor os créditos reservados"
+      resultado: "Aprovado"
+      casos: ["C-RF18a", "C-RF18b", "X-RF18-duplo"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 8
+      origem: "RN27"
+      texto: "após o horário marcado não há cancelamento; o participante registra o resultado da sessão (RN28)"
+      resultado: "Aprovado"
+      casos: ["C-RN27"]
+      nota: ""
+      testes_automaticos: 0
+  RF22:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "consumidor compra combo de créditos e acompanha o resultado do pagamento"
+      resultado: "Aprovado com ressalva"
+      casos: ["C-RF22a", "C-RF22b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "sistema gera o pagamento pelo gateway e mostra como pagar e em que situação está"
+      resultado: "Aprovado com ressalva"
+      casos: ["C-RF22a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "créditos entram na carteira somente após a confirmação do gateway"
+      resultado: "Aprovado"
+      casos: ["C-RF23a", "C-RF22b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "uma mesma confirmação nunca credita o valor duas vezes"
+      resultado: "Aprovado"
+      casos: ["X-webhook-repetido", "C-RF22b", "B43-b"]
+      nota: ""
+      testes_automaticos: 2
+    - n: 5
+      origem: "narrativa"
+      texto: "pagamento vencido ou cancelado não adiciona crédito"
+      resultado: "Aprovado"
+      casos: ["C-cancelada-no-asaas"]
+      nota: "cancelada: ponta a ponta; vencida e paga depois: teste automático"
+      testes_automaticos: 2
+    - n: 6
+      origem: "RN22"
+      texto: "a aquisição de créditos pelo consumidor ocorre por combos"
+      resultado: "Aprovado com ressalva"
+      casos: ["C-RF22a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "RN23"
+      texto: "créditos comprados só ficam disponíveis após a confirmação do pagamento"
+      resultado: "Aprovado"
+      casos: ["C-RF23a", "C-RF22b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 8
+      origem: "RN39"
+      texto: "a compra de combos pode ser paga por Pix ou cartão"
+      resultado: "Aprovado"
+      casos: ["T-RN39", "C-RF22b"]
+      nota: ""
+      testes_automaticos: 0
+  RF23:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "apresenta saldos disponível, retido e pendente do usuário"
+      resultado: "Aprovado"
+      casos: ["C-RF23a", "C-RF25a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "descrição"
+      texto: "identifica a contratação de origem de cada valor retido ou pendente"
+      resultado: "Aprovado"
+      casos: ["C-RF25a", "C-RF27"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "descrição"
+      texto: "mostra a data prevista de liberação, quando houver"
+      resultado: "Aprovado"
+      casos: ["C-RF25a", "C-RF27"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "saldos disponível, retido e pendente aparecem separadamente"
+      resultado: "Aprovado"
+      casos: ["C-RF23a", "C-RF25a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "narrativa"
+      texto: "para o prestador, mostra o que já pode ser sacado e o que está em carência"
+      resultado: "Aprovado"
+      casos: ["C-RF27", "D-RN26"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "narrativa"
+      texto: "valores retidos ou pendentes nunca aparecem como disponíveis para nova contratação"
+      resultado: "Aprovado"
+      casos: ["C-RF25a", "X-RNF13-saldo"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "RN23"
+      texto: "créditos comprados só ficam disponíveis após a confirmação do pagamento"
+      resultado: "Aprovado"
+      casos: ["C-RF23a", "C-RF22b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 8
+      origem: "RN24"
+      texto: "valores retidos ou pendentes não são saldo disponível para nova contratação"
+      resultado: "Aprovado"
+      casos: ["C-RF25a", "X-RNF13-saldo"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 9
+      origem: "RN24"
+      texto: "a carteira do prestador distingue saldo disponível para saque, em carência e comprometido em saques em andamento"
+      resultado: "Aprovado"
+      casos: ["C-RF27", "D-RF28b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 10
+      origem: "RN26"
+      texto: "valor recebido pelo prestador permanece como saldo na plataforma e pode ser destinado a saque"
+      resultado: "Aprovado"
+      casos: ["D-RN26"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 11
+      origem: "RN32"
+      texto: "a conclusão permite liberar valores retidos; isso não implica disponibilidade imediata para saque"
+      resultado: "Aprovado"
+      casos: ["C-RF27", "D-RN40"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 12
+      origem: "RN40"
+      texto: "valores devidos ao prestador têm carência de 30 dias antes de ficarem disponíveis para saque"
+      resultado: "Aprovado"
+      casos: ["C-RF27", "D-RN40", "D-RN26"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 13
+      origem: "RN41"
+      texto: "valor solicitado para saque é reservado e deixa de compor o saldo disponível"
+      resultado: "Aprovado"
+      casos: ["D-RF28a", "D-F5"]
+      nota: ""
+      testes_automaticos: 0
+  RF25:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "reserva o valor da contratação, tornando-o indisponível para outros usos"
+      resultado: "Aprovado"
+      casos: ["C-RF25a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "no momento da contratação, o valor do serviço é separado do saldo do consumidor"
+      resultado: "Aprovado"
+      casos: ["C-RF25a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "o valor reservado não pode ser usado em outra contratação enquanto a sessão não for concluída, cancelada ou resolvida pela administração"
+      resultado: "Aprovado"
+      casos: ["X-RNF13-saldo"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "a reserva aparece na carteira do consumidor, ligada à contratação de origem"
+      resultado: "Aprovado"
+      casos: ["C-RF25a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "RN18"
+      texto: "a contratação exige créditos disponíveis suficientes para cobrir o preço do serviço"
+      resultado: "Aprovado"
+      casos: ["C-RN18", "X-RNF13-saldo"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN19"
+      texto: "a contratação reserva o valor correspondente ao serviço"
+      resultado: "Aprovado"
+      casos: ["C-RF25a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "RN24"
+      texto: "valores retidos ou pendentes não são saldo disponível para nova contratação"
+      resultado: "Aprovado"
+      casos: ["C-RF25a", "X-RNF13-saldo"]
+      nota: ""
+      testes_automaticos: 0
+  RF26:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "libera os valores retidos de uma contratação encerrada para distribuição"
+      resultado: "Aprovado"
+      casos: ["C-RF27", "C-RF31a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "liberação ocorre quando a sessão é concluída: confirmação dos dois participantes ou fim do prazo de 48 horas sem registro de problema"
+      resultado: "Aprovado"
+      casos: ["C-RF31a", "C-RN29"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "se algum participante registrou que a sessão não ocorreu ou teve problemas, a liberação fica suspensa até a decisão da administração"
+      resultado: "Aprovado"
+      casos: ["C-RN44a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "a liberação acontece uma única vez por contratação"
+      resultado: "Aprovado"
+      casos: ["C-RN29", "C-RF31a"]
+      nota: ""
+      testes_automaticos: 2
+    - n: 5
+      origem: "RN30"
+      texto: "sessão concluída nas situações (a) os dois informam que ocorreu ou (b) o prazo da RN29 termina sem registro de não ocorreu ou problemas"
+      resultado: "Aprovado"
+      casos: ["C-RF31a", "C-RN29"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN30"
+      texto: "registro dentro do prazo suspende a liberação automática até a análise da administração"
+      resultado: "Aprovado"
+      casos: ["C-RN44a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "RN32"
+      texto: "a conclusão permite liberar valores retidos para distribuição; não implica disponibilidade imediata para saque"
+      resultado: "Aprovado"
+      casos: ["C-RF27", "D-RN40"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 8
+      origem: "RN44"
+      texto: "a administração decide a sessão com registro de problema: devolução integral ao consumidor ou liberação para divisão (RN33)"
+      resultado: "Aprovado"
+      casos: ["C-RN44a", "C-RN44b"]
+      nota: "motivo registrado no lançamento (B26)"
+      testes_automaticos: 1
+  RF27:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "divide a receita da contratação entre prestador e plataforma"
+      resultado: "Aprovado"
+      casos: ["C-RF27"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "70% para o prestador e 30% para a plataforma"
+      resultado: "Aprovado"
+      casos: ["C-RF27", "C-RN29"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "a parte do prestador entra na carteira como saldo em carência por 30 dias"
+      resultado: "Aprovado"
+      casos: ["C-RF27", "C-RN29"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "após a carência, o saldo fica disponível para saque"
+      resultado: "Aprovado"
+      casos: ["D-RN26"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "narrativa"
+      texto: "cada sessão gera um único repasse ao prestador"
+      resultado: "Aprovado"
+      casos: ["C-RN29", "C-RF27"]
+      nota: ""
+      testes_automaticos: 2
+    - n: 6
+      origem: "RN33"
+      texto: "no MVP, a divisão é fixa: 70% para o prestador e 30% para a plataforma"
+      resultado: "Aprovado"
+      casos: ["C-RF27"]
+      nota: ""
+      testes_automaticos: 0
+  RF28:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "prestador solicita a transferência do saldo elegível para sua conta bancária e acompanha o resultado"
+      resultado: "Aprovado"
+      casos: ["D-RF28a", "D-RF28b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "o saque é do saldo disponível para a chave Pix cadastrada"
+      resultado: "Aprovado"
+      casos: ["D-RF28b", "D-RN40"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "sistema confere se os dados de recebimento estão completos"
+      resultado: "Aprovado"
+      casos: []
+      nota: "verificado por teste automático: SaqueTest::test_saque_com_dados_de_recebimento_incompletos_e_recusado"
+      testes_automaticos: 1
+    - n: 4
+      origem: "narrativa"
+      texto: "sistema confere se o valor respeita o mínimo permitido"
+      resultado: "Aprovado"
+      casos: ["D-RN42"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "narrativa"
+      texto: "o valor pedido fica reservado para não ser usado em outro saque"
+      resultado: "Aprovado"
+      casos: ["D-RF28a", "D-F5"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "narrativa"
+      texto: "o resultado do processamento junto ao gateway é mostrado ao prestador"
+      resultado: "Aprovado"
+      casos: ["D-RNF15", "D-RF28b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "narrativa"
+      texto: "se o saque falhar, o valor volta ao saldo disponível"
+      resultado: "Aprovado"
+      casos: ["D-RNF15"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 8
+      origem: "RN35"
+      texto: "o saque respeita os dados exigidos, o valor mínimo e a reserva do valor solicitado"
+      resultado: "Aprovado"
+      casos: ["D-RN42", "D-RF28a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 9
+      origem: "RN40"
+      texto: "o saldo do prestador fica sujeito a carência de 30 dias antes de disponível para saque"
+      resultado: "Aprovado"
+      casos: ["D-RN40", "D-RN26"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 10
+      origem: "RN41"
+      texto: "o valor solicitado é reservado e deixa de compor o saldo disponível"
+      resultado: "Aprovado"
+      casos: ["D-RF28a", "D-F5", "D-RF28b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 11
+      origem: "RN42"
+      texto: "a solicitação deve respeitar um valor mínimo permitido (R$ 20,00 no MVP)"
+      resultado: "Aprovado"
+      casos: ["D-RN42"]
+      nota: ""
+      testes_automaticos: 0
+  RF31:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "cada participante informa se a sessão ocorreu, não ocorreu ou apresentou problemas, com justificativa quando aplicável"
+      resultado: "Aprovado"
+      casos: ["C-RF31a", "C-RN44a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "consumidor e prestador informam o resultado depois do horário da sessão"
+      resultado: "Aprovado"
+      casos: ["C-RF31a"]
+      nota: "no MVP, o registro é aceito a partir do início da sessão (RN54)"
+      testes_automaticos: 1
+    - n: 3
+      origem: "narrativa"
+      texto: "prazo de 48 horas para registrar o resultado"
+      resultado: "Aprovado"
+      casos: ["C-RN29"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "se os dois confirmarem que ocorreu, a sessão é concluída na hora"
+      resultado: "Aprovado"
+      casos: ["C-RF31a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "narrativa"
+      texto: "se ninguém registrar problema no prazo, a sessão é concluída automaticamente"
+      resultado: "Aprovado"
+      casos: ["C-RN29"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "narrativa"
+      texto: "se alguém registrar que não ocorreu ou teve problemas, o valor continua retido e o participante é orientado a enviar o relato ao e-mail de SAC"
+      resultado: "Aprovado"
+      casos: ["C-RN44a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "RN28"
+      texto: "cada participante pode informar: ocorreu, não ocorreu ou apresentou problemas, com justificativa quando aplicável"
+      resultado: "Aprovado"
+      casos: ["C-RF31a", "C-RN44a"]
+      nota: "\"não ocorreu\": teste automático"
+      testes_automaticos: 2
+    - n: 8
+      origem: "RN29"
+      texto: "os participantes dispõem de 48 horas para confirmar a realização da sessão"
+      resultado: "Aprovado"
+      casos: ["C-RN29"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 9
+      origem: "RN30"
+      texto: "sessão concluída nas situações (a) os dois informam que ocorreu ou (b) o prazo termina sem registro de problema"
+      resultado: "Aprovado"
+      casos: ["C-RF31a", "C-RN29"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 10
+      origem: "RN31"
+      texto: "o participante pode detalhar o ocorrido e enviar evidências pelo canal de atendimento"
+      resultado: "Aprovado"
+      casos: ["C-RN44a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 11
+      origem: "RN44"
+      texto: "sessão com registro de não ocorreu ou problemas é analisada pela administração a partir do relato enviado ao e-mail de SAC"
+      resultado: "Aprovado"
+      casos: ["C-RN44a", "C-RN44b"]
+      nota: ""
+      testes_automaticos: 0
+  RF44:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "administração localiza usuários e consulta dados cadastrais e sanções"
+      resultado: "Aprovado com ressalva"
+      casos: ["M2", "M3", "M4"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "busca por nickname ou e-mail"
+      resultado: "Aprovado"
+      casos: ["M3"]
+      nota: ""
+      testes_automaticos: 2
+    - n: 3
+      origem: "narrativa"
+      texto: "mostra apenas os dados cadastrais que a administração está autorizada a ver"
+      resultado: "Aprovado com ressalva"
+      casos: ["M4", "S1", "T-RN37"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "apenas contas com autorização administrativa acessam a consulta"
+      resultado: "Aprovado"
+      casos: ["M5", "N1c", "N3a", "T-RN36"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "alcance_mvp"
+      texto: "no MVP, consulta apenas os dados cadastrais autorizados; consulta de sanções depende de RF41 e fica fora"
+      resultado: "Aprovado com ressalva"
+      casos: ["M2", "M4"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN36"
+      texto: "o acesso à área administrativa depende de autorização administrativa, além da autenticação"
+      resultado: "Aprovado"
+      casos: ["T-RN36", "M5", "N3a"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 7
+      origem: "RN37"
+      texto: "a administração só consulta dados para os quais possui autorização"
+      resultado: "Aprovado com ressalva"
+      casos: ["T-RN37", "S1", "M4"]
+      nota: ""
+      testes_automaticos: 0
+  RF50:
+    criterios:
+    - n: 1
+      origem: "descrição"
+      texto: "administração cadastra e atualiza os jogos disponíveis no catálogo"
+      resultado: "Aprovado"
+      casos: ["B1", "B1-API", "O4"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 2
+      origem: "narrativa"
+      texto: "pode desativar um jogo que não deve mais receber ofertas"
+      resultado: "Aprovado com ressalva"
+      casos: ["O5"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 3
+      origem: "narrativa"
+      texto: "só jogos ativos aparecem para o prestador ao criar oferta e nos filtros do catálogo"
+      resultado: "Aprovado com ressalva"
+      casos: ["O5", "B1-prestador"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 4
+      origem: "narrativa"
+      texto: "apenas contas com autorização administrativa fazem a manutenção"
+      resultado: "Aprovado"
+      casos: ["N3b", "M5"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 5
+      origem: "RN14"
+      texto: "a manutenção dos jogos disponíveis no catálogo é atribuição administrativa"
+      resultado: "Aprovado"
+      casos: ["B1", "B1-API", "N3b"]
+      nota: ""
+      testes_automaticos: 0
+    - n: 6
+      origem: "RN36"
+      texto: "o acesso à área administrativa depende de autorização administrativa, além da autenticação"
+      resultado: "Aprovado"
+      casos: ["N3b", "T-RN36"]
+      nota: ""
+      testes_automaticos: 0
+  RNF02:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "Testes por papel, titularidade e situação do registro devem permitir os acessos autorizados e recusar os demais, inclusive por chamada direta à API (sem autenticação: 401; sem autorização: 403)."
+      resultado: "Aprovado"
+      casos: ["N1a", "N1b", "N1c", "N2a", "N2b", "N2c", "N3a", "N3b", "N3c", "N4a", "N4b", "N5", "N6", "N7", "N11", "M5", "M6", "X-RF16-401", "X-RF14-403", "B8", "X-RF18-duplo", "T-RN36"]
+      nota: ""
+      testes_automaticos: 0
+  RNF03:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "Cada compra de créditos deve ser localizável pela cobrança e indicar data, valor, situação e identificador do pagamento no gateway. Cada retenção, devolução, liberação, divisão e saque deve indicar data, valor, operação, registro de origem (contratação, cobrança ou saque), autor (usuário, processo automático ou administração) e, quando houver, o motivo."
+      resultado: "Aprovado"
+      casos: ["T-RNF03", "C-RN44b"]
+      nota: ""
+      testes_automaticos: 0
+  RNF06:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "A implementação deve utilizar React no frontend e PHP no backend."
+      resultado: "Aprovado"
+      casos: ["T-RNF06"]
+      nota: ""
+      testes_automaticos: 0
+  RNF07:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "O inventário de dados pessoais deve relacionar cada dado à finalidade e aos perfis com acesso; a revisão deve confirmar que interfaces e respostas da API não expõem dados fora do inventário, como senha, CPF e chave Pix na área administrativa."
+      resultado: "Aprovado com ressalva"
+      casos: ["P4", "S1", "S2", "M4", "N9", "X-S7", "P1-RNF07"]
+      nota: "proteções testadas e provadas por mutação (8 de 8, B37); o documento de inventário de dados (8.2.1) ainda precisa ser atualizado na main (B30)"
+      testes_automaticos: 3
+  RNF09:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "Tentativas simultâneas de reservar horários sobrepostos do mesmo prestador não devem produzir contratações incompatíveis; a repetição da mesma solicitação não deve criar outra reserva."
+      resultado: "Aprovado"
+      casos: ["C-RNF09", "B34-mesmo-horario", "B34-ofertas-diferentes", "C-RN20"]
+      nota: "simultâneo no Postgres real, na mesma oferta e em ofertas diferentes"
+      testes_automaticos: 1
+  RNF10:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "Em qualquer tela acessada após a autenticação, deve ser possível identificar o nickname do usuário e se a conta possui perfil de prestação ou de administração; as áreas de prestador e de administração devem ser identificadas pelo título e pela navegação."
+      resultado: "Aprovado"
+      casos: ["T-RNF10"]
+      nota: ""
+      testes_automaticos: 0
+  RNF11:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "Ao cancelar uma contratação ou encerrar uma oferta, desistir da confirmação deve preservar o estado anterior; a ação somente prossegue após confirmação explícita."
+      resultado: "Aprovado"
+      casos: ["B8-RNF11", "X-RF18-voltar", "C-RF18a"]
+      nota: ""
+      testes_automaticos: 0
+  RNF13:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "Repetir ou executar simultaneamente a mesma compra, confirmação de pagamento, liberação, divisão, devolução ou saque não deve duplicar débitos ou créditos nem reutilizar saldo reservado; as parcelas devem recompor o total distribuído."
+      resultado: "Aprovado"
+      casos: ["C-RNF09", "X-RNF13-saldo", "D-F5", "X-RF18-duplo", "C-RF27", "C-RN29", "D-RF28b", "T-RN25"]
+      nota: ""
+      testes_automaticos: 0
+  RNF14:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "Senhas devem ser armazenadas com hash próprio para senhas, sem formato reversível, e não devem aparecer em logs ou respostas da API."
+      resultado: "Aprovado"
+      casos: ["N9", "X-S7"]
+      nota: ""
+      testes_automaticos: 2
+  RNF15:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "Simular indisponibilidade ou resposta inválida do gateway de pagamento não deve gerar pagamento confirmado ou repasse concluído sem confirmação correspondente; repetir o processamento não deve duplicar seus efeitos."
+      resultado: "Aprovado com ressalva"
+      casos: ["C-RF22a", "D-verificacao", "D-RNF15"]
+      nota: "sem resposta do Asaas: ponta a ponta (sandbox instável); resposta inválida: teste automático"
+      testes_automaticos: 4
+  RNF16:
+    criterios:
+    - n: 1
+      origem: ""
+      texto: "Nas telas do MVP, o conteúdo deve permanecer legível e todas as funcionalidades acessíveis nas larguras de referência de 375px (celular), 768px (tablet) e 1280px (desktop), sem sobreposição, corte ou perda de acesso a elementos da interface."
+      resultado: "Aprovado"
+      casos: ["RNF16-catalogo", "RNF16-oferta-2", "RNF16-login", "RNF16-cadastro", "RNF16-carteira-consumidor", "RNF16-contratacoes", "RNF16-comprar-moedas", "RNF16-minha-conta", "RNF16-minhas-ofertas", "RNF16-agenda-oferta-2", "RNF16-perfil-prestador", "RNF16-carteira-prestador", "RNF16-admin-painel", "RNF16-admin-usuarios", "X-RNF16-recuperar-senha", "X-RNF16-pagamento", "X-RNF16-admin-jogos", "X-RNF16-admin-jogo-novo", "X-RNF16-admin-usuario-prestador", "X-RNF16-perfil-publico-prestador"]
+      nota: ""
+      testes_automaticos: 0
+
+# Resultado por requisito: pior resultado entre os casos executados.
+resultado:
+  RF01: {primeira: "Aprovado com ressalva", casos_primeira: 5, vigente: "Aprovado com ressalva", casos: 5}
+  RF02: {primeira: "Aprovado com ressalva", casos_primeira: 3, vigente: "Aprovado", casos: 3}
+  RF03: {primeira: "Aprovado", casos_primeira: 6, vigente: "Aprovado", casos: 6}
+  RF04: {primeira: "Aprovado com ressalva", casos_primeira: 6, vigente: "Aprovado", casos: 6}
+  RF05: {primeira: "Aprovado com ressalva", casos_primeira: 4, vigente: "Aprovado", casos: 4}
+  RF07: {primeira: "Aprovado", casos_primeira: 4, vigente: "Aprovado", casos: 4}
+  RF09: {primeira: "Reprovado", casos_primeira: 4, vigente: "Aprovado", casos: 4}
+  RF10: {primeira: "Reprovado", casos_primeira: 2, vigente: "Aprovado", casos: 2}
+  RF11: {primeira: "Reprovado", casos_primeira: 9, vigente: "Aprovado com ressalva", casos: 8}
+  RF13: {primeira: "Aprovado", casos_primeira: 3, vigente: "Aprovado", casos: 3}
+  RF14: {primeira: "Reprovado", casos_primeira: 7, vigente: "Aprovado", casos: 7}
+  RF15: {primeira: "Aprovado", casos_primeira: 4, vigente: "Aprovado", casos: 4}
+  RF16: {primeira: "Aprovado com ressalva", casos_primeira: 7, vigente: "Aprovado", casos: 8}
+  RF18: {primeira: "Aprovado", casos_primeira: 7, vigente: "Aprovado", casos: 7}
+  RF22: {primeira: "Aprovado com ressalva", casos_primeira: 3, vigente: "Aprovado com ressalva", casos: 7}
+  RF23: {primeira: "Aprovado", casos_primeira: 4, vigente: "Aprovado", casos: 5}
+  RF25: {primeira: "Aprovado", casos_primeira: 3, vigente: "Aprovado", casos: 3}
+  RF26: {primeira: "Aprovado com ressalva", casos_primeira: 3, vigente: "Aprovado", casos: 3}
+  RF27: {primeira: "Aprovado", casos_primeira: 2, vigente: "Aprovado", casos: 2}
+  RF28: {primeira: "Aprovado com ressalva", casos_primeira: 6, vigente: "Aprovado", casos: 9}
+  RF31: {primeira: "Aprovado", casos_primeira: 3, vigente: "Aprovado", casos: 3}
+  RF44: {primeira: "Reprovado", casos_primeira: 5, vigente: "Aprovado com ressalva", casos: 5}
+  RF50: {primeira: "Aprovado com ressalva", casos_primeira: 5, vigente: "Aprovado com ressalva", casos: 5}
+  RNF02: {primeira: "Aprovado", casos_primeira: 20, vigente: "Aprovado", casos: 26}
+  RNF03: {primeira: "Reprovado", casos_primeira: 1, vigente: "Aprovado", casos: 1}
+  RNF06: {primeira: "Aprovado", casos_primeira: 1, vigente: "Aprovado", casos: 1}
+  RNF07: {primeira: "Reprovado", casos_primeira: 11, vigente: "Aprovado com ressalva", casos: 11}
+  RNF09: {primeira: "Aprovado", casos_primeira: 3, vigente: "Aprovado", casos: 8}
+  RNF10: {primeira: "Aprovado", casos_primeira: 1, vigente: "Aprovado", casos: 3}
+  RNF11: {primeira: "Aprovado", casos_primeira: 2, vigente: "Aprovado", casos: 3}
+  RNF13: {primeira: "Reprovado", casos_primeira: 10, vigente: "Aprovado", casos: 19}
+  RNF14: {primeira: "Aprovado com ressalva", casos_primeira: 5, vigente: "Aprovado", casos: 9}
+  RNF15: {primeira: "Aprovado", casos_primeira: 2, vigente: "Aprovado", casos: 7}
+  RNF16: {primeira: "Aprovado", casos_primeira: 20, vigente: "Aprovado", casos: 20}
+
+# Itens do inventário de correções (B##) ligados a cada requisito.
+defeitos:
+  RF01: {"corrigidos": ["B15", "B48", "B57"], "provados_por_teste": ["B40"], "decisao_do_cliente": ["B63"], "limitacao_documentada": ["B86"]}
+  RF02: {"corrigidos": ["B12", "B54", "B55"], "provados_por_teste": ["B40"], "configuracao_de_producao": ["B82"]}
+  RF03: {"corrigidos": ["B37"], "decisao_do_cliente": ["B74"], "limitacao_documentada": ["B88"]}
+  RF04: {"corrigidos": ["B21", "B23"], "corrigidos_em_parte": ["B33"], "provados_por_teste": ["B39"]}
+  RF05: {"corrigidos": ["B01", "B21"], "provados_por_teste": ["B36"]}
+  RF07: {"corrigidos": ["B13", "B23"], "provados_por_teste": ["B45"]}
+  RF09: {"corrigidos": ["B27", "B49"], "provados_por_teste": ["B38"], "decisao_do_cliente": ["B62", "B65"]}
+  RF10: {"corrigidos": ["B13"]}
+  RF11: {"corrigidos": ["B23", "B24", "B52"], "provados_por_teste": ["B41", "B44"], "decisao_do_cliente": ["B65"]}
+  RF13: {"provados_por_teste": ["B45"]}
+  RF14: {"corrigidos": ["B25", "B28", "B47", "B52"], "provados_por_teste": ["B45"], "decisao_do_cliente": ["B73"]}
+  RF15: {"decisao_do_cliente": ["B72"], "configuracao_de_producao": ["B84"]}
+  RF16: {"corrigidos": ["B32", "B53"], "provados_por_teste": ["B39"], "decisao_do_cliente": ["B72"]}
+  RF22: {"corrigidos": ["B02", "B04", "B07", "B08", "B09", "B60"], "provados_por_teste": ["B35", "B43"], "decisao_do_cliente": ["B69", "B70"], "configuracao_de_producao": ["B76", "B81"]}
+  RF23: {"configuracao_de_producao": ["B03"], "corrigidos": ["B26", "B31", "B58"]}
+  RF26: {"corrigidos": ["B26"], "limitacao_documentada": ["B29"], "provados_por_teste": ["B35"], "decisao_do_cliente": ["B66", "B71"], "configuracao_de_producao": ["B76"]}
+  RF27: {"provados_por_teste": ["B35"], "decisao_do_cliente": ["B67"], "limitacao_documentada": ["B89"]}
+  RF28: {"corrigidos": ["B01", "B02", "B05", "B06", "B59", "B61"], "configuracao_de_producao": ["B03", "B81"], "provados_por_teste": ["B36"], "decisao_do_cliente": ["B67", "B68", "B69"]}
+  RF31: {"provados_por_teste": ["B42"], "corrigidos": ["B47"], "decisao_do_cliente": ["B71"]}
+  RF44: {"corrigidos_em_parte": ["B33"], "corrigidos": ["B37", "B64"]}
+  RF50: {"corrigidos": ["B27"], "decisao_do_cliente": ["B65"]}
+  RNF02: {"corrigidos": ["B37", "B47"], "limitacao_documentada": ["B87"]}
+  RNF03: {"corrigidos": ["B26", "B31"], "limitacao_documentada": ["B29"]}
+  RNF06: {"corrigidos": ["B17", "B19"]}
+  RNF07: {"configuracao_de_producao": ["B03", "B75"], "corrigidos": ["B11", "B13", "B14", "B15", "B16", "B37", "B64"], "documentacao": ["B30"], "corrigidos_em_parte": ["B33"], "limitacao_documentada": ["B86"]}
+  RNF09: {"provados_por_teste": ["B34"]}
+  RNF10: {"corrigidos": ["B49", "B55", "B56"]}
+  RNF13: {"corrigidos": ["B02", "B06", "B07", "B10", "B58"], "provados_por_teste": ["B34", "B35"]}
+  RNF14: {"corrigidos": ["B01", "B12", "B15", "B18", "B37", "B54"], "configuracao_de_producao": ["B75", "B77", "B80", "B82"], "limitacao_documentada": ["B85"]}
+  RNF15: {"corrigidos": ["B02", "B04", "B05", "B06", "B07", "B60"], "configuracao_de_producao": ["B03", "B76", "B81"], "limitacao_documentada": ["B29"], "provados_por_teste": ["B35"], "decisao_do_cliente": ["B70"]}
+  RNF16: {"corrigidos": ["B49", "B50", "B78"]}
+
+casos:
+  "B1":
+    cenario: "Admin cadastra \"Valorant\" pela tela /admin/jogos/novo"
+    esperado: "aparece na lista do admin, em GET /api/jogos e como opção para o prestador"
+    obtido: "cadastro pela tela, mensagem de sucesso: sim; lista admin: sim; GET /api/jogos: sim"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:15"
+  "B1-API":
+    cenario: "Admin cadastra \"Jogo Validacao B\" pela API"
+    esperado: "jogo criado e ativo"
+    obtido: "jogo id 4, ativo=true"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:15"
+  "B1-prestador":
+    cenario: "Jogo novo aparece para o prestador ao criar oferta"
+    esperado: "Valorant nas opções do campo Jogo do formulário de oferta"
+    obtido: "3 opções (Valorant presente)"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:15"
+  "B2":
+    cenario: "Prestador publica oferta A (Coaching, CS2) pela tela"
+    esperado: "oferta publicada, aparece no catálogo com os dados informados"
+    obtido: "✓ Oferta publicada! Configure a agenda para receber contratações. ▼; id 1; no catálogo visitante: sim; banco: ativa"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:15"
+  "B3":
+    cenario: "Prestador edita preço da oferta A para 25 pela tela"
+    esperado: "salvo e refletido no detalhe (efeito em contratações antigas: bloco C)"
+    obtido: "mensagem: \"✓ Oferta atualizada! ▼\"; preço na API: 25"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:15"
+  "B34-mesmo-horario":
+    cenario: "8 contratações simultâneas do mesmo horário (Postgres real)"
+    esperado: "1 criada, demais recusadas, nenhum 500; saldo cai uma vez só"
+    obtido: "status 201,409,409,409,409,409,409,409; 1 no banco; saldo 85→70 (preço 15)"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "B34-ofertas-diferentes":
+    cenario: "Mesmo horário em duas ofertas diferentes do mesmo prestador, ao mesmo tempo"
+    esperado: "só 1 contratação; a outra recusada"
+    obtido: "status 201/409; 1 no banco"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "B4":
+    cenario: "Catálogo: filtros de modalidade, jogo e preço, isolados e combinados"
+    esperado: "lista mostra só as ofertas que atendem a todos os filtros escolhidos; contador bate; aviso quando vazio"
+    obtido: "sem filtro: 3/3 ok | modalidade Duos: 2/2 ok | modalidade Coaching: 1/1 ok | jogo Counter-Strike 2: 2/2 ok | preço até 75: 3/3 ok | preço acima de 100: 0/0 ok | combinado Coaching + CS2 + até 75: 1/1 ok"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:15"
+  "B43-b":
+    cenario: "Pagamento por cartão de teste no sandbox → aviso do Asaas → moedas"
+    esperado: "cobrança paga; 1 crédito de 100"
+    obtido: "cobrança #3 (cartão) paga; 1 crédito"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:28"
+  "B5":
+    cenario: "Visitante abre detalhe da oferta A (sem login)"
+    esperado: "mostra jogo, modalidade, descrição, duração, preço, comunicação e condições; sem e-mail, CPF, Pix ou contato"
+    obtido: "faltando na tela: nenhum; campos proibidos na API: nenhum; e-mail na API: não; contato na tela/API: não"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:15"
+  "B6":
+    cenario: "Prestador configura agenda da oferta A: 18:00–22:00 todos os dias, sábado também 09:00–12:00"
+    esperado: "agenda salva e aparece como horários da oferta"
+    obtido: "mensagem: \"✓ Agenda salva! ▼\"; intervalos salvos: 8 (esperado 8); iguais: true"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:15"
+  "B6-B":
+    cenario: "Agenda da oferta B pela API, mesmos horários"
+    esperado: "200"
+    obtido: "200"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:15"
+  "B6b":
+    cenario: "Intervalos sobrepostos no mesmo dia (18:00–20:00 e 19:00–21:00) são recusados"
+    esperado: "agenda não salva; mensagem indica o conflito"
+    obtido: "mensagem: \"! quarta: 19:00–21:00 cruza com 18:00–20:00. ▼\"; agenda do banco inalterada: true"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:15"
+  "B7":
+    cenario: "Vagas da oferta A: 14 dias, horário de Brasília, nada no passado, duração de 60 min"
+    esperado: "vagas exatamente iguais ao cálculo da agenda; a tela mostra as mesmas vagas"
+    obtido: "55 vagas em 13 dias (esperadas 55, iguais: true); sem passado: true; 60 min: true; botões na tela: 55"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:16"
+  "B8":
+    cenario: "Oferta C (do O2) encerrada: sai do catálogo e da lista, GET 404, contratação recusada"
+    esperado: "fora do catálogo e da lista; GET anônimo 404; POST /api/contratacoes recusado"
+    obtido: "encerrada pela tela nesta execução; na lista do prestador: não; no catálogo: não; GET anônimo: 404; POST contratação: 409 \"Esta oferta foi encerrada.\""
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:16"
+  "B8-RNF11":
+    cenario: "Encerrar pede confirmação; \"Manter oferta\" preserva o estado; confirmar retira a oferta"
+    esperado: "diálogo de confirmação; desistir mantém a oferta; confirmar encerra"
+    obtido: "diálogo: \"! Encerrar oferta? Oferta sem agenda (validação O3) Ela sai do catálogo e da sua lista, e não dá para desfazer. As sessões já contratadas continuam valendo. ENC\"; após \"Manter\": oferta mantida; após confirmar: \"✓ Oferta encerrada. ▼\"; fora do catálogo: sim"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:16"
+  "C-RF16a":
+    cenario: "Contratar vaga pela tela (escolha → confirmação → contratado)"
+    esperado: "contratação registrada sem aceite do prestador"
+    obtido: "contratação #1 1 | 1 | 25 | agendada | 2026-11-29 21:00 | t"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C-RF18a":
+    cenario: "Consumidor cancela antes do horário"
+    esperado: "cancelada; reserva devolvida integralmente"
+    obtido: "4 | cancelada | consumidor; disponível 5→35, retido 95→65"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C-RF18b":
+    cenario: "Prestador cancela antes do horário"
+    esperado: "cancelada; devolução integral ao consumidor"
+    obtido: "200; disponível 5→35"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C-RF22a":
+    cenario: "Consumidor escolhe combo Padrão (100 moedas) e paga por Pix"
+    esperado: "cobrança criada no Asaas, tela com QR/copia e cola, status pendente"
+    obtido: "cobrança #1 criada; 1 | padrao | pix | 100.00 | 100 | pendente | t; tela de pagamento aberta; QR na tela: não; botão \"Tentar de novo\": sim"
+    resultado: "Aprovado com ressalva"
+    problema: "46 (novo): falha no QR deixa a cobrança pendente sem QR para pagar"
+    em: "28/11/2026 22:17"
+  "C-RF22b":
+    cenario: "Pagamento confirmado no Asaas → webhook → moedas"
+    esperado: "cobrança paga; 1 crédito de 100; carteira 100 disponível, 0 pendente"
+    obtido: "status paga; 1 crédito(s); carteira disponível 100, pendente 0"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C-RF23a":
+    cenario: "Carteira com compra ainda não paga"
+    esperado: "100 em pendente, 0 disponível"
+    obtido: "disponível 0, pendente 100 (valores de GET /api/carteira; o print mostra a tela do pedido pendente)"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:42"
+  "C-RF25a":
+    cenario: "Créditos reservados após contratar"
+    esperado: "disponível 75, retido 25"
+    obtido: "disponível 75, retido 25"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C-RF27":
+    cenario: "Divisão de receita da sessão de 25 moedas"
+    esperado: "prestador 70% (R$ 17,50) em carência de 30 dias; plataforma 30%"
+    obtido: "centavos registrados: 1750, 750; recebimentos do prestador: {\"disponivel\":0,\"em_saque\":0,\"em_carencia\":38.5,\"carencias\":[{\"contratacao_id\":6,\"titulo\":\"Coaching de mira CS2 (validação)\",\"valor\":21,\"disponivel_em\":\"2026-12-29T01:22:02.000000Z\"},{\"contratacao_id\":1,\"titulo\":\"Coaching de mira CS2 (validação)\",\"valor\":17.5,\"disponivel_em\":\"2026-12-29T01:22:10.000000Z\"}],\"extrato\":[{\"id\":3,\"tipo\":\"repasse\",\"descricao\":\"Coaching de mira CS2 (validação)\",\"valor\":17.5,\"em\":\"2026-11-29T01:22:10.000000Z\",\"disponivel_em\":\"2026-12-29T01:22:10.000000Z\"},{\"id\":1,\"tipo\":\"repasse\",\"descricao\":\"Coaching de mira CS2 (validação)\",\"valor\":21,\"em\":\"2026-11-29T01:22:02.000000Z\",\"disponivel_em\":\"2026-12-29T01:22:02.000000Z\"}],\"a_receber\":28,\"previstos\":[{\"contratacao_id\":3,\"titulo\":\"Duo CS2 (validação B)\",\"valor\":10.5,\"status\":\"agendada\",\"conclusao_prevista\":\"2026-12-01T00:22:00.000000Z\"},{\"contratacao_id\":2,\"titulo\":\"Coaching de mira CS2 (validação)\",\"valor\":17.5,\"status\":\"agendada\",\"conclusao_prevista\":\"2026-12-02T00:00:00.000000Z\"}],\"saque_minimo\":20,\"dados_completos\":true}"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "C-RF31a":
+    cenario: "Consumidor e prestador registram \"Ocorreu\" pela tela"
+    esperado: "após o primeiro: aguarda; após o segundo: concluída sem esperar o prazo"
+    obtido: "1º: agendada; 2º: concluida"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "C-RN12":
+    cenario: "Prestador muda o preço (25 → 30) depois da contratação"
+    esperado: "contratação mantém 25"
+    obtido: "PUT 200; contratação #1 preço 25"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C-RN18":
+    cenario: "Contratar sem saldo suficiente"
+    esperado: "recusado com mensagem clara"
+    obtido: "422 \"Saldo insuficiente: a sessão custa 25 moedas e você tem 0. Compre mais moedas para contratar.\""
+    resultado: "Aprovado"
+    problema: "40 — mensagem com preço e saldo: corrigido em 90cd2363 (B32)"
+    em: "28/11/2026 22:21"
+  "C-RN20":
+    cenario: "Contratar o mesmo horário em outra oferta do mesmo prestador"
+    esperado: "horário some das vagas de B e contratar é recusado"
+    obtido: "vaga em B: removida; POST 409"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C-RN21":
+    cenario: "Após contratar, cada lado vê o contato do outro"
+    esperado: "prestador vê contato do consumidor e vice-versa"
+    obtido: "prestador vê \"consumidor_f3#1001\"; consumidor vê o contato da oferta"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C-RN27":
+    cenario: "Cancelar depois do horário marcado"
+    esperado: "recusado; deve registrar resultado"
+    obtido: "409 \"O horário marcado já passou. Registre o resultado da sessão.\""
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "C-RN29":
+    cenario: "Ninguém registra resultado em 48 h"
+    esperado: "concluída automaticamente; 70% do prestador (R$ 21,00) em carência"
+    obtido: "contratação #6 concluída automaticamente pelo agendador (autor sistema) após 48 h simuladas; 1 repasse de 2100 centavos e 1 comissão; o comando manual em seguida não repetiu nada"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:42"
+  "C-RN44a":
+    cenario: "Consumidor registra problema"
+    esperado: "liberação suspensa; valor retido em análise; orienta e-mail de SAC"
+    obtido: "status em_analise"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "C-RN44b":
+    cenario: "Administração decide devolver (comando)"
+    esperado: "créditos devolvidos ao consumidor com motivo registrado; contratação encerrada"
+    obtido: "status devolvida; disponível 5→20, retido 40→25; motivo no lançamento: sim"
+    resultado: "Aprovado"
+    problema: "39 — motivo no lançamento: corrigido em 70c924e1 (B26)"
+    em: "28/11/2026 22:22"
+  "C-RNF09":
+    cenario: "Duas contratações simultâneas do mesmo horário (Postgres real)"
+    esperado: "só 1 criada"
+    obtido: "status 201/409; 1 no banco"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C-RNF11":
+    cenario: "Encerrar oferta com contratação ativa"
+    esperado: "oferta encerrada; contratação continua agendada"
+    obtido: "contratar B 201; encerrar 200; 2 | encerrada; contratação 3 | 2 | 15 | agendada"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C-cancelada-no-asaas":
+    cenario: "Cobrança excluída no painel do Asaas"
+    esperado: "aviso PAYMENT_DELETED → pedido cancelado, sem crédito"
+    obtido: "2 | cancelada | 0 | 1 (id | status | créditos | avisos PAYMENT_DELETED)"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "C1":
+    cenario: "Cadastro com nickname, e-mail e senha"
+    esperado: "201; nickname no cabeçalho"
+    obtido: "tela: conta criada → login; após entrar, cabeçalho mostra o nickname; API: prestador.f3: 201, recuperacao.f3: 201; 3 contas com role=user"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:08"
+  "C10":
+    cenario: "6 logins errados seguidos"
+    esperado: "5×401 e 6ª → 429"
+    obtido: "status: 401, 401, 401, 401, 401, 429"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:13"
+  "C2":
+    cenario: "E-mail repetido (inclusive maiúsculas) e nickname repetido (inclusive maiúsculas)"
+    esperado: "422"
+    obtido: "e-mail → 422 [\"Este e-mail já está cadastrado.\"]; nickname → 422 [\"Este nickname já está em uso.\"]"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:08"
+  "C3":
+    cenario: "Validações de senha"
+    esperado: "recusado com as regras, mensagens em português"
+    obtido: "422; \"A senha deve ter pelo menos 8 caracteres. (e mais 1 erro)\"; sem texto em inglês"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:08"
+  "C4":
+    cenario: "Corrigir dados da conta (nickname e e-mail)"
+    esperado: "corrige nickname e e-mail (ficha 9.4 do RF01, crit. 4)"
+    obtido: "nickname → 200, cabeçalho atualizado; e-mail continua sem campo de troca"
+    resultado: "Aprovado com ressalva"
+    problema: "42: e-mail não pode ser corrigido, contra o crit. 4 do RF01 (decisão do Ciro)"
+    em: "28/11/2026 22:08"
+  "C5":
+    cenario: "Login com senha errada e e-mail inexistente"
+    esperado: "mesma mensagem genérica; 401"
+    obtido: "401 / 401; respostas idênticas"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:08"
+  "C6":
+    cenario: "Recuperação pela tela: e-mail → código do e-mail → nova senha; senha antiga deixa de valer"
+    esperado: "fluxo conclui; login antiga 401, nova 200"
+    obtido: "fluxo concluído na tela; login antiga 401, nova 200"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:10"
+  "C6a":
+    cenario: "Solicitar código: e-mail existente x inexistente"
+    esperado: "mesma resposta (sem revelar se o e-mail existe)"
+    obtido: "existente 200 / inexistente 200; corpos idênticos"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:09"
+  "C7":
+    cenario: "Reutilizar código já usado"
+    esperado: "recusado"
+    obtido: "redefinir com código usado → 422 \"Código inválido, expirado ou já utilizado. Peça um novo.\""
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:10"
+  "C8":
+    cenario: "Código correto após expirar (30 min simulados por UPDATE)"
+    esperado: "recusado"
+    obtido: "tela permaneceu em /validar-codigo; API validar → 422 \"Código inválido, expirado ou já utilizado. Peça um novo.\""
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:10"
+  "C9":
+    cenario: "5 códigos errados e depois o código certo"
+    esperado: "código certo recusado após 5 tentativas"
+    obtido: "após 5 erros, código certo recusado (tela em /validar-codigo); banco: r•••@teste.local | 5 | 2026-11-29 01:41:14 | t"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:11"
+  "C9b":
+    cenario: "Pedir código novo após bloqueio"
+    esperado: "novo código aceito (vai para nova senha)"
+    obtido: "tela em /nova-senha"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:12"
+  "D-F5":
+    cenario: "Dois pedidos de saque iguais e simultâneos, com saldo para os dois (B10)"
+    esperado: "1 aceito; o outro recusado como duplicado (409); só R$ 20 sai do disponível"
+    obtido: "status 201/409; recusa: \"Você acabou de pedir um saque deste valor. Confira em Meus saques antes de pedir outro.\"; saques 1→2; disponível 59.5→39.5"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:28"
+  "D-RF28a":
+    cenario: "Solicitar saque de R$ 20 pela tela"
+    esperado: "pede confirmação; valor reservado (em saque); transferência Pix criada no Asaas"
+    obtido: "disponível 38.5→18.5, em saque 0→20; 1 | 2000 | EVP | processando | f | | t | 01:22:49"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "D-RF28b":
+    cenario: "Saque de R$ 20 para chave Pix real do sandbox até a confirmação do Asaas"
+    esperado: "transferência criada → autorizada → TRANSFER_DONE → saque pago"
+    obtido: "não concluído: nesta execução, os saques #1 (chave fictícia) e #3 (chave real do sandbox) ficaram sem resposta do Asaas e foram resolvidos pela administração depois de conferir que a transferência não existia (D-verificacao); o #2 foi recusado na hora e estornado automaticamente (D-recusa). Nenhuma transferência chegou a ser criada, então não houve o que autorizar. O caminho de sucesso foi provado na 1ª validação (26/11, código anterior às correções) e é coberto pelos testes automáticos."
+    resultado: "Não testável"
+    problema: "—"
+    em: "28/11/2026 22:42"
+  "D-RN26":
+    cenario: "Após a carência, saldo do prestador fica disponível para saque"
+    esperado: "R$ 38,50 disponível"
+    obtido: "disponível 38.5, em carência 0"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "D-RN40":
+    cenario: "Sacar valor ainda em carência de 30 dias"
+    esperado: "recusado"
+    obtido: "422 \"O valor é maior que o disponível para saque (R$ 0,00). R$ 38,50 ainda está em carência; R$ 21,00 fica disponível em 28/12/2026.\""
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "D-RN42":
+    cenario: "Sacar R$ 10 (abaixo do mínimo de R$ 20)"
+    esperado: "recusado com o valor mínimo"
+    obtido: "422 \"O valor mínimo de saque é R$ 20,00.\""
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "D-RNF15":
+    cenario: "Falha do Asaas na transferência (recusa ou falta de resposta)"
+    esperado: "nenhum dinheiro perdido: sem estorno às cegas; após conferência, saque falhou com motivo e estorno uma única vez"
+    obtido: "saques: #1 falhou Asaas sem resposta; transferência inexistente no painel (revalidação); estornos 1; disponível 38.5, em saque 0"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:25"
+  "D-verificacao":
+    cenario: "Asaas não responde ao pedido de transferência"
+    esperado: "saque fica em verificação, sem estorno automático; a administração confere e resolve; estorno uma única vez"
+    obtido: "#3: sem transferência no Asaas → saques:resolver falhou → Saque atualizado."
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "M2":
+    cenario: "Admin consulta lista de usuários"
+    esperado: "lista com nickname e e-mail mascarado (inventário RNF07)"
+    obtido: "lista exibida; e-mail mascarado na tela"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "M3":
+    cenario: "Admin busca usuário por termo"
+    esperado: "filtra a lista"
+    obtido: "resultado com prestador.f3"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "M4":
+    cenario: "Admin abre detalhe do prestador"
+    esperado: "dados da conta e do perfil; recebimento só como \"cadastrado sim/não\""
+    obtido: "200; tela de detalhe aberta pela lista; detalhe sem CPF/Pix/senha; recebimento como booleano; URL sem e-mail; pelo e-mail → 404; o detalhe ainda traz o nome real (B33 em parte)"
+    resultado: "Aprovado com ressalva"
+    problema: "41/B33: o nome aparece no detalhe do admin e precisa ser registrado no inventário de dados (B30) ou retirado"
+    em: "28/11/2026 22:42"
+  "M5":
+    cenario: "Consumidor abre /admin/usuarios"
+    esperado: "não acessa (redireciona/bloqueia)"
+    obtido: "ficou em /admin/usuarios; tela de acesso negado, sem a lista"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "M6":
+    cenario: "Visitante abre /carteira"
+    esperado: "pede login"
+    obtido: "foi para /login"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N11":
+    cenario: "Token adulterado (assinatura alterada)"
+    esperado: "401"
+    obtido: "401"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N1a":
+    cenario: "Visitante PUT /me"
+    esperado: "401"
+    obtido: "401"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N1b":
+    cenario: "Visitante GET /prestador/recebimento"
+    esperado: "401"
+    obtido: "401"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N1c":
+    cenario: "Visitante GET /admin/usuarios"
+    esperado: "401"
+    obtido: "401"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N2a":
+    cenario: "Consumidor GET /prestador/recebimento"
+    esperado: "403"
+    obtido: "403"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N2b":
+    cenario: "Consumidor POST /ofertas"
+    esperado: "403"
+    obtido: "403"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N2c":
+    cenario: "Consumidor POST /saques"
+    esperado: "403"
+    obtido: "403"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N3a":
+    cenario: "Consumidor GET /admin/usuarios/{ref}"
+    esperado: "403"
+    obtido: "403"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N3b":
+    cenario: "Consumidor POST /admin/jogos"
+    esperado: "403"
+    obtido: "403"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N3c":
+    cenario: "Prestador GET /admin/resumo"
+    esperado: "403"
+    obtido: "403"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N4a":
+    cenario: "Prestador B lê a agenda da oferta de A"
+    esperado: "403 ou 404, nada muda"
+    obtido: "403"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "N4b":
+    cenario: "Prestador B edita a oferta de A"
+    esperado: "403 ou 404, nada muda"
+    obtido: "403"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "N4c":
+    cenario: "Prestador B troca a agenda da oferta de A"
+    esperado: "403 ou 404, nada muda"
+    obtido: "403"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "N5":
+    cenario: "Terceiro cancela/registra resultado de contratação alheia"
+    esperado: "404 (ou 403)"
+    obtido: "404 / 404"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:21"
+  "N6":
+    cenario: "Consumidor B lê a cobrança do consumidor A"
+    esperado: "403 ou 404, nada muda"
+    obtido: "404"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "N7":
+    cenario: "Mass assignment de papel/e-mail em PUT /me"
+    esperado: "ignorado"
+    obtido: "200; role=user"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "N9":
+    cenario: "Hash de senha nunca sai nas respostas"
+    esperado: "ausente"
+    obtido: "ausente"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "O1":
+    cenario: "Filtros de idioma e disponibilidade (alcance MVP do RF09)"
+    esperado: "filtros de modalidade, jogo, preço, idioma e disponibilidade no catálogo e na API"
+    obtido: "painel: Jogo, Preço em créditos | abas: ◆ Coaching, ♟♟ Duos | faltam na tela: Idioma, Disponibilidade | API ignora parâmetros: sim"
+    resultado: "Reprovado"
+    problema: "O1 confirmado (RF09 entrega 3 de 5 filtros do alcance MVP)"
+    em: "28/11/2026 22:15"
+  "O2":
+    cenario: "Oferta publicada sem descrição e sem condições (hipótese O2)"
+    esperado: "recusada (422) com errors.descricao e errors.condicoes"
+    obtido: "status 422; erros: descricao, condicoes"
+    resultado: "Aprovado"
+    problema: "O2 — corrigido em 90cd2363 (B24)"
+    em: "28/11/2026 22:15"
+  "O3":
+    cenario: "Oferta sem nenhum horário entra no catálogo (hipótese O3)"
+    esperado: "não aparece no catálogo sem disponibilidade, ou aparece sinalizada como sem horários (decisão do PO)"
+    obtido: "no catálogo: sim; GET /vagas: []; tela da oferta: \"Sem horários livres nos próximos dias\""
+    resultado: "Aprovado com ressalva"
+    problema: "O3 confirmado: publicação sem etapa de rascunho; decisão do PO"
+    em: "28/11/2026 22:16"
+  "O4":
+    cenario: "Admin renomeia jogo que já tem oferta (hipótese O4)"
+    esperado: "renomear mantém as ofertas ligadas ao jogo, ou recusa a troca"
+    obtido: "renomeado: 200; oferta D continua com \"Jogo Validacao B (renomeado)\"; filtro pelo novo nome: 1 oferta encontrada (D aparece: true); D em \"Todos\": true; nome restaurado: 200"
+    resultado: "Aprovado"
+    problema: "O4 — corrigido em 5fc61b04 (B27): renomear o jogo leva o nome novo às ofertas e aos perfis"
+    em: "28/11/2026 22:42"
+  "O5":
+    cenario: "Admin desativa jogo que tem oferta (hipótese O5)"
+    esperado: "oferta de jogo inativo some do catálogo ou segue com regra explícita; nova oferta do jogo recusada"
+    obtido: "desativado: 200; D no catálogo: sim (na tela: sim); vagas de D: 55; no filtro: não; criar oferta com o jogo: 422; consumidor chegou à confirmação: sim (POST de contratação NÃO executado)"
+    resultado: "Aprovado com ressalva"
+    problema: "O5: comportamento intermediário, decisão do PO"
+    em: "28/11/2026 22:16"
+  "O7":
+    cenario: "Mensagens da agenda dizem qual intervalo está errado (hipótese O7)"
+    esperado: "mensagem cita o intervalo ou os intervalos em conflito"
+    obtido: "sobreposição (422): \"quarta: 19:00–21:00 cruza com 18:00–20:00.\" (cita dia e os dois intervalos); fim antes do início (422): \"quarta 11:00–09:00: o fim deve ser depois do início (para ir até a meia-noite, use 00:00).\" (cita dia e intervalo); campos: intervalos.1, intervalos.0.fim"
+    resultado: "Aprovado"
+    problema: "O7 — corrigido em 2dc946a0 (B25)"
+    em: "28/11/2026 22:15"
+  "P1":
+    cenario: "Ativar perfil completo na mesma conta"
+    esperado: "perfil + recebimento salvos; conta vira prestadora sem novo cadastro"
+    obtido: "ativado; banco com apresentação, jogos/nível, modalidades, formatos, idiomas, tipo de chave, Pix e CPF"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:13"
+  "P1-RNF07":
+    cenario: "Armazenamento de CPF e chave Pix"
+    esperado: "dados de recebimento protegidos"
+    obtido: "CPF criptografado; chave Pix criptografada (B16)"
+    resultado: "Aprovado"
+    problema: "ponto 2 — corrigido em 2ea7e7c3 (B16)"
+    em: "28/11/2026 22:13"
+  "P1a":
+    cenario: "Ativar perfil sem preencher nada"
+    esperado: "recusado, campos obrigatórios destacados"
+    obtido: "7 erros: ♥ Escreva uma apresentação. | Escolha pelo menos um jogo. | Escolha pelo menos uma modalidade. | Escolha pelo menos um formato. | Escolha pelo menos um idioma. | ♥ Informe sua chave Pix para recebimento. | ♥ Informe o CPF do titular."
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:13"
+  "P2a":
+    cenario: "CPF do titular com dígitos verificadores inválidos (•••)"
+    esperado: "recusado com mensagem no campo"
+    obtido: "recusado: \"♥ Informe um CPF válido.\""
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:13"
+  "P3":
+    cenario: "Visitante abre o perfil público do prestador"
+    esperado: "mostra apresentação, jogos/nível, modalidades, idiomas, sem login"
+    obtido: "perfil exibido sem login"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:13"
+  "P4":
+    cenario: "API pública do perfil não expõe CPF, Pix e e-mail"
+    esperado: "nenhum desses campos"
+    obtido: "e-mail ausente, CPF ausente, Pix ausente"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:13"
+  "RNF16-admin-painel":
+    cenario: "Tela admin-painel em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 6; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 6; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 6"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-admin-usuarios":
+    cenario: "Tela admin-usuarios em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 14; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 14; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 14"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-agenda-oferta-2":
+    cenario: "Tela agenda-oferta-2 em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 39; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 39; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 39"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-cadastro":
+    cenario: "Tela cadastro em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 10; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 10; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 10"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-carteira-consumidor":
+    cenario: "Tela carteira-consumidor em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 7; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 7; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 7"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-carteira-prestador":
+    cenario: "Tela carteira-prestador em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 10; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 10; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 10"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-catalogo":
+    cenario: "Tela catalogo em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 9; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 9; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 9"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-comprar-moedas":
+    cenario: "Tela comprar-moedas em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 14; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 14; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 14"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-contratacoes":
+    cenario: "Tela contratacoes em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 7; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 7; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 7"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-login":
+    cenario: "Tela login em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 8; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 8; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 8"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-minha-conta":
+    cenario: "Tela minha-conta em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 8; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 8; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 8"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-minhas-ofertas":
+    cenario: "Tela minhas-ofertas em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 19; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 19; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 19"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-oferta-2":
+    cenario: "Tela oferta-2 em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 60; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 60; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 60"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "RNF16-perfil-prestador":
+    cenario: "Tela perfil-prestador em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 27; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 27; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 27"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:24"
+  "S1":
+    cenario: "API da lista do admin (hipótese S1)"
+    esperado: "sem e-mail completo na lista (só mascarado)"
+    obtido: "campos: ref, email_mascarado, nickname, presta_servico"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:14"
+  "S2":
+    cenario: "Nome real e e-mail do prestador em rotas públicas (catálogo, detalhe, perfil público)"
+    esperado: "só nickname como identificação pública"
+    obtido: "1 oferta(s) no catálogo; nome real/e-mail não aparece em 3 rotas"
+    resultado: "Aprovado"
+    problema: "33 — corrigido em 2e55c5e8 (B13)"
+    em: "28/11/2026 22:29"
+  "S5":
+    cenario: "Trocar chave Pix e CPF só com o token (hipótese S5/F1)"
+    esperado: "pedir senha atual; GET com CPF mascarado; aviso por e-mail"
+    obtido: "sem senha 422; senha errada 422; senha certa 200; e-mail enviado; GET com CPF mascarado"
+    resultado: "Aprovado"
+    problema: "S5/F1 — corrigido em 622554f1 (B01)"
+    em: "28/11/2026 22:13"
+  "T-RN07":
+    cenario: "Prestador mantém as funções de consumidor"
+    esperado: "acessa compra de moedas, carteira de moedas e contrata oferta de outro prestador"
+    obtido: "tela de compra acessível; GET /carteira 200 com saldo de moedas e recebimentos na mesma conta; contratação de oferta de outro prestador: ✅ (422 \"Saldo insuficiente: a sessão custa 5 moedas e você tem 0. Compre mais moedas para contratar.\" (saldo 0))"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:30"
+  "T-RN13":
+    cenario: "Nível de jogo é declarado pelo prestador"
+    esperado: "campo livre com aviso de que a plataforma não verifica; nível e aviso no perfil público"
+    obtido: "aviso no formulário: sim; perfil público com o nível e o aviso: sim"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:30"
+  "T-RN25":
+    cenario: "Nenhuma operação financeira duplicada"
+    esperado: "aviso repetido não credita 2×; contratação, saque e cancelamento repetidos ou simultâneos não duplicam; conclusão automática não repete repasse; estorno uma vez"
+    obtido: "X-webhook-repetido ✅; C-RF22b ✅; C-RNF09 ✅; B34-mesmo-horario ✅; B34-saldo ✅; D-F5 ✅; D-B10 ✅; X-RF18-duplo ✅; C-RN29 ✅; D-verificacao ✅"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:30"
+  "T-RN36":
+    cenario: "Área administrativa exige papel de admin além do login"
+    esperado: "usuário logado sem papel admin → 403/tela de acesso negado"
+    obtido: "N3a ✅; N3b ✅; N3c ✅; M5 ✅"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:30"
+  "T-RN37":
+    cenario: "Administração só vê o que o inventário autoriza"
+    esperado: "sem CPF/Pix/senha; e-mail mascarado na lista e fora da URL"
+    obtido: "S1 ✅; M2 ✅; M4 ⚠️; N9 ✅ — o nome real ainda aparece no detalhe do admin (B33 em parte)"
+    resultado: "Aprovado com ressalva"
+    problema: "—"
+    em: "28/11/2026 22:42"
+  "T-RN39":
+    cenario: "Combos podem ser pagos por Pix ou cartão"
+    esperado: "as duas formas disponíveis; ambas creditam"
+    obtido: "C-RF22b ✅; B43-b ✅"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:30"
+  "T-RNF03":
+    cenario: "Cada operação financeira tem data, valor, operação, origem, autor e motivo"
+    esperado: "todos os campos presentes; motivo da decisão no lançamento (RN44)"
+    obtido: "cobranças com data/valor/situação/id do gateway; movimentos com tipo, valor, origem (cobrança/contratação/saque), autor e data; motivo da decisão no lançamento"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:30"
+  "T-RNF06":
+    cenario: "Implementação usa React no front e PHP no back"
+    esperado: "React + PHP"
+    obtido: "React ^19.0.0; PHP ^8.3 com Laravel ^13.17"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:30"
+  "T-RNF10":
+    cenario: "Após o login, a tela identifica o nickname e o papel (também no celular)"
+    esperado: "nickname em todas as contas; \"prestador\" e \"administração\" (ou \"Administrador\") quando for o caso"
+    obtido: "consumidor: nickname visível; prestador: nickname + \"prestador\"; admin: \"@Ciro · administração\" (375 px)"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:30"
+  "X-RF14-403":
+    cenario: "Consumidor tenta salvar a agenda da oferta"
+    esperado: "403"
+    obtido: "consumidor: HTTP 403. Outro prestador tentando trocar a agenda: 403, no caso N4c desta execução."
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:42"
+  "X-RF14-reabre":
+    cenario: "Prestador salva de novo a agenda com a contratação #2 agendada"
+    esperado: "horário da #2 continua fora das vagas; contratação intacta"
+    obtido: "PUT 200; #2 fora das vagas=true; status agendada→agendada"
+    resultado: "Aprovado"
+    problema: "dia da semana do horário da #2 (Brasília, 0=domingo): 0"
+    em: "28/11/2026 22:22"
+  "X-RF16-401":
+    cenario: "Contratar sem token"
+    esperado: "401 e nenhuma contratação criada"
+    obtido: "HTTP 401; contratações 6 → 6"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "X-RF16-fora":
+    cenario: "Contratar horário fora da agenda (amanhã 03:00 Brasília)"
+    esperado: "4xx e nada gravado"
+    obtido: "HTTP 409; contratações 6 → 6; no vagas: true"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "X-RF18-duplo":
+    cenario: "Cancelar de novo uma contratação já cancelada"
+    esperado: "4xx; carteira sem devolução em dobro; 1 movimento de devolução"
+    obtido: "HTTP 409; saldo 20→20; devoluções 1"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "X-RF18-vaga-volta":
+    cenario: "Cancelar pela tela devolve o horário às vagas"
+    esperado: "horário fora das vagas antes; depois do cancelamento volta às vagas"
+    obtido: "fora antes=true; confirmou=true; status cancelada; voltou às vagas=true; saldo 5→20"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "X-RF18-voltar":
+    cenario: "Consumidor abre cancelamento e clica \"Voltar\""
+    esperado: "diálogo fecha; contratação continua agendada; carteira inalterada"
+    obtido: "cartão encontrado=true; botão Voltar=true; diálogo fechou=true; status agendada; saldo 5→5"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "X-RN07-contrata":
+    cenario: "Prestador contrata, como consumidor, a oferta de outro prestador"
+    esperado: "recusa só por saldo (422), não por ser prestador"
+    obtido: "422 \"Saldo insuficiente: a sessão custa 5 moedas e você tem 0. Compre mais moedas para contratar.\" (saldo 0)"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "X-RNF13-saldo":
+    cenario: "Duas contratações simultâneas com saldo para só uma"
+    esperado: "só 1 aceita; a outra 422; carteira nunca negativa"
+    obtido: "HTTP 201/422; saldo 5, retido 40; msg recusada: Saldo insuficiente: a sessão custa 15 moedas e você tem 5. Compre mais moedas para contratar."
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:22"
+  "X-RNF16-admin-jogo-novo":
+    cenario: "Tela admin-jogo-novo em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável; rota correta"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 10; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 10; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 10"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "X-RNF16-admin-jogos":
+    cenario: "Tela admin-jogos em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável; rota correta"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 14; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 14; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 14"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "X-RNF16-admin-usuario-prestador":
+    cenario: "Tela admin-usuario-prestador em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável; rota correta"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 5; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 5; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 5"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "X-RNF16-pagamento":
+    cenario: "Tela pagamento em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável; rota correta"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 8; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 8; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 8"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "X-RNF16-perfil-publico-prestador":
+    cenario: "Tela perfil-publico-prestador em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável; rota correta"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 5; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 5; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 5"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "X-RNF16-recuperar-senha":
+    cenario: "Tela recuperar-senha em 375/768/1280 px"
+    esperado: "sem rolagem horizontal; conteúdo utilizável; rota correta"
+    obtido: "375px: sem rolagem (375/375), 0 alvo(s) < 24px de 4; 768px: sem rolagem (768/768), 0 alvo(s) < 24px de 4; 1280px: sem rolagem (1280/1280), 0 alvo(s) < 24px de 4"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "X-S4":
+    cenario: "Prestador sem perfil (RN05) tem oferta publicada"
+    esperado: "não publica nem aparece no catálogo sem perfil completo"
+    obtido: "não reproduzível no banco novo: não há prestador legado sem perfil e a API não permite criar um. A proteção (perfil.completo em POST/PUT /ofertas e PUT agenda; catálogo e contratação só para perfil completo) é coberta pelos testes automáticos (B23, R5)."
+    resultado: "Não testável"
+    problema: "44 — corrigido em 39c6209d (B23) e 093bff15 (R5); prova por teste automático"
+    em: "28/11/2026 22:30"
+  "X-S7":
+    cenario: "Log da aplicação sem hash nem chave Pix"
+    esperado: "zero hash e zero chave Pix no log"
+    obtido: "hash=0; chave Pix=0; SQLSTATE=34 (contagens)"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"
+  "X-webhook-repetido":
+    cenario: "O mesmo aviso de pagamento chega duas vezes"
+    esperado: "aceito sem efeito; continua 1 crédito"
+    obtido: "HTTP 200; créditos 1 → 1"
+    resultado: "Aprovado"
+    problema: "—"
+    em: "28/11/2026 22:29"

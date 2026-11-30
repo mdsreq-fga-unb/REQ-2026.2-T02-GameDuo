@@ -43,7 +43,7 @@ VALOR = {m: 4 - i for i, m in enumerate(MOSCOW)}
 STATUS = ["Executada", "Em andamento", "Planejada"]
 ESFORCO_ROTULO = {"e": "Esforço estimado", "c": "Complexidade", "ce": "Capacitação da equipe"}
 # Critérios dos RNFs: só as linhas preenchidas aparecem no card.
-CRITERIOS = [("criterio_mvp", "Verificável no MVP"), ("parametro_pendente", "Parâmetro pendente"),
+CRITERIOS = [("criterio_mvp", "Verificável no MVP"), ("parametro_pendente", "Parâmetro de produção"),
              ("melhoria_futura", "Melhoria futura")]
 
 
@@ -247,6 +247,14 @@ def define_env(env):
         return sum(1 for r in d[tipo] if escopo is None or r["entrega"]["escopo"] == escopo)
 
     @env.macro
+    def situacao_em():
+        """Aviso com a data de referência dos status (cronograma.yaml → data_referencia)."""
+        data = _carregar("cronograma.yaml").get("data_referencia", "—")
+        return (f'<p class="gd-situacao"><strong>Situação em {data}.</strong> Os status desta página são gerados a partir do '
+                f'catálogo e valem para essa data; o histórico da entrega de 17/11/2026 está no '
+                f'<a href="{get_relative_url(PAGINA["cronograma"][:-3] + "/", env.page.url)}#historico-17-11">cronograma</a>.</p>')
+
+    @env.macro
     def status_iteracao(n):
         """Selo de status de uma iteração, conforme cronograma.yaml."""
         return f'<a id="iteracao-{n}"></a>' + selo_status(dados()["it"][n]["status"])
@@ -364,7 +372,7 @@ def define_env(env):
                     rodape = (f'<details class="req-detalhe"><summary>Narrativa descritiva'
                               f' <small>{e(narr["tecnica"])}</small></summary><p>{e(narr["texto"])}</p></details>')
                 else:
-                    rodape = '<span class="selo selo--pendente" title="A narrativa descritiva ainda será escrita">Narrativa pendente</span>'
+                    rodape = ''
                 titulo_meta = ("Origem", "Priorização &amp; esforço", "Entrega &amp; vínculos")
             else:
                 iters = r["entrega"].get("iteracoes", [])
@@ -496,6 +504,150 @@ def define_env(env):
                    chips(d, r["entrega"].get("iteracoes", []))]
                   for r in d["rnf"] if _mvp(r)]
         return tabela(["Requisito", "Nome", "Tratamento", "Iterações"], linhas)
+
+    @env.macro
+    def prontidao_rnf():
+        """DoR dos RNFs do MVP: critério verificável, parâmetro pendente e RFs em que se aplica."""
+        d = dados()
+        linhas = []
+        for r in d["rnf"]:
+            if not _mvp(r):
+                continue
+            rfs = [x["id"] for x in d["rf"] if _mvp(x) and r["id"] in x.get("rnfs_associados", [])]
+            linhas.append([(chip(d, r["id"]), r["id"]), e(r["nome"]),
+                           e(r.get("criterio_mvp") or "—"), e(r.get("parametro_pendente") or "—"),
+                           f'<span class="req-chips">{chips(d, rfs, "todos os incrementos")}</span>'])
+        return tabela(["RNF", "Nome", "Critério verificável no MVP", "Parâmetro de produção", "RFs em que se aplica"], linhas)
+
+    # ---------------------------------------------- testes e DoD
+
+    SELO_RES = {"Aprovado": "✅", "Aprovado com ressalva": "⚠️", "Reprovado": "❌",
+                "Não testável": "⏭️", "Não aplicável": "➖", "Sem caso": "❔"}
+
+    def condicionais():
+        """Critérios condicionais da seção 9.3: RF → (saldo, integração, simultaneidade, cenários)."""
+        texto = (RAIZ / "docs" / "visao-produto" / "9.dordod.md").read_text(encoding="utf-8")
+        cond = {}
+        for linha in texto.splitlines():
+            m = re.match(r"\| (RF\d\d) [^|]*\| \d+ \| (Sim|Não) \| (Sim|Não) \| (Sim|Não) \| (.+) \|$", linha)
+            if m:
+                cond[m.group(1)] = (m.group(2) == "Sim", m.group(3) == "Sim", m.group(4) == "Sim", m.group(5))
+        return cond
+
+    def responsaveis():
+        """RF → texto "Responsável ... Revisor ..." tirado dos registros de DoR (9.4)."""
+        texto = (RAIZ / "docs" / "visao-produto" / "9.dordod.md").read_text(encoding="utf-8")
+        resp = {}
+        for bloco in re.split(r'\n\?\?\? example "', texto)[1:]:
+            m = re.search(r"\*\*Responsável:\*\* ([^*]+?)\. \*\*Revisor:\*\* ([^*]+?)\.(?:\s|$)", bloco)
+            if m:
+                resp[bloco[:4]] = (m.group(1), m.group(2))
+        return resp
+
+    def ordem_itens(d, val):
+        return [r for r in d["rf"] + d["rnf"] if r["id"] in val["itens"]]
+
+    @env.macro
+    def registro_testes():
+        """Registro de testes (9.6) por item, gerado de data/validacao.yaml."""
+        d, val = dados(), _carregar("validacao.yaml")
+        ex, casos = val["execucao"], val["casos"]
+        blocos = []
+        for r in ordem_itens(d, val):
+            crit = val["itens"][r["id"]]["criterios"]
+            cont = {}
+            for c in crit:
+                cont[c["resultado"]] = cont.get(c["resultado"], 0) + 1
+            resumo = " · ".join(f"{SELO_RES[k]} {v}" for k, v in sorted(cont.items(), key=lambda x: list(SELO_RES).index(x[0])))
+            linhas = []
+            for c in crit:
+                cen = "<br>".join(f'<strong>{e(i)}</strong> — {e(casos[i]["cenario"])}' for i in c["casos"]) or "—"
+                prob = "<br>".join(e(casos[i]["problema"]) for i in c["casos"] if casos[i]["problema"] != "—") or "—"
+                quando = sorted({casos[i]["em"][:10] for i in c["casos"]})
+                ref = f'{c["n"]}. {e(c["texto"])}' + (f' <span class="req-vazio">({e(c["origem"])})</span>' if c["origem"] else "")
+                nota = f'<br><span class="req-vazio">{e(c["nota"])}</span>' if c["nota"] else ""
+                linhas.append([ref + nota, cen, f'{SELO_RES[c["resultado"]]} {e(c["resultado"])}', prob,
+                               (", ".join(quando) or ex["data"])])
+            tab = tabela(["Critério (referência)", "Cenário executado", "Resultado", "Problema encontrado", "Data"],
+                         linhas, ordenavel=False)
+            blocos.append(f'<details class="example"><summary>{r["id"]} — {e(r["nome"])} · {len(crit)} critérios · {resumo}</summary>{tab}</details>')
+        cab = (f'<p><strong>Execução:</strong> {e(ex["data"])} · '
+               f'<strong>Ambiente:</strong> {e(ex["ambiente"])} · <strong>Tipo:</strong> {e(ex["tipo"])}.</p>')
+        return cab + "".join(blocos)
+
+    @env.macro
+    def resultado_requisitos(tipo):
+        """Resultado da 1ª validação (25/11) e da revalidação (28/11) por requisito, de data/validacao.yaml."""
+        d, val = dados(), _carregar("validacao.yaml")
+        linhas = []
+        for r in d[tipo]:
+            res = val["resultado"].get(r["id"])
+            if not res:
+                continue
+            linhas.append([(chip(d, r["id"]), r["id"]), e(r["nome"]),
+                           f'{SELO_RES[res["primeira"]]} {e(res["primeira"])}',
+                           f'{SELO_RES[res["vigente"]]} {e(res["vigente"])}', (str(res["casos"]), res["casos"])])
+        return tabela(["Requisito", "Nome", "25/11", "28/11 (vigente)", "Casos"], linhas)
+
+    ROTULO_DEFEITO = {"corrigidos": "corrigidos", "provados_por_teste": "provados por teste",
+                      "corrigidos_em_parte": "corrigidos em parte", "decisao_do_cliente": "decisão do cliente",
+                      "configuracao_de_producao": "configuração de produção",
+                      "limitacao_documentada": "limitação documentada", "documentacao": "documentação"}
+
+    def defeitos_txt(val, rid, grupos):
+        dfs = val.get("defeitos", {}).get(rid, {})
+        partes = [f'{ROTULO_DEFEITO[g]}: {", ".join(dfs[g])}' for g in grupos if dfs.get(g)]
+        return "<br>".join(partes) or "—"
+
+    @env.macro
+    def jornada_retomada():
+        """Ordem de execução da jornada de contratação, com o que foi feito, o que falta e os defeitos ligados."""
+        d, val = dados(), _carregar("validacao.yaml")
+        ordem = [("1", ["RF14"]), ("2", ["RF15"]), ("3", ["RF16", "RF25"]), ("4", ["RF31"]),
+                 ("5", ["RF26"]), ("6", ["RF27"]), ("7", ["RF28"])]
+        linhas = []
+        for n, ids in ordem:
+            feito, falta = [], []
+            for rid in ids:
+                res = val["resultado"][rid]["vigente"]
+                feito.append(f'{rid}: construído; validação de 28/11 {SELO_RES[res]} {e(res.lower())}')
+                pend = defeitos_txt(val, rid, ["decisao_do_cliente", "configuracao_de_producao", "limitacao_documentada"])
+                falta.append(f'{rid}: {pend}' if pend != "—" else f'{rid}: —')
+            linhas.append([(n, int(n)), f'<span class="req-chips">{chips(d, ids)}</span>', "<br>".join(feito),
+                           "<br>".join(falta),
+                           "<br>".join(f'{rid}: {defeitos_txt(val, rid, ["corrigidos", "corrigidos_em_parte", "provados_por_teste"])}' for rid in ids)])
+        return tabela(["Ordem", "Itens", "O que foi construído", "Observações", "Defeitos tratados (inventário)"],
+                      linhas, ordenavel=False)
+
+    @env.macro
+    def registro_dod():
+        """Registro de conclusão (DoD) por item, a partir da validação, da seção 9.3 e do status."""
+        d, val, cond, resp = dados(), _carregar("validacao.yaml"), condicionais(), responsaveis()
+        linhas = []
+        for r in ordem_itens(d, val):
+            crit = val["itens"][r["id"]]["criterios"]
+            aplic = [c for c in crit if c["resultado"] != "Não aplicável"]
+            ok = sum(c["resultado"] == "Aprovado" for c in aplic)
+            ress = sum(c["resultado"] == "Aprovado com ressalva" for c in aplic)
+            rep = sum(c["resultado"] in ("Reprovado", "Sem caso", "Não testável") for c in aplic)
+            na = len(crit) - len(aplic)
+            testes = f"{ok} de {len(aplic)} aprovados" + (f"; {ress} com ressalva" if ress else "") + \
+                (f"; {rep} reprovado ou não testável" if rep else "") + (f"; {na} não aplicável" if na else "")
+            if r["id"] in cond:
+                sal, integ, sim, cen = cond[r["id"]]
+                nomes = [n for n, v in (("saldo", sal), ("integração externa", integ), ("simultaneidade", sim)) if v]
+                condic = ("Aplicam-se: " + ", ".join(nomes) + ". Cenários verificados no registro de testes.") if nomes \
+                    else f"Não se aplicam ({e(cen.rstrip('.'))})."
+            else:
+                condic = "Não se aplicam a RNFs; o critério verificável está na prontidão dos RNFs (9.4)."
+            quem = resp.get(r["id"], ("Pedro e Guilherme", "Pedro e Guilherme"))
+            linhas.append([(chip(d, r["id"]), r["id"]), e(testes), condic,
+                           f"Responsável: {e(quem[0])}<br>Revisor: {e(quem[1])}",
+                           "Integrado à branch principal (PR #44)",
+                           "Demonstração na reunião de entrega (Iteração 10)",
+                           selo_status(status_req(d, r)[0]) if status_req(d, r) else "—"])
+        return tabela(["Item", "Testes de aceitação (critérios)", "Critérios condicionais", "Responsável e revisor", "Integração",
+                       "Avaliação do cliente", "Status"], linhas)
 
     # ------------------------------------------------- rastreabilidade
 
