@@ -7,9 +7,9 @@ https://game-duo-szrk.vercel.app/
 
 # PERFIS DE TESTE
 
-admin@gameduo.com	                   GameDuo-de586667fd4d
+LOGIN:  admin@gameduo.com	             SENHA:      GameDuo-de586667fd4d
 
-lara.headshot@gameduo.dev	           Lara@Duo2026
+LOGIN: lara.headshot@gameduo.dev	         SENHA:  Lara@Duo2026
 
 
 ## Como rodar o projeto
