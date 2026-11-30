@@ -5,6 +5,11 @@ Repositório de projeto da disciplina de REQ-T2 - 2026.2.
 
 https://game-duo-szrk.vercel.app/
 
+# PERFIS DE TESTE
+
+admin@gameduo.com	                   GameDuo-de586667fd4d
+
+lara.headshot@gameduo.dev	           Lara@Duo2026
 
 
 ## Como rodar o projeto
