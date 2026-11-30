@@ -453,12 +453,7 @@ Devido a falta de conciliação de tempo com os usuários finais, foi decidido q
 
 ### Resultado da iteração {#resultado-iteracao-8}
 
-Registro feito em 29/11/2026 a partir do histórico do repositório.
-
-| Data | O que foi integrado | Quem |
-| --- | --- | --- |
-| 12/11 | Telas de carteira, compra de moedas e pagamento ([RF22](8.1requisitos-software.md#rf22), [RF23](8.1requisitos-software.md#rf23)); senha forte no cadastro; confirmação antes de ações; testes do front (Vitest) | Rodrigo |
-| 13/11 | Merge das telas na `devloper` | commit sem autor identificado no git |
+**Integrado no período:** telas de carteira, compra de moedas e pagamento ([RF22](8.1requisitos-software.md#rf22), [RF23](8.1requisitos-software.md#rf23)), senha forte no cadastro, confirmação antes de ações e testes do front (Vitest).
 
 **Ficou em andamento:** os itens próprios da Iteração 8 ([RF03](8.1requisitos-software.md#rf03), [RF26](8.1requisitos-software.md#rf26), [RF27](8.1requisitos-software.md#rf27), [RF31](8.1requisitos-software.md#rf31)) e os seis em débito. A entrega da Unidade 3 (17/11) foi feita com o fluxo de contratação ainda incompleto. O planejamento seguinte concentrou todos esses itens na Iteração 9 ([cronograma](6.cronograma-entregas.md#64-construcao)).
 
@@ -476,7 +471,7 @@ Registro feito em 29/11/2026 a partir do histórico do repositório.
 **Período:** 18/11/2026 a 01/12/2026.
 
 !!! abstract "Resumo"
-    Os 23 RFs e os 11 RNFs do MVP foram construídos e validados pela equipe com o sistema rodando e estão concluídos pelo [DoD](9.dordod.md#98-registros-de-conclusao-dod), exceto o RF09 (filtros de idioma e disponibilidade). A 1ª validação, em 25/11, gerou um inventário de correções. Os itens corrigíveis foram corrigidos, cada um com teste automático, e todo o sistema foi validado de novo em 28/11: 153 casos, com 142 aprovados. Os casos restantes envolvem valores definidos como parâmetros de negócio ou a configuração do ambiente de produção.
+    Os 23 RFs e os 11 RNFs do MVP foram construídos e validados pela equipe com o sistema rodando e estão concluídos pelo [DoD](9.dordod.md#98-registros-de-conclusao-dod). A 1ª validação, em 25/11, gerou um inventário de correções. Os itens corrigíveis foram corrigidos, cada um com teste automático, e todo o sistema foi validado de novo em 28/11: 153 casos, com 142 aprovados. Os casos restantes envolvem valores definidos como parâmetros de negócio ou a configuração do ambiente de produção.
 
 ### Validação dos requisitos do MVP {#validacao-mvp}
 
