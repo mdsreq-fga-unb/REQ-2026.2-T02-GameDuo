@@ -1,6 +1,14 @@
-# Situação das iterações. O status de cada requisito é derivado da iteração
-# em que ele está planejado (requisitos.yaml → entrega.iteracao).
+# Situação das iterações. O status de uma iteração indica apenas se o seu período
+# foi encerrado. O status de cada requisito é derivado da iteração em que ele está
+# planejado (requisitos.yaml → entrega.iteracao), salvo quando requisitos.yaml
+# informa entrega.status, que segue o DoD (seção 9.2).
 # Status: Executada | Em andamento | Planejada
+#
+# data_referencia: data em que os status das iterações e dos requisitos foram
+# conferidos pela última vez. Aparece nas páginas geradas ("Situação em ...").
+# Ao alterar qualquer status aqui ou em requisitos.yaml, atualize esta data.
+
+data_referencia: 29/11/2026
 
 iteracoes:
 - numero: 1
@@ -42,12 +50,12 @@ iteracoes:
   fase: Construção
   inicio: 11/11/2026
   fim: 17/11/2026
-  status: Em andamento
+  status: Executada
 - numero: 9
   fase: Construção
   inicio: 18/11/2026
   fim: 01/12/2026
-  status: Planejada
+  status: Em andamento
 - numero: 10
   fase: Transição
   inicio: 02/12/2026

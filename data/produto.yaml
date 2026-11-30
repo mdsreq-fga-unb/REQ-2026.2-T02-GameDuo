@@ -17,7 +17,7 @@ objetivos:
   descricao: Reduzir riscos de fraude, inadimplência e abandono de serviço nas transações, com regras explícitas de disputa e prazos definidos.
   mvp:
     atendimento: Parcial
-    alcance: Compra confirmada pelo gateway, retenção dos créditos, prazo de 48 horas e carência de 30 dias são tratados no sistema. A disputa é decidida pela administração fora do sistema e executada por lançamento na carteira (RN44); decisão, execução financeira e encerramento de ocorrência no sistema (RF39, RF40 e RF42) permanecem no backlog.
+    alcance: Compra confirmada pelo gateway, retenção dos créditos, prazo de 48 horas e carência de 30 dias são tratados no sistema. A disputa é decidida pela administração fora do sistema e executada por um comando administrativo que registra o lançamento e o motivo na carteira (RN44, RN56); decisão, execução financeira e encerramento de ocorrência no sistema (RF39, RF40 e RF42) permanecem no backlog.
 - id: OE3
   nome: Credencial técnica
   descricao: Assegurar que o ranque (Elo) e as estatísticas declaradas pelo prestador correspondam à conta verificada, quando a API do jogo permitir essa verificação.
@@ -76,7 +76,7 @@ caracteristicas:
   oe_secundario: OE1
   mvp:
     atendimento: Parcial
-    alcance: Compra, carteira, reserva, liberação, divisão e saque entram; execução de decisão financeira no sistema (RF40), acompanhamento administrativo (RF46) e configuração de comissões e penalidades (RF47 e RF48) não.
+    alcance: Compra, carteira, reserva, liberação, divisão e saque entram, com o gateway em ambiente de testes (sandbox) e custódia em créditos internos, sem split no gateway; a operação com dinheiro real ainda não foi configurada nem demonstrada; execução de decisão financeira no sistema (RF40), acompanhamento administrativo (RF46) e configuração de comissões e penalidades (RF47 e RF48) não.
 - id: CP5
   nome: Regras de conclusão e disputa
   valor_negocio: Torna a custódia operável na prática

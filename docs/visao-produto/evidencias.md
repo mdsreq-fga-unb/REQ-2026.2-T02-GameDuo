@@ -24,8 +24,8 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 | [5](#iteracao-5) | Elaboração | 07/10/2026 a 13/10/2026 | [Reunião 5 — Validação do MVP](#reuniao-5) |
 | [6](#iteracao-6) | Construção | 14/10/2026 a 27/10/2026 | Executada — modelagem do banco e diagrama de telas; RF14 e RF16 em andamento |
 | [7](#iteracao-7) | Construção | 28/10/2026 a 10/11/2026 | Executada — validação das telas pela equipe e reunião com Ciro; RF13, RF15, RF18 e RF25 em andamento |
-| [8](#iteracao-8) | Construção | 11/11/2026 a 17/11/2026 | Em andamento |
-| [9](#iteracao-9) | Construção | 18/11/2026 a 01/12/2026 | Planejada |
+| [8](#iteracao-8) | Construção | 11/11/2026 a 17/11/2026 | Executada — decisão sobre os usuários finais; os seis RFs em débito foram concluídos e validados na Iteração 9 |
+| [9](#iteracao-9) | Construção | 18/11/2026 a 01/12/2026 | Em andamento — [validação do MVP](#validacao-mvp) (25/11 e 28/11) |
 | [10](#iteracao-10) | Transição | 02/12/2026 a 10/12/2026 | Planejada |
 
 !!! note "Fontes e limites do registro"
@@ -169,6 +169,42 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 
 !!! warning "Pontos em aberto"
     O pedido foi incorporado ao escopo como saque para a chave Pix cadastrada ([RN35](8.4regras-negocio.md#rn35)), planejado no backlog geral. O print registra o pedido e a concordância com o restante do fluxo, mas não comprova a atualização do documento do fluxo.
+
+!!! info "Versões do fluxo de pagamentos (conferido em 29/11/2026)"
+    | Versão | O que se sabe | Avaliada por Ciro? |
+    | --- | --- | --- |
+    | 24/09/2026, 3 páginas | Enviada por Guilherme no WhatsApp; Ciro pediu a rota de saque e concordou com o resto (print acima). | Sim, com o pedido de saque |
+    | 01/10/2026, 4 páginas | É o PDF publicado abaixo. Inclui o pedido de saque, a validação do valor mínimo e a carência de 30 dias. | Não há registro de que Ciro tenha visto esta versão |
+
+    **Coerência com o comportamento vigente:** a versão de 01/10 está de acordo com o [RF28](8.1requisitos-software.md#rf28), a [RN35](8.4regras-negocio.md#rn35), a [RN40](8.4regras-negocio.md#rn40) e a [RN41](8.4regras-negocio.md#rn41) (saque do saldo disponível para a chave Pix, carência de 30 dias e reserva do valor pedido). Há duas diferenças:
+
+    - o fluxo não informa o valor mínimo de saque; hoje ele é R$ 20,00, provisório ([RN42](8.4regras-negocio.md#rn42));
+    - o fluxo envia a disputa para uma fila de moderação no sistema, que foi retirada do MVP em 14/11 (RF38, ainda a confirmar com Ciro); no MVP, a disputa é tratada fora do sistema ([RN44](8.4regras-negocio.md#rn44), [RN56](8.4regras-negocio.md#rn56)).
+
+    **Versão atualizada (29/11/2026):** o diagrama abaixo redesenha o fluxo a partir do comportamento implementado e validado, já com o mínimo provisório e com a disputa fora do sistema. Ele **ainda não foi apresentado a Ciro** e será levado à demonstração da Iteração 10; as dúvidas e alterações que surgirem serão registradas aqui.
+
+```mermaid
+flowchart TD
+    A[Consumidor escolhe um combo] --> B[Cobrança criada no Asaas<br>Pix ou cartão, vence em 1 dia]
+    B --> C{Asaas confirma o pagamento?}
+    C -- não / vencida --> C1[Sem créditos<br>pagamento tardio: administração confere]
+    C -- sim --> D[Créditos disponíveis na carteira]
+    D --> E[Contratação de um horário<br>reserva o valor na mesma operação]
+    E --> F{Antes do horário}
+    F -- cancelamento --> F1[Devolução integral ao consumidor]
+    F -- sessão acontece --> G[Participantes registram o resultado<br>prazo de 48 h]
+    G -- os dois: ocorreu<br>ou prazo sem problema --> H[Liberação: 70% prestador, 30% plataforma]
+    G -- não ocorreu / problema --> G1[Valor segue retido<br>relato ao e-mail de SAC]
+    G1 --> G2[Administração decide fora do sistema<br>e executa por comando com motivo]
+    G2 -- devolver --> F1
+    G2 -- liberar --> H
+    H --> I[Carência de 30 dias]
+    I --> J[Saldo disponível para saque]
+    J --> K[Prestador pede o saque<br>mínimo R$ 20,00, provisório]
+    K --> L[Valor reservado e Pix enviado pelo Asaas]
+    L -- confirmado --> M[Saque pago]
+    L -- falhou --> J
+```
 
 #### Artefatos
 
@@ -336,8 +372,23 @@ Sem link de vídeo
 **Status:** Executada, conforme o [cronograma](6.cronograma-entregas.md). O período foi encerrado com RF14 e RF16 em andamento; ver o débito técnico na [Iteração 8](#iteracao-8).  
 **Período:** 14/10/2026 a 27/10/2026.
 
-!!! warning "Pontos em aberto"
-    A demonstração do incremento a Ciro ainda não foi registrada nesta página.
+### Resultado da iteração {#resultado-iteracao-6}
+
+Registro feito em 29/11/2026 a partir do histórico do repositório (branch `devloper`).
+
+| Data | O que foi integrado | Quem |
+| --- | --- | --- |
+| 21/10 | Base do back-end (Laravel) | Guilherme |
+| 22/10 | Rota de cadastro de usuário ([RF01](8.1requisitos-software.md#rf01)) | Pedro |
+| 23/10 | Login com JWT ([RF02](8.1requisitos-software.md#rf02)) e cadastro, consulta e edição de ofertas ([RF11](8.1requisitos-software.md#rf11)), integrando front e back | commit sem autor identificado no git |
+| 26–27/10 | Ajustes de desempenho e novo esquema do banco | Pedro e Guilherme |
+
+**Ficou em andamento:** [RF14](8.1requisitos-software.md#rf14) (agenda) e [RF16](8.1requisitos-software.md#rf16) (contratação), além de partes do perfil de prestação e do detalhe da oferta que só foram completadas na Iteração 9. Esses itens foram retomados na Iteração 8 e concluídos na Iteração 9 ([resultado da Iteração 9](#resultado-iteracao-9)). Com isso, o objetivo da iteração — um fluxo vertical do cadastro ao agendamento — não foi alcançado no período.
+
+**Revisão:** as integrações foram feitas por merge direto, sem pull request revisado. **Testes:** testes automáticos do back-end para cadastro, login e ofertas.
+
+!!! warning "Pendente"
+    **Demonstração do incremento a Ciro:** não foi realizada. Está prevista, junto com a das Iterações 7 a 9, para a [Iteração 10](#iteracao-10).
 
 ### Artefatos
 
@@ -370,18 +421,48 @@ Reunião interna de encerramento da iteração, em que a equipe percorreu e vali
 
 Caso o vídeo não carregue acima, assista diretamente no YouTube: [GameDuo | Validação das telas da Iteração 7](https://youtu.be/nKARX4PKzFA)
 
+Esta foi uma **revisão interna** das telas, feita pela equipe. Ela não substitui a avaliação do incremento pelo cliente, que ainda não aconteceu.
+
+### Resultado da iteração {#resultado-iteracao-7}
+
+Registro feito em 29/11/2026 a partir do histórico do repositório.
+
+| Data | O que foi integrado | Quem |
+| --- | --- | --- |
+| 01/11 | Primeira integração com o gateway Asaas (compra de créditos, [RF22](8.1requisitos-software.md#rf22)) | Guilherme |
+| 03–04/11 | Área administrativa: papel de administrador, consulta de usuários ([RF44](8.1requisitos-software.md#rf44)) e manutenção de jogos ([RF50](8.1requisitos-software.md#rf50)) | Pedro |
+| 09/11 | Merge da área administrativa na `devloper` | Guilherme |
+
+**Ficou em andamento:** [RF13](8.1requisitos-software.md#rf13), [RF15](8.1requisitos-software.md#rf15), [RF18](8.1requisitos-software.md#rf18) e [RF25](8.1requisitos-software.md#rf25). O RF44, planejado para a Iteração 9, foi adiantado. Os itens em andamento foram retomados na Iteração 8 e concluídos na Iteração 9. Sem a reserva de créditos, o incremento "créditos e reserva" ficou incompleto no período.
+
+**Revisão:** merge direto, sem pull request revisado. **Testes:** testes automáticos do back-end da área administrativa.
+
+!!! warning "Pendente"
+    **Demonstração do incremento a Ciro:** não foi realizada (Ciro esteve em viagem; houve uma reunião no período, sem demonstração registrada). Prevista para a [Iteração 10](#iteracao-10).
+
 ## Iteração 8 — Construção {#iteracao-8}
 
-**Status:** Em andamento.  
+**Status:** Executada. Os seis RFs em débito técnico listados abaixo foram construídos e validados pela equipe na [Iteração 9](#iteracao-9).  
 **Período:** 11/11/2026 a 17/11/2026.
 
 ### Decisões feitas pela equipe
 
 Devido a falta de conciliação de tempo com os usuários finais, foi decidido que os representantes citados serão removidos do escopo do projeto.
 
+### Resultado da iteração {#resultado-iteracao-8}
+
+Registro feito em 29/11/2026 a partir do histórico do repositório.
+
+| Data | O que foi integrado | Quem |
+| --- | --- | --- |
+| 12/11 | Telas de carteira, compra de moedas e pagamento ([RF22](8.1requisitos-software.md#rf22), [RF23](8.1requisitos-software.md#rf23)); senha forte no cadastro; confirmação antes de ações; testes do front (Vitest) | Rodrigo |
+| 13/11 | Merge das telas na `devloper` | commit sem autor identificado no git |
+
+**Ficou em andamento:** os itens próprios da Iteração 8 ([RF03](8.1requisitos-software.md#rf03), [RF26](8.1requisitos-software.md#rf26), [RF27](8.1requisitos-software.md#rf27), [RF31](8.1requisitos-software.md#rf31)) e os seis em débito. A entrega da Unidade 3 (17/11) foi feita com o fluxo de contratação ainda incompleto. O planejamento seguinte concentrou todos esses itens na Iteração 9 ([cronograma](6.cronograma-entregas.md#64-construcao)).
+
 !!! warning "Pontos em aberto"
-    - A demonstração do incremento a Ciro foi consolidada com a da Iteração 7 ao final da Iteração 8. O registro será incluído nesta seção quando recebido do cliente.
-    - **Débito técnico:** seis RFs não foram concluídos no período da iteração em que foram planejados e estão em andamento na Iteração 8:
+    - **Demonstração do incremento a Ciro:** a demonstração consolidada das Iterações 6 a 8, prevista para o fim desta iteração, **não foi realizada**. Ela passa para a [Iteração 10](#iteracao-10), já com o MVP completo.
+    - **Débito técnico (situação em 17/11):** seis RFs não foram concluídos no período da iteração em que foram planejados e estavam em andamento na Iteração 8:
         - Iteração 6: RF14 (configuração de agenda semanal) e RF16 (registro automático da contratação). As descrições do catálogo não corresponderam ao que a equipe planejou entregar, e o desalinhamento não foi percebido na época.
         - Iteração 7: RF13 (encerrar oferta), RF15 (consultar disponibilidade), RF18 (cancelar contratação) e RF25 (reservar créditos).
 
@@ -389,8 +470,28 @@ Devido a falta de conciliação de tempo com os usuários finais, foi decidido q
 
 ## Iteração 9 — Construção {#iteracao-9}
 
-**Status:** Planejada.  
+**Status:** Em andamento.  
 **Período:** 18/11/2026 a 01/12/2026.
+
+!!! abstract "Resumo"
+    Os 23 RFs e os 11 RNFs do MVP foram construídos e validados pela equipe com o sistema rodando e estão concluídos pelo [DoD](9.dordod.md#98-registros-de-conclusao-dod), exceto o RF09 (filtros de idioma e disponibilidade). A 1ª validação, em 25/11, gerou um inventário de correções. Os itens corrigíveis foram corrigidos, cada um com teste automático, e todo o sistema foi validado de novo em 28/11: 153 casos, com 142 aprovados. O que ainda não está aprovado depende de decisão do cliente ou é configuração do ambiente de produção.
+
+### Validação dos requisitos do MVP {#validacao-mvp}
+
+O resultado por requisito, as decisões pendentes com o cliente e as capturas de tela estão em [Validação do MVP](../entregas/validacao-mvp.md). O resultado de cada critério está no [registro de testes](9.dordod.md#961-registro-dos-itens-do-mvp-revalidacao-de-28112026).
+
+### Resultado da iteração {#resultado-iteracao-9}
+
+| Data | O que aconteceu |
+| --- | --- |
+| 23/11 | Os 15 RFs que faltavam (6 incompletos e 9 sem código) foram implementados em um único commit na branch `feat/finaliza-mvp`, sem autor identificado no git. |
+| 25/11 | 1ª validação: 135 casos, 15 achados. Auditoria do código identificou riscos de segurança e de dinheiro. |
+| 25–28/11 | Correções, uma por commit, cada uma com teste automático (branch `fix/finaliza-mvp`, Pedro). |
+| 28/11 | Revalidação completa: 153 casos, 142 aprovados. PR #44 aberto para a `devloper`. |
+
+**Ainda falta:** revisão do PR #44 por outro integrante e merge; decisões de Ciro sobre os valores provisórios; demonstração do MVP a Ciro, prevista para a [Iteração 10](#iteracao-10).
+
+**Efeito no processo:** o atraso das Iterações 6 a 8 concentrou a construção em poucos dias da Iteração 9, em um commit grande e sem revisão. A equipe compensou com validação caixa-preta completa e correções rastreáveis, mas a revisão por pares só acontece agora, no PR #44.
 
 ## Iteração 10 — Transição {#iteracao-10}
 
