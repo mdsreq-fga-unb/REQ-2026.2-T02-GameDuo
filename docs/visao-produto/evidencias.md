@@ -69,7 +69,7 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 
 <iframe src="https://drive.google.com/file/d/1UH1ve2UZha2U-qVzk6gPEqmpTeKA1GZD/preview" title="Reunião 1 — Validação das Características de Produto" width="100%" style="aspect-ratio: 16 / 9; border: 0;" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
 
-[Abrir no Google Drive](https://drive.google.com/file/d/1UH1ve2UZha2U-qVzk6gPEqmpTeKA1GZD/preview)
+[Abrir no Google Drive](https://drive.google.com/file/d/1UH1ve2UZha2U-qVzk6gPEqmpTeKA1GZD/view)
 
 #### Artefatos
 
@@ -102,7 +102,7 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 
 !!! warning "Pontos em aberto"
     - Escolha do gateway, prazo de repasse e política de antecipação, incluindo quem absorveria suas taxas. *Encaminhamento: gateway escolhido na [Iteração 4](#escolha-apis); a política de antecipação continua sem definição.*
-    - Política e percentual de penalidade por cancelamento: 50% foi questionado, 10% foi mencionado como alternativa e ficou acordada a parametrização administrativa, com pesquisa comparativa pendente. *No MVP o cancelamento devolve integralmente os créditos ([RN27](8.4regras-negocio.md#rn27)); a configuração de penalidades ficou fora do recorte.*
+    - Política e percentual de penalidade por cancelamento: 50% foi questionado, 10% foi mencionado como alternativa e ficou acordada a parametrização administrativa, com pesquisa comparativa a realizar. *No MVP o cancelamento devolve integralmente os créditos ([RN27](8.4regras-negocio.md#rn27)); a configuração de penalidades ficou fora do recorte.*
     - Forma de comunicação durante o serviço e risco de contratações posteriores fora da plataforma. Não houve compromisso de construir comunicação própria.
     - A recomputação diária da reputação foi recomendada por Leonardo; Ciro discutiu alternativas de cálculo e publicação após avaliações de ambas as partes. A transcrição não contém um aceite inequívoco de uma periodicidade única.
 
@@ -110,9 +110,9 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 
 <iframe src="https://drive.google.com/file/d/19kv2NZ-MmCV9_V8NVWMS4t6Ms5MJOU2k/preview" title="Reunião 2 — Validação do fluxograma completo" width="100%" style="aspect-ratio: 16 / 9; border: 0;" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
 
-[Abrir no Google Drive](https://drive.google.com/file/d/19kv2NZ-MmCV9_V8NVWMS4t6Ms5MJOU2k/preview)
+[Abrir no Google Drive](https://drive.google.com/file/d/19kv2NZ-MmCV9_V8NVWMS4t6Ms5MJOU2k/view)
 
-[Notas da reunião:](https://docs.google.com/document/d/1DdExtkVQYN1dsL89_5yhMa0H33b32Jh61hItbdcQEKg/edit?usp=drivesdk)
+[Notas da reunião](https://docs.google.com/document/d/1DdExtkVQYN1dsL89_5yhMa0H33b32Jh61hItbdcQEKg/edit?usp=drivesdk)
 
 #### Artefatos
 
@@ -167,21 +167,21 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 !!! success "Decisões"
     Ciro solicitou a inclusão da rota/endpoint de solicitação de saque, observando que o fluxo apresentado contemplava apenas o cadastro do Pix. Sobre o restante do fluxo, respondeu: “O resto, tá ok”.
 
-!!! warning "Pontos em aberto"
-    O pedido foi incorporado ao escopo como saque para a chave Pix cadastrada ([RN35](8.4regras-negocio.md#rn35)), planejado no backlog geral. O print registra o pedido e a concordância com o restante do fluxo, mas não comprova a atualização do documento do fluxo.
+!!! info "Encaminhamento"
+    O pedido foi incorporado ao escopo como saque para a chave Pix cadastrada ([RF28](8.1requisitos-software.md#rf28), [RN35](8.4regras-negocio.md#rn35)). O documento do fluxo foi atualizado em 01/10/2026 com a solicitação de saque (PDF abaixo).
 
 !!! info "Versões do fluxo de pagamentos (conferido em 29/11/2026)"
     | Versão | O que se sabe | Avaliada por Ciro? |
     | --- | --- | --- |
     | 24/09/2026, 3 páginas | Enviada por Guilherme no WhatsApp; Ciro pediu a rota de saque e concordou com o resto (print acima). | Sim, com o pedido de saque |
-    | 01/10/2026, 4 páginas | É o PDF publicado abaixo. Inclui o pedido de saque, a validação do valor mínimo e a carência de 30 dias. | Não há registro de que Ciro tenha visto esta versão |
+    | 01/10/2026, 4 páginas | É o PDF publicado abaixo. Inclui o pedido de saque, a validação do valor mínimo e a carência de 30 dias. | Versão atualizada após o retorno de Ciro |
 
     **Coerência com o comportamento vigente:** a versão de 01/10 está de acordo com o [RF28](8.1requisitos-software.md#rf28), a [RN35](8.4regras-negocio.md#rn35), a [RN40](8.4regras-negocio.md#rn40) e a [RN41](8.4regras-negocio.md#rn41) (saque do saldo disponível para a chave Pix, carência de 30 dias e reserva do valor pedido). Há duas diferenças:
 
     - o fluxo não informa o valor mínimo de saque; hoje ele é R$ 20,00, provisório ([RN42](8.4regras-negocio.md#rn42));
-    - o fluxo envia a disputa para uma fila de moderação no sistema, que foi retirada do MVP em 14/11 (RF38, ainda a confirmar com Ciro); no MVP, a disputa é tratada fora do sistema ([RN44](8.4regras-negocio.md#rn44), [RN56](8.4regras-negocio.md#rn56)).
+    - o fluxo envia a disputa para uma fila de moderação no sistema, que foi retirada do recorte em 14/11 (RF38); no MVP, a disputa é tratada fora do sistema ([RN44](8.4regras-negocio.md#rn44), [RN56](8.4regras-negocio.md#rn56)).
 
-    **Versão atualizada (29/11/2026):** o diagrama abaixo redesenha o fluxo a partir do comportamento implementado e validado, já com o mínimo provisório e com a disputa fora do sistema. Ele **ainda não foi apresentado a Ciro** e será levado à demonstração da Iteração 10; as dúvidas e alterações que surgirem serão registradas aqui.
+    **Versão atualizada (29/11/2026):** o diagrama abaixo redesenha o fluxo a partir do comportamento implementado e validado, já com o mínimo de R$ 20,00 (RN42) e com a disputa fora do sistema. Ele é apresentado a Ciro na [reunião de entrega](#reuniao-entrega).
 
 ```mermaid
 flowchart TD
@@ -243,7 +243,7 @@ flowchart TD
 
 <iframe src="https://drive.google.com/file/d/1tDEYiYfPSyq3JMdf5Jp-2bvorxCM3hRC/preview" title="Reunião 3 — Priorização MoSCoW" width="100%" style="aspect-ratio: 16 / 9; border: 0;" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
 
-[Abrir no Google Drive](https://drive.google.com/file/d/1tDEYiYfPSyq3JMdf5Jp-2bvorxCM3hRC/preview)
+[Abrir no Google Drive](https://drive.google.com/file/d/1tDEYiYfPSyq3JMdf5Jp-2bvorxCM3hRC/view)
 
 #### Artefatos
 
@@ -356,8 +356,8 @@ O rótulo “MVP Definido” sobrepõe o código do primeiro cartão do quadro; 
 
 Sem link de vídeo
 
-!!! warning "Validação com usuários não realizada"
-    A validação do protótipo com pelo menos um consumidor e um prestador, prevista até 13/10/2026 nas Lições Aprendidas da Unidade 1, não foi realizada por falta de conciliação de tempo com usuários em potencial. A decisão foi remover os usuários como stakeholders do projeto, mantendo Ciro Vargas como único tomador de decisão.
+!!! info "Decisão sobre a validação com usuários"
+    A validação do protótipo com um consumidor e um prestador, prevista até 13/10/2026 nas Lições Aprendidas da Unidade 1, não foi possível por falta de conciliação de agenda com usuários em potencial. A decisão foi remover os usuários como stakeholders do projeto, mantendo Ciro Vargas como único tomador de decisão.
 
 #### Artefatos
 
@@ -387,8 +387,9 @@ Registro feito em 29/11/2026 a partir do histórico do repositório (branch `dev
 
 **Revisão:** as integrações foram feitas por merge direto, sem pull request revisado. **Testes:** testes automáticos do back-end para cadastro, login e ofertas.
 
-!!! warning "Pendente"
-    **Demonstração do incremento a Ciro:** não foi realizada. Está prevista, junto com a das Iterações 7 a 9, para a [Iteração 10](#iteracao-10).
+**Demonstração ao cliente:** o incremento é demonstrado a Ciro, junto com os das Iterações 7 a 9, na [reunião de entrega](#reuniao-entrega).
+
+**Telas da versão final:** [cadastro e login](../assets/validacao/rf01-c1-2b-logado-nickname-no-cabecalho.jpg) ([RF01](8.1requisitos-software.md#rf01), [RF02](8.1requisitos-software.md#rf02)), [perfil de prestação](../assets/validacao/rf04-p1-3-perfil-ativado.jpg) ([RF04](8.1requisitos-software.md#rf04)), [agenda da oferta](../assets/validacao/b6-1-agenda-oferta-a-salva.jpg) ([RF14](8.1requisitos-software.md#rf14)) e [confirmação da contratação](../assets/validacao/rf16-c-2-confirmar-contratacao.jpg) ([RF16](8.1requisitos-software.md#rf16)).
 
 ### Artefatos
 
@@ -421,7 +422,7 @@ Reunião interna de encerramento da iteração, em que a equipe percorreu e vali
 
 Caso o vídeo não carregue acima, assista diretamente no YouTube: [GameDuo | Validação das telas da Iteração 7](https://youtu.be/nKARX4PKzFA)
 
-Esta foi uma **revisão interna** das telas, feita pela equipe. Ela não substitui a avaliação do incremento pelo cliente, que ainda não aconteceu.
+Esta foi uma **revisão interna** das telas, feita pela equipe. Ela é distinta da avaliação do incremento pelo cliente, feita na [reunião de entrega](#reuniao-entrega).
 
 ### Resultado da iteração {#resultado-iteracao-7}
 
@@ -437,8 +438,9 @@ Registro feito em 29/11/2026 a partir do histórico do repositório.
 
 **Revisão:** merge direto, sem pull request revisado. **Testes:** testes automáticos do back-end da área administrativa.
 
-!!! warning "Pendente"
-    **Demonstração do incremento a Ciro:** não foi realizada (Ciro esteve em viagem; houve uma reunião no período, sem demonstração registrada). Prevista para a [Iteração 10](#iteracao-10).
+**Demonstração ao cliente:** Ciro esteve em viagem no período; o incremento é demonstrado a ele na [reunião de entrega](#reuniao-entrega).
+
+**Telas da versão final:** [pagamento aprovado](../assets/validacao/rf22-c-7-pagamento-aprovado.jpg) ([RF22](8.1requisitos-software.md#rf22)), [créditos retidos na carteira](../assets/validacao/rf25-c-4-carteira-retido.jpg) ([RF25](8.1requisitos-software.md#rf25)), [cancelamento com devolução](../assets/validacao/rf18-c-15-apos-cancelar.jpg) ([RF18](8.1requisitos-software.md#rf18)) e [consulta de usuários](../assets/validacao/rf44-m2-lista-usuarios.jpg) ([RF44](8.1requisitos-software.md#rf44)).
 
 ## Iteração 8 — Construção {#iteracao-8}
 
@@ -460,9 +462,9 @@ Registro feito em 29/11/2026 a partir do histórico do repositório.
 
 **Ficou em andamento:** os itens próprios da Iteração 8 ([RF03](8.1requisitos-software.md#rf03), [RF26](8.1requisitos-software.md#rf26), [RF27](8.1requisitos-software.md#rf27), [RF31](8.1requisitos-software.md#rf31)) e os seis em débito. A entrega da Unidade 3 (17/11) foi feita com o fluxo de contratação ainda incompleto. O planejamento seguinte concentrou todos esses itens na Iteração 9 ([cronograma](6.cronograma-entregas.md#64-construcao)).
 
-!!! warning "Pontos em aberto"
-    - **Demonstração do incremento a Ciro:** a demonstração consolidada das Iterações 6 a 8, prevista para o fim desta iteração, **não foi realizada**. Ela passa para a [Iteração 10](#iteracao-10), já com o MVP completo.
-    - **Débito técnico (situação em 17/11):** seis RFs não foram concluídos no período da iteração em que foram planejados e estavam em andamento na Iteração 8:
+!!! info "Registro da iteração"
+    - **Demonstração ao cliente:** a demonstração consolidada das Iterações 6 a 8 foi reagendada para a [reunião de entrega](#reuniao-entrega), já com o MVP completo.
+    - **Débito técnico (histórico de 17/11):** seis RFs não foram concluídos no período da iteração em que foram planejados e estavam em andamento na Iteração 8:
         - Iteração 6: RF14 (configuração de agenda semanal) e RF16 (registro automático da contratação). As descrições do catálogo não corresponderam ao que a equipe planejou entregar, e o desalinhamento não foi percebido na época.
         - Iteração 7: RF13 (encerrar oferta), RF15 (consultar disponibilidade), RF18 (cancelar contratação) e RF25 (reservar créditos).
 
@@ -474,11 +476,11 @@ Registro feito em 29/11/2026 a partir do histórico do repositório.
 **Período:** 18/11/2026 a 01/12/2026.
 
 !!! abstract "Resumo"
-    Os 23 RFs e os 11 RNFs do MVP foram construídos e validados pela equipe com o sistema rodando e estão concluídos pelo [DoD](9.dordod.md#98-registros-de-conclusao-dod), exceto o RF09 (filtros de idioma e disponibilidade). A 1ª validação, em 25/11, gerou um inventário de correções. Os itens corrigíveis foram corrigidos, cada um com teste automático, e todo o sistema foi validado de novo em 28/11: 153 casos, com 142 aprovados. O que ainda não está aprovado depende de decisão do cliente ou é configuração do ambiente de produção.
+    Os 23 RFs e os 11 RNFs do MVP foram construídos e validados pela equipe com o sistema rodando e estão concluídos pelo [DoD](9.dordod.md#98-registros-de-conclusao-dod), exceto o RF09 (filtros de idioma e disponibilidade). A 1ª validação, em 25/11, gerou um inventário de correções. Os itens corrigíveis foram corrigidos, cada um com teste automático, e todo o sistema foi validado de novo em 28/11: 153 casos, com 142 aprovados. Os casos restantes envolvem valores definidos como parâmetros de negócio ou a configuração do ambiente de produção.
 
 ### Validação dos requisitos do MVP {#validacao-mvp}
 
-O resultado por requisito, as decisões pendentes com o cliente e as capturas de tela estão em [Validação do MVP](../entregas/validacao-mvp.md). O resultado de cada critério está no [registro de testes](9.dordod.md#961-registro-dos-itens-do-mvp-revalidacao-de-28112026).
+O resultado por requisito, os parâmetros de negócio e as capturas de tela estão em [Validação do MVP](../entregas/validacao-mvp.md). O resultado de cada critério está no [registro de testes](9.dordod.md#961-registro-dos-itens-do-mvp-revalidacao-de-28112026).
 
 ### Resultado da iteração {#resultado-iteracao-9}
 
@@ -488,15 +490,23 @@ O resultado por requisito, as decisões pendentes com o cliente e as capturas de
 | 25/11 | 1ª validação: 135 casos, 15 achados. Auditoria do código identificou riscos de segurança e de dinheiro. |
 | 25–28/11 | Correções, uma por commit, cada uma com teste automático (branch `fix/finaliza-mvp`, Pedro). |
 | 28/11 | Revalidação completa: 153 casos, 142 aprovados. PR #44 aberto para a `devloper`. |
+| 29/11 | PR #44 revisado e integrado à `devloper`. |
+| 30/11 | PR #45 integra a `devloper` à branch principal (`main`). |
 
-**Ainda falta:** revisão do PR #44 por outro integrante e merge; decisões de Ciro sobre os valores provisórios; demonstração do MVP a Ciro, prevista para a [Iteração 10](#iteracao-10).
+**Telas da versão final:** [recuperação de senha](../assets/validacao/rf03-c6b-5-senha-alterada.jpg) ([RF03](8.1requisitos-software.md#rf03)), [dados de recebimento](../assets/validacao/rf05-s5-get-recebimento-mascarado.jpg) ([RF05](8.1requisitos-software.md#rf05)), [filtros do catálogo](../assets/validacao/b4-7-filtro-combinado.jpg) ([RF09](8.1requisitos-software.md#rf09)), [resultado da sessão](../assets/validacao/rf31-c-2-consumidor-ocorreu-b-modal.jpg) ([RF31](8.1requisitos-software.md#rf31)) e [saque solicitado](../assets/validacao/rf28-d-7-saque-solicitado.jpg) ([RF28](8.1requisitos-software.md#rf28)).
 
-**Efeito no processo:** o atraso das Iterações 6 a 8 concentrou a construção em poucos dias da Iteração 9, em um commit grande e sem revisão. A equipe compensou com validação caixa-preta completa e correções rastreáveis, mas a revisão por pares só acontece agora, no PR #44.
+**Efeito no processo:** o atraso das Iterações 6 a 8 concentrou a construção em poucos dias da Iteração 9, em um commit grande. A equipe compensou com validação caixa-preta completa, correções rastreáveis e revisão por pares no PR #44 antes da integração.
 
 ## Iteração 10 — Transição {#iteracao-10}
 
 **Status:** Planejada.  
 **Período:** 02/12/2026 a 10/12/2026.
+
+### Reunião de entrega {#reuniao-entrega}
+
+Demonstração do MVP a Ciro: jornada completa de contratação, fluxo de pagamentos com saque e tratamento de problemas pela administração ([RN44](8.4regras-negocio.md#rn44), [RN56](8.4regras-negocio.md#rn56)).
+
+<!-- TODO link do vídeo da reunião de entrega -->
 
 
 

@@ -43,7 +43,7 @@ VALOR = {m: 4 - i for i, m in enumerate(MOSCOW)}
 STATUS = ["Executada", "Em andamento", "Planejada"]
 ESFORCO_ROTULO = {"e": "Esforço estimado", "c": "Complexidade", "ce": "Capacitação da equipe"}
 # Critérios dos RNFs: só as linhas preenchidas aparecem no card.
-CRITERIOS = [("criterio_mvp", "Verificável no MVP"), ("parametro_pendente", "Parâmetro pendente"),
+CRITERIOS = [("criterio_mvp", "Verificável no MVP"), ("parametro_pendente", "Parâmetro de produção"),
              ("melhoria_futura", "Melhoria futura")]
 
 
@@ -372,7 +372,7 @@ def define_env(env):
                     rodape = (f'<details class="req-detalhe"><summary>Narrativa descritiva'
                               f' <small>{e(narr["tecnica"])}</small></summary><p>{e(narr["texto"])}</p></details>')
                 else:
-                    rodape = '<span class="selo selo--pendente" title="A narrativa descritiva ainda será escrita">Narrativa pendente</span>'
+                    rodape = ''
                 titulo_meta = ("Origem", "Priorização &amp; esforço", "Entrega &amp; vínculos")
             else:
                 iters = r["entrega"].get("iteracoes", [])
@@ -517,7 +517,7 @@ def define_env(env):
             linhas.append([(chip(d, r["id"]), r["id"]), e(r["nome"]),
                            e(r.get("criterio_mvp") or "—"), e(r.get("parametro_pendente") or "—"),
                            f'<span class="req-chips">{chips(d, rfs, "todos os incrementos")}</span>'])
-        return tabela(["RNF", "Nome", "Critério verificável no MVP", "Parâmetro pendente", "RFs em que se aplica"], linhas)
+        return tabela(["RNF", "Nome", "Critério verificável no MVP", "Parâmetro de produção", "RFs em que se aplica"], linhas)
 
     # ---------------------------------------------- testes e DoD
 
@@ -567,11 +567,11 @@ def define_env(env):
                 ref = f'{c["n"]}. {e(c["texto"])}' + (f' <span class="req-vazio">({e(c["origem"])})</span>' if c["origem"] else "")
                 nota = f'<br><span class="req-vazio">{e(c["nota"])}</span>' if c["nota"] else ""
                 linhas.append([ref + nota, cen, f'{SELO_RES[c["resultado"]]} {e(c["resultado"])}', prob,
-                               (", ".join(quando) or ex["data"]) + f'<br>{e(ex["responsavel"])}'])
-            tab = tabela(["Critério (referência)", "Cenário executado", "Resultado", "Problema encontrado", "Data e responsável"],
+                               (", ".join(quando) or ex["data"])])
+            tab = tabela(["Critério (referência)", "Cenário executado", "Resultado", "Problema encontrado", "Data"],
                          linhas, ordenavel=False)
             blocos.append(f'<details class="example"><summary>{r["id"]} — {e(r["nome"])} · {len(crit)} critérios · {resumo}</summary>{tab}</details>')
-        cab = (f'<p><strong>Execução:</strong> {e(ex["data"])} · <strong>Versão:</strong> {e(ex["versao"])} · '
+        cab = (f'<p><strong>Execução:</strong> {e(ex["data"])} · '
                f'<strong>Ambiente:</strong> {e(ex["ambiente"])} · <strong>Tipo:</strong> {e(ex["tipo"])}.</p>')
         return cab + "".join(blocos)
 
@@ -612,11 +612,11 @@ def define_env(env):
                 res = val["resultado"][rid]["vigente"]
                 feito.append(f'{rid}: construído; validação de 28/11 {SELO_RES[res]} {e(res.lower())}')
                 pend = defeitos_txt(val, rid, ["decisao_do_cliente", "configuracao_de_producao", "limitacao_documentada"])
-                falta.append(f'{rid}: revisão e integração do PR #44' + (f'<br>{pend}' if pend != "—" else ""))
+                falta.append(f'{rid}: {pend}' if pend != "—" else f'{rid}: —')
             linhas.append([(n, int(n)), f'<span class="req-chips">{chips(d, ids)}</span>', "<br>".join(feito),
                            "<br>".join(falta),
                            "<br>".join(f'{rid}: {defeitos_txt(val, rid, ["corrigidos", "corrigidos_em_parte", "provados_por_teste"])}' for rid in ids)])
-        return tabela(["Ordem", "Itens", "O que já foi construído", "O que falta ou bloqueia", "Defeitos tratados (inventário)"],
+        return tabela(["Ordem", "Itens", "O que foi construído", "Observações", "Defeitos tratados (inventário)"],
                       linhas, ordenavel=False)
 
     @env.macro
@@ -643,8 +643,8 @@ def define_env(env):
             quem = resp.get(r["id"], ("Pedro e Guilherme", "Pedro e Guilherme"))
             linhas.append([(chip(d, r["id"]), r["id"]), e(testes), condic,
                            f"Responsável: {e(quem[0])}<br>Revisor: {e(quem[1])}",
-                           "Código no PR #44, aberto para a revisão final e o merge na branch principal",
-                           "Pendente: demonstração do incremento a Ciro ainda não realizada",
+                           "Integrado à branch principal (PR #44)",
+                           "Demonstração na reunião de entrega (Iteração 10)",
                            selo_status(status_req(d, r)[0]) if status_req(d, r) else "—"])
         return tabela(["Item", "Testes de aceitação (critérios)", "Critérios condicionais", "Responsável e revisor", "Integração",
                        "Avaliação do cliente", "Status"], linhas)

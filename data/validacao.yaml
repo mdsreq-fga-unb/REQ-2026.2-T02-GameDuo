@@ -1046,7 +1046,7 @@ itens:
       testes_automaticos: 0
     - n: 11
       origem: "RN42"
-      texto: "a solicitação deve respeitar um valor mínimo permitido (valor ainda não informado)"
+      texto: "a solicitação deve respeitar um valor mínimo permitido (R$ 20,00 no MVP)"
       resultado: "Aprovado"
       casos: ["D-RN42"]
       nota: ""
@@ -1065,7 +1065,7 @@ itens:
       texto: "consumidor e prestador informam o resultado depois do horário da sessão"
       resultado: "Aprovado"
       casos: ["C-RF31a"]
-      nota: "o momento exato (início ou fim da sessão) é decisão do cliente (B71)"
+      nota: "no MVP, o registro é aceito a partir do início da sessão (RN54)"
       testes_automaticos: 1
     - n: 3
       origem: "narrativa"
@@ -1769,7 +1769,7 @@ casos:
     problema: "—"
     em: "28/11/2026 22:22"
   "D-RN42":
-    cenario: "Sacar R$ 10 (abaixo do mínimo provisório de R$ 20)"
+    cenario: "Sacar R$ 10 (abaixo do mínimo de R$ 20)"
     esperado: "recusado com o valor mínimo"
     obtido: "422 \"O valor mínimo de saque é R$ 20,00.\""
     resultado: "Aprovado"

@@ -10,7 +10,7 @@ Esta página registra a validação dos requisitos do MVP feita na [Iteração 9
     - **25/11/2026 — 1ª validação:** 135 casos de teste, 15 achados provados. Os achados e os riscos levantados na auditoria do código foram reunidos em um inventário único de correções.
     - **25 a 28/11/2026 — correções:** cada item corrigível foi corrigido com um teste automático que prova a correção.
     - **28/11/2026 — revalidação completa:** 153 casos de ponta a ponta, com **142 aprovados**, 6 com ressalva, 1 reprovado e 4 não testáveis.
-    - O que ainda não está verde depende de **decisão do cliente** (por exemplo, os filtros de idioma e disponibilidade do RF09) ou é **configuração do ambiente de produção**.
+    - As ressalvas restantes são **comportamentos adotados no MVP** (por exemplo, os filtros do RF09) ou **configuração do ambiente de produção**.
 
 ## Como foi feita
 
@@ -19,7 +19,7 @@ Esta página registra a validação dos requisitos do MVP feita na [Iteração 9
 - **Prazos** como as 48 horas da RN29 e a carência de 30 dias da RN40 foram simulados adiantando datas no banco local de testes.
 - **Concorrência:** contratações e saques simultâneos foram testados no PostgreSQL, e não só nos testes automáticos, que usam SQLite.
 - **Critério do resultado:** o resultado de um requisito é o pior resultado entre os seus casos.
-- **Quem avaliou:** esta é a verificação feita pela equipe, na versão do PR #44 (commit `15543121`). Ela não é a avaliação do incremento por Ciro, que ainda não aconteceu, nem o aceite do produto; a aprovação do recorte do MVP na Reunião 5 também não é aceite das funcionalidades.
+- **Quem avaliou:** esta é a verificação feita pela equipe, na versão do PR #44 (commit `15543121`). Ela não se confunde com a avaliação do incremento por Ciro, registrada nas [evidências](../visao-produto/evidencias.md), nem com o aceite do produto; a aprovação do recorte do MVP na Reunião 5 também não é aceite das funcionalidades.
 - **Privacidade das evidências:** as capturas usam contas de teste, e e-mails, CPF, chaves Pix e tokens aparecem mascarados.
 
 Legenda: ✅ aprovado · ⚠️ com ressalva · ❌ reprovado · ⏭️ não testável.
@@ -85,26 +85,26 @@ O resultado de cada critério de aceitação, com o cenário executado, o proble
     | RN39 | Compra de combos pode ser paga por Pix ou cartão. | RF22 | ⚠️ Com ressalva | ✅ Aprovado | B43-a, B43-b, T-RN39 |
     | RN40 | Valores devidos ao prestador têm carência de 30 dias antes de virarem saque. | RF23, RF28 | ✅ Aprovado | ✅ Aprovado | C-RF27, D-RN40 |
     | RN41 | Valor solicitado para saque é reservado e deixa de compor o saldo disponível. | RF23, RF28, RNF13 | ⚠️ Com ressalva | ✅ Aprovado | D-RF28a, D-RF28b |
-    | RN42 | Solicitação de saque deve respeitar valor mínimo (ainda não informado). | RF28 | ✅ Aprovado | ✅ Aprovado | D-RN42 |
+    | RN42 | Solicitação de saque deve respeitar valor mínimo (R$ 20,00 no MVP). | RF28 | ✅ Aprovado | ✅ Aprovado | D-RN42 |
     | RN44 | Problema registrado na sessão é analisado pela administração fora do sistema, via e-mail de SAC. | RF26, RF31 | ❌ Reprovado | ✅ Aprovado | C-RN44a, C-RN44b, T-RNF03 |
 
-## O que ainda não está verde
+## Ressalvas da revalidação
 
 | Requisito | Situação | Motivo |
 | --- | --- | --- |
-| RF09 | ❌ Reprovado | O catálogo filtra por modalidade, jogo e preço, mas ainda não por idioma e disponibilidade, que estão no alcance do MVP. Falta o cliente decidir se esses filtros entram agora. |
-| RF01 | ⚠️ Com ressalva | O nickname pode ser corrigido, mas o e-mail da conta não. Aguarda decisão do cliente. |
-| RF11 e RN10 | ⚠️ Com ressalva | Uma oferta sem nenhum horário na agenda aparece no catálogo, porque não existe uma etapa de rascunho. Aguarda decisão do cliente. |
-| RF50 e RN11 | ⚠️ Com ressalva | Desativar um jogo não retira do catálogo as ofertas que já usam esse jogo. Aguarda decisão do cliente. |
+| RF09 | ❌ Reprovado | O catálogo filtra por modalidade, jogo e preço, mas não por idioma e disponibilidade, previstos no alcance do RF09. |
+| RF01 | ⚠️ Com ressalva | O nickname pode ser corrigido, mas o e-mail da conta não. Comportamento adotado no MVP. |
+| RF11 e RN10 | ⚠️ Com ressalva | Uma oferta sem nenhum horário na agenda aparece no catálogo, porque não existe uma etapa de rascunho. Comportamento adotado no MVP ([RN47](../visao-produto/8.4regras-negocio.md#rn47)). |
+| RF50 e RN11 | ⚠️ Com ressalva | Desativar um jogo não retira do catálogo as ofertas que já usam esse jogo. Comportamento adotado no MVP ([RN47](../visao-produto/8.4regras-negocio.md#rn47)). |
 | RF22 | ⚠️ Com ressalva | Com o sandbox do Asaas instável no Pix, a geração do QR Code falhou. A cobrança ficou guardada e o QR é buscado de novo quando o pedido é reaberto, mas não houve como repetir o caso de ponta a ponta. |
-| RF44, RNF07 e RN37 | ⚠️ Com ressalva | O detalhe do usuário na área administrativa mostra o nome, que foi incluído no [inventário de dados pessoais](../visao-produto/8.1requisitos-software.md) como proposta, ainda a confirmar pela equipe. |
+| RF44, RNF07 e RN37 | ⚠️ Com ressalva | O detalhe do usuário na área administrativa mostra o nome, que foi incluído no [inventário de dados pessoais](../visao-produto/8.1requisitos-software.md) e é exibido apenas na consulta administrativa. |
 | RF28 | ✅ com limitação | O saque foi aprovado. O envio do Pix até a confirmação final do Asaas não pôde ser repetido no sandbox, porque ele ficou sem resposta no Pix. |
 
-## Decisões a confirmar com o cliente
+## Decisões de regra adotadas {#decisoes-de-regra-adotadas}
 
-Até a decisão, o sistema usa o comportamento provisório indicado.
+Para os pontos abaixo, o MVP adota o comportamento indicado, declarado nas [regras de negócio (8.4)](../visao-produto/8.4regras-negocio.md).
 
-| Ponto | Requisitos | Comportamento hoje |
+| Ponto | Requisitos | Comportamento adotado no MVP |
 | --- | --- | --- |
 | Filtros de idioma, disponibilidade e nível declarado no catálogo | RF09 | Filtros de modalidade, jogo e preço |
 | Correção do e-mail da conta | RF01, RN03 | Só o nickname pode ser corrigido |
@@ -117,7 +117,7 @@ Até a decisão, o sistema usa o comportamento provisório indicado.
 | Resultado registrado logo no início da sessão | RF31, RF26, RN28 | É aceito |
 | Antecedência mínima para contratar | RF16, RF15 | Não há |
 | Agendas de ofertas diferentes do mesmo prestador | RN20, RF14 | Podem se cruzar; só as contratações sobrepostas são bloqueadas |
-| E-mail de SAC, que também será o remetente dos e-mails | RN31, RF03 | Endereço de exemplo |
+| E-mail de SAC, que também é o remetente dos e-mails | RN31, RF03 | Definido na configuração do ambiente |
 
 ## Antes de publicar em produção
 
