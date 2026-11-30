@@ -99,7 +99,7 @@ O resultado de cada critério de aceitação, com o cenário executado, o proble
 | RF44, RNF07 e RN37 | ⚠️ Com ressalva | O detalhe do usuário na área administrativa mostra o nome, que foi incluído no [inventário de dados pessoais](../visao-produto/8.1requisitos-software.md) e é exibido apenas na consulta administrativa. |
 | RF28 | ✅ com limitação | O saque foi aprovado. O envio do Pix até a confirmação final do Asaas não pôde ser repetido no sandbox, porque ele ficou sem resposta no Pix. |
 
-## Decisões de regra adotadas {#decisoes-de-regra-adotadas}
+## Decisões de regra adotadas { #decisoes-de-regra-adotadas }
 
 Para os pontos abaixo, o MVP adota o comportamento indicado, declarado nas [regras de negócio (8.4)](../visao-produto/8.4regras-negocio.md).
 
