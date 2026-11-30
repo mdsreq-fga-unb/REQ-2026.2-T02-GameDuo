@@ -1,0 +1,1099 @@
+# Fonte única dos requisitos do GameDuo.
+#
+# Todas as páginas que listam requisitos (catálogo, backlog, priorização, MVP,
+# rastreabilidade e cronograma) são geradas a partir deste arquivo pelo
+# mkdocs-macros-plugin (ver main.py). Para alterar um requisito, altere APENAS aqui.
+#
+# Campos dos RFs
+#   id, nome               identidade estável do requisito
+#   descricao              descrição atual do comportamento ("O sistema deve...")
+#   narrativa_descritiva   declaração na técnica de Narrativas Descritivas, a escrever:
+#     tecnica              "Texto narrativo" | "Caso de uso (breve descrição)" | "Cenário narrativo"
+#     texto                a narrativa
+#   origem                 características de produto (CP) — o OE vem de produto.yaml
+#   origem_levantamento    opcional; lista de {evidencia, decisao}: a reunião ou validação
+#                          da página Evidências (âncora reuniao-1, reuniao-2,
+#                          validacao-pagamentos, reuniao-3, reuniao-4 ou reuniao-5) e a
+#                          decisão ou necessidade registrada nela
+#   priorizacao.moscow     Must Have (4) | Should Have (3) | Could Have (2) | Won't Have (1)
+#   priorizacao.esforco    notas 1–4 de esforço (e), complexidade (c) e capacitação (ce);
+#                          média e ET são calculados na renderização, nunca digitados
+#   entrega.escopo         MVP | Backlog
+#   entrega.jornada        parte da jornada do MVP que o requisito apoia
+#   entrega.iteracao       iteração planejada (o status vem de cronograma.yaml)
+#   entrega.status         opcional; quando preenchido, substitui o status da iteração.
+#                          Usado quando o item não foi concluído no período da iteração
+#                          planejada (Executada | Em andamento | Planejada)
+#   entrega.alcance_mvp    opcional; quando preenchido, o RF está no MVP com alcance parcial
+#                          ("MVP parcial") e o texto diz o que entra e o que fica de fora
+#   rnfs_associados        vínculos RF→RNF já documentados nas regras de negócio e
+#                          nos critérios dos RNFs; lista parcial, a revisar pela equipe
+#   depende_de             RFs que precisam estar disponíveis para que o requisito
+#                          funcione no fluxo do MVP (preenchido apenas nos RFs do MVP)
+#
+# Campos dos RNFs
+#   classificacao             classificação URPS+/Sommerville
+#   criterio_mvp              o que já é verificável no MVP (opcional)
+#   parametro_pendente        parâmetro ainda a definir, sem valor estimado (opcional)
+#   melhoria_futura           melhoria prevista para versões futuras (opcional)
+#   entrega.tratamento        tratamento registrado no quadro "MVP Definido"
+#   entrega.iteracoes         iterações em que o RNF passa a se aplicar
+#   entrega.status            opcional; quando preenchido, substitui o status calculado
+#                             a partir das iterações (Executada | Em andamento | Planejada)
+
+rf:
+- id: RF01
+  nome: Cadastrar usuários
+  descricao: O sistema deve permitir o cadastro de usuários com e-mail, senha e nickname público, permitindo corrigir os dados informados.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Uma pessoa que conhece o GameDuo decide criar sua conta. Ela informa um nickname, que será sua identificação pública, um e-mail e uma senha. O sistema confere se o e-mail e o nickname ainda não estão em uso e se a senha atende às regras de segurança; se algo estiver errado, indica o campo a corrigir sem perder o que já foi preenchido. Criada a conta, a mesma pessoa pode contratar serviços e, se quiser, passar a oferecê-los, sem um segundo cadastro. Depois, ela pode corrigir seus dados na área da conta.'
+  origem: [CP7]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Fluxo de cadastro mantido como apresentado; uma mesma conta contrata e presta serviços.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 1, c: 2, ce: 2}
+  entrega:
+    escopo: MVP
+    jornada: Conta e acesso
+    iteracao: 6
+  rnfs_associados: []
+  depende_de: []
+- id: RF02
+  nome: Autenticar usuários
+  descricao: O sistema deve permitir ao usuário acessar o sistema após a validação das credenciais informadas.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Com a conta criada, o usuário informa seu e-mail e sua senha para entrar no GameDuo. Se as credenciais estiverem corretas, o sistema abre a sessão e libera as funções da conta, como contratar, ofertar serviços ou, para quem tem autorização, acessar a área administrativa. Se estiverem incorretas, o sistema informa que o acesso não foi possível, sem revelar qual dos dois dados está errado. Visitantes continuam podendo navegar pelo catálogo sem entrar, mas precisam se autenticar para contratar.'
+  origem: [CP7]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Fluxo de login mantido como apresentado.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: MVP
+    jornada: Conta e acesso
+    iteracao: 6
+  rnfs_associados: [RNF02]
+  depende_de: [RF01]
+- id: RF03
+  nome: Recuperar senha
+  descricao: O sistema deve permitir ao usuário recuperar a senha por e-mail e definir uma nova senha após validar a solicitação.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Um usuário esqueceu a senha e pede para recuperá-la informando o e-mail da conta. O sistema envia a esse e-mail um código ou link de uso único, válido por 30 minutos. Com ele, o usuário define uma nova senha, e a anterior deixa de funcionar. Se o código estiver vencido ou já tiver sido usado, o sistema recusa a troca e permite pedir um novo. A recuperação é feita apenas por e-mail.'
+  origem: [CP7]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Presente no fluxograma completo validado.
+  priorizacao:
+    moscow: Should Have
+    esforco: {e: 2, c: 3, ce: 2}
+  entrega:
+    escopo: MVP
+    jornada: Conta e acesso
+    iteracao: 8
+  rnfs_associados: []
+  depende_de: [RF01]
+- id: RF04
+  nome: Configurar perfil de prestação
+  descricao: O sistema deve permitir ao prestador configurar sua apresentação, jogos, nível declarado, modalidades, formatos de atendimento e idiomas.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Um usuário que quer oferecer coaching ou duo configura seu perfil de prestação. Ele escreve uma apresentação e informa os jogos em que atua, com o nível que declara ter em cada um, além das modalidades, dos formatos de atendimento e dos idiomas. O nível é declarado pelo próprio prestador e não é verificado pelo sistema no MVP. Ao configurar o perfil, o usuário passa a poder publicar ofertas, sem perder a possibilidade de contratar serviços como consumidor.'
+  origem: [CP2]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: 'Conta única: a mesma conta pode contratar e prestar serviços.'
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 3, c: 2, ce: 1}
+  entrega:
+    escopo: MVP
+    jornada: Perfil de prestação
+    iteracao: 6
+  rnfs_associados: []
+  depende_de: [RF02]
+- id: RF05
+  nome: Manter dados de recebimento
+  descricao: O sistema deve permitir ao prestador cadastrar e atualizar os dados bancários utilizados para recebimento.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Antes de solicitar um saque, o prestador cadastra os dados que serão usados para receber: a chave Pix e o CPF. Ele pode atualizar esses dados quando precisar. O sistema só permite pedir saque quando os dados obrigatórios estiverem completos e mostra apenas ao próprio prestador as informações cadastradas.'
+  origem: [CP4]
+  origem_levantamento:
+  - evidencia: reuniao-1
+    decisao: Prever cadastro bancário do prestador.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 2, c: 2, ce: 3}
+  entrega:
+    escopo: MVP
+    jornada: Perfil de prestação
+    iteracao: 9
+  rnfs_associados: []
+  depende_de: [RF04]
+- id: RF06
+  nome: Verificar credencial de jogo
+  descricao: O sistema deve permitir ao usuário vincular sua conta de jogo ao perfil e apresentar o resultado da verificação da credencial pela integração disponível.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP1]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 3, c: 3, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF07
+  nome: Consultar perfil de prestador
+  descricao: O sistema deve permitir ao usuário consultar a apresentação, os jogos, as modalidades, as credenciais verificadas, a reputação e os indicadores do prestador.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Antes de contratar, o consumidor abre o perfil de um prestador para conhecê-lo. O sistema mostra a apresentação, os jogos, as modalidades e o nível que o prestador declarou. No MVP, credenciais verificadas, reputação e indicadores de atendimento ainda não existem, e o perfil deixa claro que o nível é declarado, sem comprovar a habilidade técnica do prestador.'
+  origem: [CP1, CP2]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Selo de verificação opcional e sem restrição a prestadores sem selo; no MVP o nível é declarado (RN13).
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 3, c: 3, ce: 1}
+  entrega:
+    escopo: MVP
+    jornada: Perfil de prestação
+    iteracao: 9
+    alcance_mvp: No MVP, o perfil exibe apresentação, jogos, modalidades e o nível declarado pelo prestador (RN13). Credenciais verificadas, reputação e indicadores dependem de RF06, RF08 e RF34, fora do recorte. Consultar o perfil não comprova o nível técnico do prestador.
+  rnfs_associados: []
+  depende_de: [RF04]
+- id: RF08
+  nome: Calcular indicadores de atendimento
+  descricao: O sistema deve calcular a quantidade de sessões concluídas e a taxa de comparecimento do prestador a partir dos registros de atendimento.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP2]
+  priorizacao:
+    moscow: Could Have
+    esforco: {e: 4, c: 2, ce: 3}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF09
+  nome: Filtrar ofertas do catálogo
+  descricao: O sistema deve permitir ao usuário buscar ofertas no catálogo, aplicando filtros de modalidade, jogo, elo, preço, idioma, disponibilidade, reputação e selo.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Um jogador procura uma sessão e usa os filtros do catálogo para encontrar o que quer. Ele pode combinar modalidade, jogo, faixa de preço, idioma, disponibilidade e nível declarado. O sistema mostra apenas as ofertas publicadas que atendem a todos os filtros escolhidos e avisa quando nenhuma oferta corresponde à busca. Filtros por reputação e selo de verificação não fazem parte do MVP.'
+  origem: [CP3]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Possibilidade de filtrar por verificação.
+  priorizacao:
+    moscow: Could Have
+    esforco: {e: 1, c: 1, ce: 1}
+  entrega:
+    escopo: MVP
+    jornada: Catálogo e ofertas
+    iteracao: 9
+    alcance_mvp: No MVP, a busca usa os filtros de modalidade, jogo, preço, idioma e disponibilidade; o elo filtrado é o declarado. Os filtros de reputação e selo dependem de RF06 e RF34, fora do recorte.
+  rnfs_associados: []
+  depende_de: [RF11, RF50]
+- id: RF10
+  nome: Consultar detalhes de oferta
+  descricao: O sistema deve permitir ao usuário consultar os detalhes de uma oferta, incluindo prestador, preço, duração, condições e forma de comunicação.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'No catálogo, o consumidor escolhe uma oferta e abre seus detalhes. O sistema apresenta o prestador, o jogo, a modalidade, a descrição, a duração, o preço, a forma de comunicação e as condições do serviço. A partir dessa tela ele segue para escolher um horário e contratar. Uma oferta encerrada não pode mais ser aberta pelo catálogo.'
+  origem: [CP3]
+  origem_levantamento:
+  - evidencia: reuniao-3
+    decisao: Proposta inicial concentrada no atendimento ao vivo, com ofertas simplificadas.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: MVP
+    jornada: Catálogo e ofertas
+    iteracao: 6
+  rnfs_associados: []
+  depende_de: [RF11]
+- id: RF11
+  nome: Manter ofertas
+  descricao: O sistema deve permitir ao prestador cadastrar, editar e publicar ofertas de coaching, duo e conteúdos, associando os vídeos ou documentos às ofertas de conteúdo.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'O prestador cria uma oferta de coaching ou duo informando jogo, modalidade, descrição, duração, preço, forma de comunicação e condições. Enquanto não publica, ele pode editar a oferta livremente; ao publicar, ela passa a aparecer no catálogo. Se depois alterar o preço, as contratações já feitas mantêm o valor combinado. Ofertas de conteúdo, com vídeos ou documentos, ficam fora do MVP.'
+  origem: [CP3]
+  origem_levantamento:
+  - evidencia: reuniao-3
+    decisao: Gerenciamento de ofertas simplificado; coaching e duo compartilham o fluxo.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 3, c: 2, ce: 3}
+  entrega:
+    escopo: MVP
+    jornada: Catálogo e ofertas
+    iteracao: 6
+    alcance_mvp: No MVP, as ofertas são de coaching e duo (RN08). Ofertas de conteúdo, com vídeos ou documentos associados, ficam fora do recorte.
+  rnfs_associados: []
+  depende_de: [RF04, RF50]
+- id: RF12
+  nome: Pausar oferta
+  descricao: O sistema deve permitir ao prestador pausar uma oferta, retirando-a do catálogo e mantendo seus dados no painel do prestador.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP3]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 3, c: 3, ce: 3}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF13
+  nome: Encerrar oferta
+  descricao: O sistema deve permitir ao prestador encerrar uma oferta, retirando-a do catálogo e de sua lista de ofertas.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'O prestador decide parar de oferecer um serviço e encerra a oferta. O sistema pede confirmação e, confirmada a ação, retira a oferta do catálogo e de sua lista de ofertas, impedindo novas contratações por esse anúncio. As contratações feitas antes do encerramento continuam valendo, com os dados da oferta do momento em que foram contratadas, e devem ser cumpridas, salvo cancelamento.'
+  origem: [CP3]
+  origem_levantamento:
+  - evidencia: reuniao-3
+    decisao: Manter o encerramento de oferta, sem exigir operação independente de pausa.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 1, c: 1, ce: 1}
+  entrega:
+    escopo: MVP
+    jornada: Catálogo e ofertas
+    iteracao: 7
+    status: Em andamento
+  rnfs_associados: [RNF11]
+  depende_de: [RF11]
+- id: RF14
+  nome: Configurar agenda semanal
+  descricao: O sistema deve permitir ao prestador cadastrar e atualizar os dias e intervalos disponíveis para atendimento de cada oferta de coaching ou duo.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Para cada oferta de coaching ou duo, o prestador informa em quais dias da semana e em quais intervalos de horário pode atender. Ele pode atualizar essa agenda sempre que sua rotina mudar. Os horários informados são os únicos que o consumidor poderá contratar, e um horário já contratado deixa de aparecer em todas as ofertas do mesmo prestador.'
+  origem: [CP2]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Substituir a negociação de horários por agenda semanal configurada pelo prestador.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 4, c: 3, ce: 4}
+  entrega:
+    escopo: MVP
+    jornada: Agenda e contratação
+    iteracao: 6
+    status: Em andamento
+  rnfs_associados: [RNF09]
+  depende_de: [RF11]
+- id: RF15
+  nome: Consultar disponibilidade de atendimento
+  descricao: O sistema deve permitir ao consumidor consultar os horários disponíveis do prestador em cada oferta.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Ao se interessar por uma oferta, o consumidor consulta os horários em que o prestador pode atendê-lo. O sistema mostra apenas os horários livres da agenda semanal, sem os que já foram contratados em qualquer oferta do prestador. Se não houver horários livres, o sistema informa isso para que o consumidor escolha outra data ou outra oferta.'
+  origem: [CP2, CP3]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Consumidor seleciona o horário na agenda semanal do prestador.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: MVP
+    jornada: Agenda e contratação
+    iteracao: 7
+    status: Em andamento
+  rnfs_associados: [RNF09]
+  depende_de: [RF14]
+- id: RF16
+  nome: Agendar serviço
+  descricao: O sistema deve registrar automaticamente a contratação de coaching ou duo para o horário disponível selecionado pelo consumidor.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'O consumidor escolhe um horário disponível e confirma a contratação. O sistema verifica se ele está autenticado, se o horário continua livre e se há créditos disponíveis suficientes; atendidas as condições, registra a contratação sem pedir aceite do prestador, reserva o valor do serviço e informa a cada parte como entrar em contato com a outra. Se dois consumidores tentarem o mesmo horário ao mesmo tempo, apenas um consegue, e o outro é avisado de que o horário deixou de estar disponível.'
+  origem: [CP3, CP5]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Seleção de horário na agenda semanal do prestador.
+  - evidencia: reuniao-3
+    decisao: Contratação registrada automaticamente, sem aceite prévio.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: MVP
+    jornada: Agenda e contratação
+    iteracao: 6
+    status: Em andamento
+  rnfs_associados: [RNF09]
+  depende_de: [RF02, RF15, RF22]
+- id: RF17
+  nome: Reagendar serviço
+  descricao: O sistema deve permitir aos participantes solicitar, aceitar, recusar ou contrapropor um reagendamento e registrar o resultado da negociação.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP5]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 4, c: 3, ce: 4}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF18
+  nome: Cancelar contratação
+  descricao: O sistema deve permitir ao consumidor ou ao prestador cancelar uma contratação e consultar o resultado do cancelamento.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Antes do horário marcado, o consumidor ou o prestador pode cancelar a contratação. O sistema pede confirmação, registra o cancelamento, devolve integralmente ao consumidor os créditos reservados e libera o horário na agenda. Os dois podem consultar o resultado do cancelamento. Depois do horário marcado, não há mais cancelamento: o participante deve registrar o resultado da sessão.'
+  origem: [CP5]
+  origem_levantamento:
+  - evidencia: reuniao-3
+    decisao: Se não puder atender, o prestador pode cancelar. A penalidade ficou em aberto na Reunião 2; no MVP a devolução é integral (RN27).
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 1, c: 2, ce: 1}
+  entrega:
+    escopo: MVP
+    jornada: Agenda e contratação
+    iteracao: 7
+    status: Em andamento
+  rnfs_associados: [RNF03, RNF11]
+  depende_de: [RF16, RF25]
+- id: RF19
+  nome: Publicar solicitação de serviço
+  descricao: O sistema deve permitir ao consumidor publicar uma solicitação de coaching ou duo, com jogo, data, horário, elo mínimo e preço.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP3]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 3, c: 3, ce: 3}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF20
+  nome: Oferecer atendimento a solicitações de serviço
+  descricao: O sistema deve permitir ao prestador apresentar uma oferta de atendimento a uma solicitação de coaching ou duo.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP3]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 4, c: 3, ce: 3}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF21
+  nome: Selecionar prestador para solicitações
+  descricao: O sistema deve permitir ao consumidor selecionar uma oferta de atendimento recebida, com registro automático da contratação correspondente.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP3, CP5]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 3, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF22
+  nome: Comprar combo de créditos
+  descricao: O sistema deve permitir ao consumidor comprar um combo de créditos e acompanhar o resultado do pagamento.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'O consumidor quer créditos para contratar sessões e escolhe um dos combos disponíveis. O sistema gera o pagamento pelo gateway e mostra ao consumidor como pagar e em que situação o pagamento está. Os créditos só entram na carteira depois que o gateway confirma o pagamento, e uma mesma confirmação nunca credita o valor duas vezes. Se o pagamento vencer ou for cancelado, nenhum crédito é adicionado.'
+  origem: [CP4]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Creditar a carteira após a confirmação do pagamento.
+  - evidencia: validacao-pagamentos
+    decisao: Fluxo de pagamentos aceito pelo cliente.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 3, c: 3, ce: 3}
+  entrega:
+    escopo: MVP
+    jornada: Créditos e recebimentos
+    iteracao: 7
+  rnfs_associados: [RNF03]
+  depende_de: [RF02]
+- id: RF23
+  nome: Consultar carteira
+  descricao: O sistema deve apresentar os saldos disponíveis, retidos e pendentes do usuário, identificando a contratação de origem de cada valor retido ou pendente e, quando houver, a data prevista de liberação.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'O usuário abre sua carteira para entender seu dinheiro na plataforma. O sistema mostra separadamente o saldo disponível, o saldo retido em contratações e o saldo pendente. Para cada valor retido ou pendente, indica de qual contratação ele veio e, quando houver, a data prevista de liberação. Para o prestador, mostra também o que já pode ser sacado e o que ainda está em carência. Valores retidos ou pendentes nunca aparecem como disponíveis para uma nova contratação.'
+  origem: [CP4]
+  origem_levantamento:
+  - evidencia: reuniao-1
+    decisao: Apresentar ao prestador os ganhos e a disponibilidade do saldo.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 4, c: 4, ce: 4}
+  entrega:
+    escopo: MVP
+    jornada: Créditos e recebimentos
+    iteracao: 8
+  rnfs_associados: [RNF13]
+  depende_de: [RF22]
+- id: RF24
+  nome: Consultar histórico de prestação
+  descricao: O sistema deve permitir ao prestador consultar os serviços realizados e a situação dos recebimentos correspondentes.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP2, CP4]
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 3, c: 3, ce: 4}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF25
+  nome: Reservar créditos
+  descricao: O sistema deve reservar o valor de uma contratação, tornando-o indisponível para outros usos.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'No momento da contratação, o sistema separa do saldo do consumidor o valor do serviço. Esse valor fica reservado e não pode ser usado em outra contratação enquanto a sessão não for concluída, cancelada ou resolvida pela administração. A reserva aparece na carteira do consumidor ligada à contratação de origem.'
+  origem: [CP4]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Manter o valor reservado até a prestação do serviço.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: MVP
+    jornada: Créditos e recebimentos
+    iteracao: 7
+    status: Em andamento
+  rnfs_associados: [RNF03]
+  depende_de: [RF16, RF23]
+- id: RF26
+  nome: Liberar valores retidos
+  descricao: O sistema deve liberar os valores retidos de uma contratação encerrada para distribuição.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Quando uma sessão é concluída, porque os dois participantes confirmaram que ela ocorreu ou porque o prazo de 48 horas terminou sem registro de problema, o sistema libera o valor que estava reservado para ser distribuído. Se algum participante tiver registrado que a sessão não ocorreu ou teve problemas, a liberação fica suspensa até a decisão da administração. A liberação acontece uma única vez por contratação.'
+  origem: [CP4, CP5]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Liberação após 48 horas sem disputa, ou antes mediante confirmação do serviço.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 4, c: 4, ce: 4}
+  entrega:
+    escopo: MVP
+    jornada: Créditos e recebimentos
+    iteracao: 8
+  rnfs_associados: [RNF03]
+  depende_de: [RF25, RF31]
+- id: RF27
+  nome: Processar divisão de receita
+  descricao: O sistema deve dividir a receita de uma contratação entre prestador e plataforma.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Com o valor da sessão liberado, o sistema divide a receita: 70% para o prestador e 30% para a plataforma. A parte do prestador entra em sua carteira como saldo em carência por 30 dias e só depois fica disponível para saque. Cada sessão gera um único repasse ao prestador.'
+  origem: [CP4]
+  origem_levantamento:
+  - evidencia: reuniao-1
+    decisao: Pagamentos com divisão de receita entre prestador e plataforma.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: MVP
+    jornada: Créditos e recebimentos
+    iteracao: 8
+  rnfs_associados: [RNF03]
+  depende_de: [RF26]
+- id: RF28
+  nome: Processar saques
+  descricao: O sistema deve permitir ao prestador solicitar a transferência do saldo elegível para sua conta bancária e acompanhar o resultado do processamento.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'O prestador quer transferir seus ganhos e solicita um saque do saldo disponível para a chave Pix cadastrada. O sistema confere se os dados de recebimento estão completos e se o valor respeita o mínimo permitido, reserva o valor pedido para que não seja usado em outro saque e acompanha o processamento junto ao gateway, mostrando ao prestador o resultado. Se o saque falhar, o valor volta ao saldo disponível.'
+  origem: [CP4]
+  origem_levantamento:
+  - evidencia: reuniao-1
+    decisao: Prever solicitação de saque.
+  - evidencia: validacao-pagamentos
+    decisao: O cliente pediu a rota de solicitação de saque no fluxo de pagamentos.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 4, c: 4, ce: 4}
+  entrega:
+    escopo: MVP
+    jornada: Créditos e recebimentos
+    iteracao: 9
+  rnfs_associados: [RNF03, RNF13]
+  depende_de: [RF05, RF27]
+- id: RF29
+  nome: Comprar conteúdo
+  descricao: O sistema deve permitir ao consumidor adquirir guias ou tutoriais com créditos e registrar a compra.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP3, CP4]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 4, c: 4, ce: 4}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF30
+  nome: Acessar conteúdo adquirido
+  descricao: O sistema deve permitir ao comprador acessar os vídeos ou documentos correspondentes ao conteúdo adquirido.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP3]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 1, c: 1, ce: 1}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF31
+  nome: Registrar resultado da sessão
+  descricao: O sistema deve permitir que cada participante informe se a sessão ocorreu, não ocorreu ou apresentou problemas, incluindo justificativa quando aplicável.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Depois do horário da sessão, consumidor e prestador informam, cada um, se ela ocorreu, não ocorreu ou apresentou problemas, com uma justificativa quando for o caso. Eles têm 48 horas para isso. Se os dois confirmarem que ocorreu, a sessão é concluída na hora; se ninguém registrar problema no prazo, ela é concluída automaticamente. Se alguém registrar que não ocorreu ou teve problemas, o valor continua retido e o participante é orientado a enviar o relato ao e-mail de SAC para análise da administração.'
+  origem: [CP5]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Confirmação da sessão permitindo informar que ela não ocorreu e justificar o motivo.
+  priorizacao:
+    moscow: Could Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: MVP
+    jornada: Resultado e atendimento
+    iteracao: 8
+  rnfs_associados: []
+  depende_de: [RF16]
+- id: RF32
+  nome: Avaliar participante
+  descricao: O sistema deve permitir ao consumidor avaliar o prestador e ao prestador avaliar o consumidor, registrando nota e comentário relativos à sessão.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP6]
+  priorizacao:
+    moscow: Could Have
+    esforco: {e: 3, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF33
+  nome: Avaliar conteúdo
+  descricao: O sistema deve permitir ao comprador registrar uma avaliação do guia ou tutorial adquirido.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP6]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 3, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF34
+  nome: Calcular reputação
+  descricao: O sistema deve calcular e atualizar a reputação do prestador a partir das notas das avaliações de suas sessões.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP6]
+  priorizacao:
+    moscow: Could Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF35
+  nome: Publicar avaliações
+  descricao: O sistema deve publicar as avaliações das sessões e dos conteúdos para consulta pelos usuários.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP6]
+  priorizacao:
+    moscow: Could Have
+    esforco: {e: 2, c: 1, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF36
+  nome: Registrar denúncia
+  descricao: O sistema deve permitir a consumidores e prestadores registrar denúncias relacionadas a usuário, contratação ou conteúdo, informando o motivo.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP5, CP6]
+  priorizacao:
+    moscow: Should Have
+    esforco: {e: 4, c: 3, ce: 4}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF37
+  nome: Apresentar relatos e evidências
+  descricao: O sistema deve permitir aos participantes de uma ocorrência apresentar relatos e evidências associados ao caso.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP5, CP6]
+  priorizacao:
+    moscow: Should Have
+    esforco: {e: 3, c: 3, ce: 3}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF38
+  nome: Consultar denúncias e disputas
+  descricao: O sistema deve permitir à moderação consultar as ocorrências, os participantes e as evidências para as quais possui autorização.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP7]
+  priorizacao:
+    moscow: Should Have
+    esforco: {e: 3, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: [RNF02]
+- id: RF39
+  nome: Registrar decisão de ocorrência
+  descricao: O sistema deve permitir à moderação registrar a decisão de uma ocorrência e as providências determinadas.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP5, CP7]
+  priorizacao:
+    moscow: Could Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF40
+  nome: Executar decisão financeira
+  descricao: O sistema deve executar a devolução, a liberação ou a divisão parcial dos valores determinada na decisão, registrando os valores e seus destinatários.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP4, CP5, CP7]
+  priorizacao:
+    moscow: Should Have
+    esforco: {e: 4, c: 3, ce: 3}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF41
+  nome: Aplicar sanção a usuário
+  descricao: O sistema deve permitir à moderação aplicar sanções a consumidores e prestadores, incluindo banimento, registrando o motivo e o responsável.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP6, CP7]
+  priorizacao:
+    moscow: Should Have
+    esforco: {e: 4, c: 3, ce: 3}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: [RNF11]
+- id: RF42
+  nome: Encerrar ocorrência
+  descricao: O sistema deve permitir à moderação encerrar uma ocorrência, mantendo o registro de sua decisão.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP5, CP7]
+  priorizacao:
+    moscow: Could Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF43
+  nome: Notificar participantes
+  descricao: O sistema deve notificar os participantes de contratações sobre sua confirmação, propostas e respostas de reagendamento, cancelamentos e liberações de valores, e os participantes de ocorrências sobre as decisões registradas.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP5, CP6, CP7]
+  priorizacao:
+    moscow: Could Have
+    esforco: {e: 3, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF44
+  nome: Consultar usuários
+  descricao: O sistema deve permitir à administração localizar usuários e consultar seus dados cadastrais e sanções.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'Um administrador precisa localizar um usuário, por exemplo para analisar um relato recebido pelo SAC. Ele busca pelo nickname ou pelo e-mail, e o sistema mostra os dados cadastrais que a administração está autorizada a ver. Apenas contas com autorização administrativa acessam essa consulta. A consulta de sanções não faz parte do MVP.'
+  origem: [CP7]
+  origem_levantamento:
+  - evidencia: reuniao-2
+    decisao: Ciro como administrador e moderador inicial, com permissões previstas para futuros funcionários.
+  priorizacao:
+    moscow: Should Have
+    esforco: {e: 2, c: 2, ce: 2}
+  entrega:
+    escopo: MVP
+    jornada: Consulta administrativa
+    iteracao: 9
+    alcance_mvp: No MVP, a administração consulta os dados cadastrais autorizados. A consulta de sanções depende de RF41, fora do recorte.
+  rnfs_associados: [RNF02]
+  depende_de: [RF02]
+- id: RF45
+  nome: Consultar contratações e transações
+  descricao: O sistema deve permitir à administração consultar contratações e transações individuais, identificando participantes, valores e situações.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP7]
+  priorizacao:
+    moscow: Should Have
+    esforco: {e: 4, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF46
+  nome: Acompanhar movimentações financeiras
+  descricao: O sistema deve permitir à administração acompanhar, de forma agregada, os repasses, as devoluções, os saques e as falhas de processamento.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP4, CP7]
+  priorizacao:
+    moscow: Should Have
+    esforco: {e: 4, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF47
+  nome: Configurar comissões
+  descricao: O sistema deve permitir à administração configurar a comissão padrão e as comissões específicas por modalidade e perfil de prestador.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP4, CP7]
+  priorizacao:
+    moscow: Could Have
+    esforco: {e: 3, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF48
+  nome: Configurar penalidades de cancelamento
+  descricao: O sistema deve permitir à administração configurar as penalidades de cancelamento e os valores aplicados a elas.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP4, CP5, CP7]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 3, c: 2, ce: 2}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF49
+  nome: Gerenciar permissões administrativas
+  descricao: O sistema deve permitir ao responsável autorizado conceder e revogar permissões de administração e moderação.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP7]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 3, c: 3, ce: 3}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF50
+  nome: Manter jogos do catálogo
+  descricao: O sistema deve permitir à administração cadastrar e atualizar os jogos disponíveis no catálogo.
+  narrativa_descritiva:
+    tecnica: Texto narrativo
+    texto: 'O administrador mantém a lista de jogos que podem ser usados nas ofertas. Ele cadastra novos jogos e atualiza os existentes, podendo desativar um jogo que não deve mais receber ofertas. Só os jogos ativos aparecem para o prestador ao criar uma oferta e nos filtros do catálogo. Apenas contas com autorização administrativa fazem essa manutenção.'
+  origem: [CP3, CP7]
+  origem_levantamento:
+  - evidencia: reuniao-1
+    decisao: Detalhar a administração, incluindo o cadastro dos jogos disponíveis.
+  priorizacao:
+    moscow: Must Have
+    esforco: {e: 4, c: 2, ce: 3}
+  entrega:
+    escopo: MVP
+    jornada: Catálogo e ofertas
+    iteracao: 7
+  rnfs_associados: [RNF02]
+  depende_de: [RF02]
+- id: RF51
+  nome: Atualizar informações institucionais
+  descricao: O sistema deve permitir à administração atualizar a apresentação da plataforma e suas informações de contato.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP7]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 1, c: 1, ce: 1}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF52
+  nome: Consultar solicitações de serviço
+  descricao: O sistema deve permitir ao prestador consultar as solicitações de coaching ou duo publicadas pelos consumidores.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP3]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 3, c: 3, ce: 3}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF53
+  nome: Consultar ofertas de atendimento
+  descricao: O sistema deve permitir ao consumidor consultar as ofertas de atendimento recebidas em suas solicitações de serviço.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP3]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 3, c: 3, ce: 3}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+- id: RF54
+  nome: Consultar histórico de compras
+  descricao: O sistema deve permitir ao consumidor consultar suas contratações, compras de conteúdo e movimentações de créditos, identificando valores e situações.
+  narrativa_descritiva:
+    tecnica: ''
+    texto: ''
+  origem: [CP3, CP4, CP5]
+  priorizacao:
+    moscow: Won't Have
+    esforco: {e: 4, c: 4, ce: 4}
+  entrega:
+    escopo: Backlog
+  rnfs_associados: []
+
+rnf:
+- id: RNF01
+  nome: Autenticação em dois fatores
+  descricao: O sistema deve exigir um segundo fator nas operações definidas pela política de autenticação, utilizando os canais previstos de e-mail e telefone.
+  classificacao: 'Sommerville — requisito de produto: segurança'
+  melhoria_futura: Uma operação protegida não deve ser concluída sem a validação do segundo fator.
+  origem: [CP4, CP7]
+  priorizacao:
+    moscow: Could Have
+  entrega:
+    escopo: Backlog
+    tratamento: Não aplicável ao recorte
+- id: RNF02
+  nome: Restrição de acesso
+  descricao: O sistema deve restringir o acesso a dados pessoais, dados bancários, denúncias e avaliações ainda não publicadas conforme o papel do usuário e a situação do registro.
+  classificacao: 'Sommerville — requisito de produto: segurança'
+  criterio_mvp: 'Testes por papel, titularidade e situação do registro devem permitir os acessos autorizados e recusar os demais, inclusive por chamada direta à API (sem autenticação: 401; sem autorização: 403).'
+  parametro_pendente: Matriz completa de permissões por perfil e tipo de dado.
+  origem: [CP1, CP2, CP3, CP4, CP5, CP6, CP7]
+  priorizacao:
+    moscow: Must Have
+  entrega:
+    escopo: MVP
+    tratamento: Obrigatório
+    iteracoes: [6, 7, 8, 9]
+- id: RNF03
+  nome: Auditabilidade administrativa e financeira
+  descricao: As alterações administrativas e movimentações financeiras devem possuir registros rastreáveis de autoria, data, operação, registro afetado e resultado.
+  classificacao: 'Sommerville — requisito de produto: segurança e auditabilidade'
+  criterio_mvp: Cada compra de créditos deve ser localizável pela cobrança e indicar data, valor, situação e identificador do pagamento no gateway. Cada retenção, devolução, liberação, divisão e saque deve indicar data, valor, operação, registro de origem (contratação, cobrança ou saque), autor (usuário, processo automático ou administração) e, quando houver, o motivo.
+  parametro_pendente: Prazo de guarda dos registros financeiros.
+  melhoria_futura: Registro de autoria das alterações administrativas que não movimentam valores, como a manutenção de jogos.
+  origem: [CP4, CP5, CP6, CP7]
+  priorizacao:
+    moscow: Could Have
+  entrega:
+    escopo: MVP
+    tratamento: Associado aos RFs selecionados (parcial)
+    iteracoes: [7, 8, 9]
+    status: Em andamento
+- id: RNF04
+  nome: Configurabilidade de taxas
+  descricao: As taxas, comissões e penalidades configuráveis devem poder ser alteradas pelo painel administrativo sem modificação do código-fonte.
+  classificacao: URPS+ — suportabilidade
+  melhoria_futura: Uma alteração autorizada pelo painel deve ser persistida e produzir efeito conforme as regras de vigência, sem edição do código-fonte.
+  origem: [CP4, CP5, CP7]
+  priorizacao:
+    moscow: Won't Have
+  entrega:
+    escopo: Backlog
+    tratamento: Não aplicável ao recorte
+- id: RNF05
+  nome: Periodicidade do cálculo de reputação
+  descricao: O processamento de atualização da reputação deve ocorrer diariamente.
+  classificacao: 'Sommerville — requisito organizacional: operacional'
+  melhoria_futura: O histórico de processamento deve comprovar pelo menos uma atualização concluída por dia, no fuso de referência da plataforma.
+  origem: [CP6]
+  priorizacao:
+    moscow: Won't Have
+  entrega:
+    escopo: Backlog
+    tratamento: Não aplicável ao recorte
+- id: RNF06
+  nome: Tecnologias de implementação
+  descricao: O sistema deve utilizar React no frontend e PHP no backend.
+  classificacao: URPS+ — restrição de implementação
+  criterio_mvp: A implementação deve utilizar React no frontend e PHP no backend.
+  origem: [CP1, CP2, CP3, CP4, CP5, CP6, CP7]
+  priorizacao:
+    moscow: Won't Have
+  entrega:
+    escopo: MVP
+    tratamento: Obrigatório
+    iteracoes: [6, 7, 8, 9]
+- id: RNF07
+  nome: Proteção de dados pessoais
+  descricao: O tratamento de dados pessoais deve observar os requisitos aplicáveis da LGPD.
+  classificacao: 'Sommerville — requisito externo: legislativo'
+  criterio_mvp: O inventário de dados pessoais deve relacionar cada dado à finalidade e aos perfis com acesso; a revisão deve confirmar que interfaces e respostas da API não expõem dados fora do inventário, como senha, CPF e chave Pix na área administrativa.
+  parametro_pendente: Prazo de retenção de cada dado, a definir com o cliente.
+  origem: [CP1, CP2, CP3, CP4, CP5, CP6, CP7]
+  priorizacao:
+    moscow: Should Have
+  entrega:
+    escopo: MVP
+    tratamento: Obrigatório
+    iteracoes: [6, 7, 8, 9]
+    status: Em andamento
+- id: RNF08
+  nome: Clareza das mensagens de validação
+  descricao: As mensagens de validação devem identificar o campo ou a operação com problema e indicar como corrigir a informação, em linguagem compreensível ao usuário.
+  classificacao: URPS+ — usabilidade
+  melhoria_futura: Nos cenários de entrada inválida de cadastro, contratação e pagamento, a mensagem deve identificar o campo ou a operação afetada e a ação necessária, sem expor detalhes técnicos internos. O mínimo de clareza exigido pelo DoR e DoD aplica-se desde o MVP.
+  origem: [CP1, CP2, CP3, CP4, CP5, CP6, CP7]
+  priorizacao:
+    moscow: Should Have
+  entrega:
+    escopo: Backlog
+    tratamento: Evolutivo
+- id: RNF09
+  nome: Consistência da agenda
+  descricao: O sistema deve preservar a consistência dos horários reservados diante de solicitações simultâneas ou repetidas.
+  classificacao: URPS+ — confiabilidade
+  criterio_mvp: Tentativas simultâneas de reservar horários sobrepostos do mesmo prestador não devem produzir contratações incompatíveis; a repetição da mesma solicitação não deve criar outra reserva.
+  origem: [CP2, CP3, CP5]
+  priorizacao:
+    moscow: Should Have
+  entrega:
+    escopo: MVP
+    tratamento: Obrigatório
+    iteracoes: [6]
+- id: RNF10
+  nome: Identificação do usuário logado
+  descricao: O sistema deve exibir de forma visível, em todas as telas autenticadas, o nickname do usuário logado e os perfis habilitados em sua conta (prestação e administração). Toda conta autenticada pode atuar como consumidora.
+  classificacao: URPS+ — usabilidade
+  criterio_mvp: Em qualquer tela acessada após a autenticação, deve ser possível identificar o nickname do usuário e se a conta possui perfil de prestação ou de administração; as áreas de prestador e de administração devem ser identificadas pelo título e pela navegação.
+  origem: [CP1, CP2, CP3, CP4, CP5, CP6, CP7]
+  priorizacao:
+    moscow: Must Have
+  entrega:
+    escopo: MVP
+    tratamento: Obrigatório
+    iteracoes: [6, 7, 8, 9]
+- id: RNF11
+  nome: Prevenção de ações involuntárias
+  descricao: A interface deve exigir confirmação explícita antes do cancelamento de contratação, encerramento de oferta ou aplicação de sanção.
+  classificacao: URPS+ — usabilidade
+  criterio_mvp: Ao cancelar uma contratação ou encerrar uma oferta, desistir da confirmação deve preservar o estado anterior; a ação somente prossegue após confirmação explícita.
+  melhoria_futura: Confirmação explícita antes da aplicação de sanção (RF41).
+  origem: [CP3, CP5, CP6, CP7]
+  priorizacao:
+    moscow: Should Have
+  entrega:
+    escopo: MVP
+    tratamento: Associado aos RFs selecionados (parcial)
+    iteracoes: [7]
+- id: RNF12
+  nome: Consistência visual entre telas
+  descricao: O sistema deve manter um padrão visual consistente de cores, tipografia, botões e espaçamentos em todas as telas, seguindo um guia de estilo definido.
+  classificacao: URPS+ — usabilidade
+  melhoria_futura: Nas telas de cadastro, catálogo, contratação, carteira e administração, componentes de mesma função e estado devem usar os mesmos estilos definidos no guia de estilo. O mínimo de consistência exigido pelo DoR e DoD aplica-se desde o MVP.
+  origem: [CP1, CP2, CP3, CP4, CP5, CP6, CP7]
+  priorizacao:
+    moscow: Should Have
+  entrega:
+    escopo: Backlog
+    tratamento: Evolutivo
+- id: RNF13
+  nome: Integridade financeira
+  descricao: O sistema deve preservar a consistência dos saldos e lançamentos em operações financeiras simultâneas, repetidas ou interrompidas.
+  classificacao: URPS+ — confiabilidade
+  criterio_mvp: Repetir ou executar simultaneamente a mesma compra, confirmação de pagamento, liberação, divisão, devolução ou saque não deve duplicar débitos ou créditos nem reutilizar saldo reservado; as parcelas devem recompor o total distribuído.
+  origem: [CP3, CP4, CP5, CP7]
+  priorizacao:
+    moscow: Must Have
+  entrega:
+    escopo: MVP
+    tratamento: Obrigatório
+    iteracoes: [7, 8, 9]
+- id: RNF14
+  nome: Proteção de credenciais e comunicação
+  descricao: O sistema deve proteger as credenciais armazenadas e a transmissão de dados pessoais e financeiros.
+  classificacao: 'Sommerville — requisito de produto: segurança'
+  criterio_mvp: Senhas devem ser armazenadas com hash próprio para senhas, sem formato reversível, e não devem aparecer em logs ou respostas da API.
+  parametro_pendente: Conexão criptografada (HTTPS) no ambiente de hospedagem, a definir.
+  origem: [CP1, CP2, CP3, CP4, CP5, CP6, CP7]
+  priorizacao:
+    moscow: Must Have
+  entrega:
+    escopo: MVP
+    tratamento: Obrigatório
+    iteracoes: [6, 7, 8, 9]
+- id: RNF15
+  nome: Tolerância a falhas de integração
+  descricao: O sistema deve manter resultados consistentes e informar indisponibilidade ou falha nas integrações de jogos e pagamentos.
+  classificacao: URPS+ — confiabilidade
+  criterio_mvp: Simular indisponibilidade ou resposta inválida do gateway de pagamento não deve gerar pagamento confirmado ou repasse concluído sem confirmação correspondente; repetir o processamento não deve duplicar seus efeitos.
+  melhoria_futura: Mesmo comportamento para a integração de verificação de credenciais de jogo (RF06).
+  origem: [CP1, CP4, CP5]
+  priorizacao:
+    moscow: Should Have
+  entrega:
+    escopo: MVP
+    tratamento: Associado aos RFs selecionados (parcial)
+    iteracoes: [7, 9]
+- id: RNF16
+  nome: Responsividade de interface
+  descricao: O sistema deve adaptar a exibição das telas a diferentes tamanhos de dispositivo (desktop, tablet e celular), preservando a leitura do conteúdo e o acesso a todas as funcionalidades.
+  classificacao: URPS+ — usabilidade
+  criterio_mvp: Nas telas do MVP, o conteúdo deve permanecer legível e todas as funcionalidades acessíveis nas larguras de referência de 375px (celular), 768px (tablet) e 1280px (desktop), sem sobreposição, corte ou perda de acesso a elementos da interface.
+  melhoria_futura: Refinamentos de layout específicos para cada faixa de tamanho.
+  origem: [CP1, CP2, CP3, CP4, CP5, CP6, CP7]
+  priorizacao:
+    moscow: Must Have
+  entrega:
+    escopo: MVP
+    tratamento: Obrigatório
+    iteracoes: [8, 9]

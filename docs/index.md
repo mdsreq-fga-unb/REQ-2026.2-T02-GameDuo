@@ -48,7 +48,7 @@ Explore as principais áreas da documentação:
 
     Cenário atual do cliente, oportunidade de negócio, solução proposta e estratégias de engenharia.
 
-    [:octicons-arrow-right-24: Acessar](visao-produto/cenario-atual.md)
+    [:octicons-arrow-right-24: Acessar](visao-produto/1.cenario-atual.md)
 
 -   :material-format-list-checks: __Requisitos e Regras de Negócio__
 
@@ -56,7 +56,7 @@ Explore as principais áreas da documentação:
 
     Requisitos funcionais e não funcionais, rastreabilidade e regras de negócio do MVP.
 
-    [:octicons-arrow-right-24: Acessar](visao-produto/requisitos-software.md)
+    [:octicons-arrow-right-24: Acessar](visao-produto/8.1requisitos-software.md)
 
 -   :material-calendar-range: __Cronograma__
 
@@ -64,7 +64,7 @@ Explore as principais áreas da documentação:
 
     Fases do OpenUP, iterações executadas e planejamento da construção do MVP.
 
-    [:octicons-arrow-right-24: Acessar](visao-produto/cronograma-entregas.md)
+    [:octicons-arrow-right-24: Acessar](visao-produto/6.cronograma-entregas.md)
 
 -   :material-folder-check-outline: __Entregas e Evidências__
 
@@ -89,7 +89,7 @@ Explore as principais áreas da documentação:
     </a>
   </li>
   <li>
-    <a class="gd-team__card" href="https://github.com/Rukkakun" title="Desenvolvimento Backend · Banco de Dados">
+    <a class="gd-team__card" href="https://github.com/Rukkakun" title="Banco de Dados · Analista de Requisitos">
       <img src="img/paulo-lucca.jpg" alt="Paulo Lucca" loading="lazy">
       <span class="gd-team__name">Paulo Lucca</span>
     
@@ -97,7 +97,7 @@ Explore as principais áreas da documentação:
     </a>
   </li>
   <li>
-    <a class="gd-team__card" href="https://github.com/PedroAraujo004" title="Product Owner · Analista de Requisitos (líder)">
+    <a class="gd-team__card" href="https://github.com/PedroAraujo004" title="Product Owner · Analista de Requisitos (líder) · Frontend · Backend">
       <img src="img/pedro-araujo.jpg" alt="Pedro Araujo" loading="lazy">
       <span class="gd-team__name">Pedro Araujo</span>
       <span class="gd-team__handle">@PedroAraujo004</span>
@@ -122,6 +122,14 @@ Explore as principais áreas da documentação:
 ---
 
 ## Histórico de Revisão
+
+Atualizações terão as seguintes motivações:
+
+- Fim de iteração, veja [cronograma](visao-produto/6.cronograma-entregas.md) para ver os dias que serão modificados
+
+- Novas regras de negócio discutidas, vindas de uma reunião com o cliente.
+
+- Em caso de ambiguidade em um requisito, discutida em uma reunião com a equipe, terá o dia e a mudança no requisito.
 
 | Data | Versão | Descrição | Autor(es) |
 |:---|:---|:---|:---|
@@ -151,3 +159,14 @@ Explore as principais áreas da documentação:
 | 12/10/2026 | 0.25 | Reorganização do Pages | Rodrigo Átila |
 | 12/10/2026 | 0.26 | Revisão da seção 9 com checklists de DoR e DoD e remoção das menções a BDD | Rodrigo Átila |
 | 12/10/2026 | 0.27 | Inclusão do vídeo da entrega da Unidade 2 | Rodrigo Átila |
+| 26/10/2026 | 0.28 | Inclusão de provas da Iteração 6 | Ricardo Lucas |
+| 04/11/2026 | 0.29 | Mudanças na amostragem de requisitos | Rodrigo Átila |
+| 10/11/2026 | 0.30 | Fechamento da iteração 7 | Ricardo Lucas |
+| 14/11/2026 | 0.31 | Ajustes da issue #16: RF38 fora do MVP e RN44 (atendimento por SAC), RN27 (cancelamento até o horário), RN11 (contratações de oferta encerrada), RF23 (origem dos saldos) e dependências entre RFs do MVP | Pedro Araujo |
+| 14/11/2026 | 0.32 | Ajustes da issue #17: RNF03 parcial no MVP, RNF16 obrigatório com larguras de referência, RNF10 com perfis da conta única, inventário de dados pessoais (RNF07), expectativas de operação e critérios separados em verificável, pendente e futuro | Pedro Araujo |
+| 14/11/2026 | 0.33 | Telefone fora do MVP: cadastro sem telefone e recuperação de senha por e-mail (RF01, RF03, RN03, RN04) | Pedro Araujo |
+| 14/11/2026 | 0.34 | Ajustes da issue #15: atendimento dos objetivos e características no MVP, RFs com alcance parcial (RF07, RF09, RF11 e RF44), ligação do problema aos objetivos, origem no levantamento dos RFs do MVP e cobertura da CP5 | Pedro Araujo |
+| 16/11/2026 | 0.35 | Ajustes das issues #12, #14, #20, #21 e #23: backend e banco definidos, Yan e Victor fora dos stakeholders ativos, narrativas descritivas dos RFs do MVP no lugar de histórias, fluxogramas no lugar de protótipos, aprovação do recorte na Reunião 5, RF44 na prontidão e telefone fora do DoR do RF01 | Rodrigo Átila |
+| 16/11/2026 | 0.36 | RF13, RF14, RF15, RF16, RF18 e RF25 em andamento, com status próprio no catálogo e cronograma separando período encerrado de item concluído; iterações de RF23 e RF07 e jornada do RF44 alinhadas ao catálogo; nota do RNF16 na priorização; RN44 na seção 2.3.1; RNF08 e RNF12 como evolutivos; diagrama de telas no DoR e no DoD; mudanças no recorte posteriores à Reunião 5 | Pedro Araujo |
+| 16/11/2026 | 0.37 | Registros de DoR padronizados, com validação do Ciro, para RF01, RF02, RF04, RF10, RF11, RF14, RF16, RF22, RF23 e RF50; RF16 sem o comportamento temporário, já que a compra de créditos foi entregue | Rodrigo Átila |
+| 17/11/2026 | 0.38 | Navegação por abas fixas, evidências recolhidas por iteração e registro da validação das telas da Iteração 7 | Rodrigo Átila |
