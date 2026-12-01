@@ -644,7 +644,7 @@ def define_env(env):
             linhas.append([(chip(d, r["id"]), r["id"]), e(testes), condic,
                            f"Responsável: {e(quem[0])}<br>Revisor: {e(quem[1])}",
                            "Integrado à branch principal (PR #44)",
-                           "Demonstração na reunião de entrega (Iteração 10)",
+                           "Demonstração na reunião de entrega (30/11)",
                            selo_status(status_req(d, r)[0]) if status_req(d, r) else "—"])
         return tabela(["Item", "Testes de aceitação (critérios)", "Critérios condicionais", "Responsável e revisor", "Integração",
                        "Avaliação do cliente", "Status"], linhas)

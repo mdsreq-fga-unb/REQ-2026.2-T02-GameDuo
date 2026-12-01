@@ -25,7 +25,7 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 | [6](#iteracao-6) | Construção | 14/10/2026 a 27/10/2026 | Executada — modelagem do banco e diagrama de telas; RF14 e RF16 em andamento |
 | [7](#iteracao-7) | Construção | 28/10/2026 a 10/11/2026 | Executada — validação das telas pela equipe e reunião com Ciro; RF13, RF15, RF18 e RF25 em andamento |
 | [8](#iteracao-8) | Construção | 11/11/2026 a 17/11/2026 | Executada — decisão sobre os usuários finais; os seis RFs em débito foram concluídos e validados na Iteração 9 |
-| [9](#iteracao-9) | Construção | 18/11/2026 a 01/12/2026 | Em andamento — [validação do MVP](#validacao-mvp) (25/11 e 28/11) |
+| [9](#iteracao-9) | Construção | 18/11/2026 a 01/12/2026 | Em andamento — [validação do MVP](#validacao-mvp) (25/11 e 28/11); [reunião de entrega com Ciro](#reuniao-entrega) (30/11) |
 | [10](#iteracao-10) | Transição | 02/12/2026 a 10/12/2026 | Planejada |
 
 !!! note "Fontes e limites do registro"
@@ -181,7 +181,7 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
     - o fluxo não informa o valor mínimo de saque; hoje ele é R$ 20,00, provisório ([RN42](8.4regras-negocio.md#rn42));
     - o fluxo envia a disputa para uma fila de moderação no sistema, que foi retirada do recorte em 14/11 (RF38); no MVP, a disputa é tratada fora do sistema ([RN44](8.4regras-negocio.md#rn44), [RN56](8.4regras-negocio.md#rn56)).
 
-    **Versão atualizada (29/11/2026):** o diagrama abaixo redesenha o fluxo a partir do comportamento implementado e validado, já com o mínimo de R$ 20,00 (RN42) e com a disputa fora do sistema. Ele é apresentado a Ciro na [reunião de entrega](#reuniao-entrega).
+    **Versão atualizada (29/11/2026):** o diagrama abaixo redesenha o fluxo a partir do comportamento implementado e validado, já com o mínimo de R$ 20,00 (RN42) e com a disputa fora do sistema. O fluxo foi demonstrado a Ciro no sistema, na [reunião de entrega](#reuniao-entrega).
 
 ```mermaid
 flowchart TD
@@ -387,7 +387,7 @@ Registro feito em 29/11/2026 a partir do histórico do repositório (branch `dev
 
 **Revisão:** as integrações foram feitas por merge direto, sem pull request revisado. **Testes:** testes automáticos do back-end para cadastro, login e ofertas.
 
-**Demonstração ao cliente:** o incremento é demonstrado a Ciro, junto com os das Iterações 7 a 9, na [reunião de entrega](#reuniao-entrega).
+**Demonstração ao cliente:** o incremento foi demonstrado a Ciro, junto com os das Iterações 7 a 9, na [reunião de entrega](#reuniao-entrega) de 30/11.
 
 **Telas da versão final:** [cadastro e login](../assets/validacao/rf01-c1-2b-logado-nickname-no-cabecalho.jpg) ([RF01](8.1requisitos-software.md#rf01), [RF02](8.1requisitos-software.md#rf02)), [perfil de prestação](../assets/validacao/rf04-p1-3-perfil-ativado.jpg) ([RF04](8.1requisitos-software.md#rf04)), [agenda da oferta](../assets/validacao/b6-1-agenda-oferta-a-salva.jpg) ([RF14](8.1requisitos-software.md#rf14)) e [confirmação da contratação](../assets/validacao/rf16-c-2-confirmar-contratacao.jpg) ([RF16](8.1requisitos-software.md#rf16)).
 
@@ -438,7 +438,7 @@ Registro feito em 29/11/2026 a partir do histórico do repositório.
 
 **Revisão:** merge direto, sem pull request revisado. **Testes:** testes automáticos do back-end da área administrativa.
 
-**Demonstração ao cliente:** Ciro esteve em viagem no período; o incremento é demonstrado a ele na [reunião de entrega](#reuniao-entrega).
+**Demonstração ao cliente:** Ciro esteve em viagem no período; o incremento foi demonstrado a ele na [reunião de entrega](#reuniao-entrega) de 30/11.
 
 **Telas da versão final:** [pagamento aprovado](../assets/validacao/rf22-c-7-pagamento-aprovado.jpg) ([RF22](8.1requisitos-software.md#rf22)), [créditos retidos na carteira](../assets/validacao/rf25-c-4-carteira-retido.jpg) ([RF25](8.1requisitos-software.md#rf25)), [cancelamento com devolução](../assets/validacao/rf18-c-15-apos-cancelar.jpg) ([RF18](8.1requisitos-software.md#rf18)) e [consulta de usuários](../assets/validacao/rf44-m2-lista-usuarios.jpg) ([RF44](8.1requisitos-software.md#rf44)).
 
@@ -458,7 +458,7 @@ Devido a falta de conciliação de tempo com os usuários finais, foi decidido q
 **Ficou em andamento:** os itens próprios da Iteração 8 ([RF03](8.1requisitos-software.md#rf03), [RF26](8.1requisitos-software.md#rf26), [RF27](8.1requisitos-software.md#rf27), [RF31](8.1requisitos-software.md#rf31)) e os seis em débito. A entrega da Unidade 3 (17/11) foi feita com o fluxo de contratação ainda incompleto. O planejamento seguinte concentrou todos esses itens na Iteração 9 ([cronograma](6.cronograma-entregas.md#64-construcao)).
 
 !!! info "Registro da iteração"
-    - **Demonstração ao cliente:** a demonstração consolidada das Iterações 6 a 8 foi reagendada para a [reunião de entrega](#reuniao-entrega), já com o MVP completo.
+    - **Demonstração ao cliente:** a demonstração consolidada das Iterações 6 a 8 foi feita na [reunião de entrega](#reuniao-entrega) de 30/11, já com o MVP completo.
     - **Débito técnico (histórico de 17/11):** seis RFs não foram concluídos no período da iteração em que foram planejados e estavam em andamento na Iteração 8:
         - Iteração 6: RF14 (configuração de agenda semanal) e RF16 (registro automático da contratação). As descrições do catálogo não corresponderam ao que a equipe planejou entregar, e o desalinhamento não foi percebido na época.
         - Iteração 7: RF13 (encerrar oferta), RF15 (consultar disponibilidade), RF18 (cancelar contratação) e RF25 (reservar créditos).
@@ -487,21 +487,43 @@ O resultado por requisito, os parâmetros de negócio e as capturas de tela est�
 | 28/11 | Revalidação completa: 153 casos, 142 aprovados. PR #44 aberto para a `devloper`. |
 | 29/11 | PR #44 revisado e integrado à `devloper`. |
 | 30/11 | PR #45 integra a `devloper` à branch principal (`main`). |
+| 30/11 | [Reunião de entrega](#reuniao-entrega): demonstração do MVP a Ciro. |
 
 **Telas da versão final:** [recuperação de senha](../assets/validacao/rf03-c6b-5-senha-alterada.jpg) ([RF03](8.1requisitos-software.md#rf03)), [dados de recebimento](../assets/validacao/rf05-s5-get-recebimento-mascarado.jpg) ([RF05](8.1requisitos-software.md#rf05)), [filtros do catálogo](../assets/validacao/b4-7-filtro-combinado.jpg) ([RF09](8.1requisitos-software.md#rf09)), [resultado da sessão](../assets/validacao/rf31-c-2-consumidor-ocorreu-b-modal.jpg) ([RF31](8.1requisitos-software.md#rf31)) e [saque solicitado](../assets/validacao/rf28-d-7-saque-solicitado.jpg) ([RF28](8.1requisitos-software.md#rf28)).
 
 **Efeito no processo:** o atraso das Iterações 6 a 8 concentrou a construção em poucos dias da Iteração 9, em um commit grande. A equipe compensou com validação caixa-preta completa, correções rastreáveis e revisão por pares no PR #44 antes da integração.
+
+### Reunião de entrega {#reuniao-entrega}
+
+**Data:** 30/11/2026.
+**Participantes:** Ciro (cliente) e equipe.
+
+Demonstração do MVP a Ciro no ambiente publicado para a disciplina, conectado ao sandbox do Asaas.
+
+<div class="gd-video">
+  <iframe src="https://www.youtube-nocookie.com/embed/8QCALDf6MsU" title="GameDuo — Reunião de entrega do projeto para o cliente" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen></iframe>
+</div>
+
+Caso o vídeo não carregue acima, assista diretamente no YouTube: [GameDuo | Reunião de entrega do projeto para o cliente](https://youtu.be/8QCALDf6MsU)
+
+**Ata da reunião:** [resumo e transcrição (PDF)](../assets/evidencias/ata-reuniao-entrega-2026-11-30.pdf)
+
+| O que foi demonstrado | Requisitos |
+| --- | --- |
+| Compra de 500 moedas pelo sandbox do Asaas | [RF22](8.1requisitos-software.md#rf22), [RF23](8.1requisitos-software.md#rf23) |
+| Consulta da oferta, agenda e contratação de uma sessão | [RF14](8.1requisitos-software.md#rf14), [RF15](8.1requisitos-software.md#rf15), [RF16](8.1requisitos-software.md#rf16) |
+| Aba de sessões do prestador, com contatos e confirmação do resultado em até 48 horas | [RF31](8.1requisitos-software.md#rf31) |
+| Carteira do prestador: valor retido, taxa da plataforma, saldo disponível, saque mínimo de R$ 20,00 e liberação após a carência | [RF25](8.1requisitos-software.md#rf25), [RF26](8.1requisitos-software.md#rf26), [RF27](8.1requisitos-software.md#rf27), [RF28](8.1requisitos-software.md#rf28), [RN42](8.4regras-negocio.md#rn42) |
+| Criação de oferta com agenda semanal, bloqueio de horários simultâneos e da contratação do próprio serviço | [RF11](8.1requisitos-software.md#rf11), [RF14](8.1requisitos-software.md#rf14), [RF16](8.1requisitos-software.md#rf16) |
+| Área administrativa: manutenção do catálogo de jogos e consulta de usuários | [RF50](8.1requisitos-software.md#rf50), [RF44](8.1requisitos-software.md#rf44) |
+
+**Sugestões de Ciro registradas na reunião:** processar os pagamentos do gateway de forma assíncrona, com filas (por exemplo, RabbitMQ ou SQS), para que uma queda do gateway não interrompa a transação; e exibir imagens de fundo dos jogos na listagem do catálogo.
 
 ## Iteração 10 — Transição {#iteracao-10}
 
 **Status:** Planejada.  
 **Período:** 02/12/2026 a 10/12/2026.
 
-### Reunião de entrega {#reuniao-entrega}
-
-Demonstração do MVP a Ciro: jornada completa de contratação, fluxo de pagamentos com saque e tratamento de problemas pela administração ([RN44](8.4regras-negocio.md#rn44), [RN56](8.4regras-negocio.md#rn56)).
-
-<!-- TODO link do vídeo da reunião de entrega -->
 
 
 
