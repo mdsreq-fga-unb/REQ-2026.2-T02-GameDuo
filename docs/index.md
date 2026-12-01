@@ -188,3 +188,4 @@ Atualizações terão as seguintes motivações:
 | 30/11/2026 | 0.51 | Regras RN29, RN40 e RN42 declaradas como adotadas; DoR sem datas de registro; registro de testes e DoD atualizados com a integração pelo PR #44 | Rodrigo Átila |
 | 30/11/2026 | 0.52 | Alcance do RF09 no MVP (modalidade, jogo e preço) e seção da reunião de entrega nas Evidências | Rodrigo Átila |
 | 01/12/2026 | 0.53 | Vídeo e ata da reunião de entrega com Ciro (30/11) nas Evidências e página da Unidade 4 com o vídeo de apresentação | Rodrigo Átila |
+| 01/12/2026 | 0.54 | Seção 13 com o uso de inteligência artificial no projeto | Rodrigo Átila |

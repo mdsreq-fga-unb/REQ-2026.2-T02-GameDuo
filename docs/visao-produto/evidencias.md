@@ -178,7 +178,7 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 
     **Coerência com o comportamento vigente:** a versão de 01/10 está de acordo com o [RF28](8.1requisitos-software.md#rf28), a [RN35](8.4regras-negocio.md#rn35), a [RN40](8.4regras-negocio.md#rn40) e a [RN41](8.4regras-negocio.md#rn41) (saque do saldo disponível para a chave Pix, carência de 30 dias e reserva do valor pedido). Há duas diferenças:
 
-    - o fluxo não informa o valor mínimo de saque; hoje ele é R$ 20,00, provisório ([RN42](8.4regras-negocio.md#rn42));
+    - o fluxo não informa o valor mínimo de saque; no MVP, ele é R$ 20,00 ([RN42](8.4regras-negocio.md#rn42));
     - o fluxo envia a disputa para uma fila de moderação no sistema, que foi retirada do recorte em 14/11 (RF38); no MVP, a disputa é tratada fora do sistema ([RN44](8.4regras-negocio.md#rn44), [RN56](8.4regras-negocio.md#rn56)).
 
     **Versão atualizada (29/11/2026):** o diagrama abaixo redesenha o fluxo a partir do comportamento implementado e validado, já com o mínimo de R$ 20,00 (RN42) e com a disputa fora do sistema. O fluxo foi demonstrado a Ciro no sistema, na [reunião de entrega](#reuniao-entrega).
@@ -200,7 +200,7 @@ flowchart TD
     G2 -- liberar --> H
     H --> I[Carência de 30 dias]
     I --> J[Saldo disponível para saque]
-    J --> K[Prestador pede o saque<br>mínimo R$ 20,00, provisório]
+    J --> K[Prestador pede o saque<br>mínimo R$ 20,00]
     K --> L[Valor reservado e Pix enviado pelo Asaas]
     L -- confirmado --> M[Saque pago]
     L -- falhou --> J
