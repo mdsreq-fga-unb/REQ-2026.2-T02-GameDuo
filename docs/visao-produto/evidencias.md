@@ -25,8 +25,8 @@ Quando um ponto em aberto de uma reunião foi resolvido depois, o encaminhamento
 | [6](#iteracao-6) | Construção | 14/10/2026 a 27/10/2026 | Executada — modelagem do banco e diagrama de telas; RF14 e RF16 em andamento |
 | [7](#iteracao-7) | Construção | 28/10/2026 a 10/11/2026 | Executada — validação das telas pela equipe e reunião com Ciro; RF13, RF15, RF18 e RF25 em andamento |
 | [8](#iteracao-8) | Construção | 11/11/2026 a 17/11/2026 | Executada — decisão sobre os usuários finais; os seis RFs em débito foram concluídos e validados na Iteração 9 |
-| [9](#iteracao-9) | Construção | 18/11/2026 a 01/12/2026 | Em andamento — [validação do MVP](#validacao-mvp) (25/11 e 28/11); [reunião de entrega com Ciro](#reuniao-entrega) (30/11) |
-| [10](#iteracao-10) | Transição | 02/12/2026 a 10/12/2026 | Planejada |
+| [9](#iteracao-9) | Construção | 18/11/2026 a 01/12/2026 | Executada — [validação do MVP](#validacao-mvp) (25/11 e 28/11); [reunião de entrega com Ciro](#reuniao-entrega) (30/11) |
+| [10](#iteracao-10) | Transição | 02/12/2026 a 10/12/2026 | Em andamento — homologação, correções pós-demonstração e aceite formal |
 
 !!! note "Fontes e limites do registro"
     Os PDFs das reuniões 1, 2 e 3 foram lidos integralmente: 17, 34 e 24 páginas, respectivamente. São transcrições automáticas, sujeitas a erros. Falas ambíguas não foram convertidas em decisões definitivas. A presença foi identificada pelas falas registradas, sem pressupor a participação de toda a equipe. Os períodos das iterações seguem o cronograma informado para esta página.
@@ -467,7 +467,8 @@ Devido a falta de conciliação de tempo com os usuários finais, foi decidido q
 
 ## Iteração 9 — Construção {#iteracao-9}
 
-**Status:** Em andamento.  
+**Status:** Executada.
+
 **Período:** 18/11/2026 a 01/12/2026.
 
 !!! abstract "Resumo"
@@ -521,9 +522,20 @@ Caso o vídeo não carregue acima, assista diretamente no YouTube: [GameDuo | Re
 
 ## Iteração 10 — Transição {#iteracao-10}
 
-**Status:** Planejada.  
+**Status:** Em andamento.
+
 **Período:** 02/12/2026 a 10/12/2026.
 
+O período foi iniciado em 02/12. Este registro separa as evidências já disponíveis do que ainda depende de execução ou decisão; ele não altera o status dos requisitos no [catálogo](8.1requisitos-software.md) nem registra aceite formal do cliente.
+
+| Frente | Situação nesta atualização | Evidência / pendência |
+| --- | --- | --- |
+| Demonstração do MVP | Realizada em 30/11; não equivale ao aceite formal | [Reunião de entrega](#reuniao-entrega), com vídeo e ata |
+| Correções e nova verificação | A revalidação completa de 28/11 é anterior à demonstração; as correções pós-demonstração e a nova verificação permanecem na Transição | [Validação do MVP](../entregas/validacao-mvp.md) e [registro de conclusão da DoD](9.dordod.md#98-registros-de-conclusao-dod) |
+| Ressalvas, reprovação e casos não testáveis | Pendentes de correção, decisão de escopo ou tratamento próprio; o cronograma não declara atendimento integral | [Ressalvas da revalidação](../entregas/validacao-mvp.md#ressalvas-da-revalidacao) e issue [#56](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-GameDuo/issues/56) |
+| Configuração de produção | Pendências de ambiente e conta de produção listadas na validação | [Antes de publicar em produção](../entregas/validacao-mvp.md#antes-de-publicar-em-producao) |
+| Homologação e aceite formal | Nenhum aceite formal está registrado nas evidências desta página; é uma pendência de encerramento | [DoD — conclusão dos itens e aceite](9.dordod.md#98-registros-de-conclusao-dod) |
+| Feedback final e encaminhamentos | As sugestões da reunião de 30/11 estão registradas na seção da reunião; decisões, responsáveis e status dos encaminhamentos devem ser consolidados no registro solicitado pela issue [#58](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-GameDuo/issues/58) | [Reunião de entrega](#reuniao-entrega) |
 
 
 

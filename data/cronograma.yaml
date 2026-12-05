@@ -8,7 +8,7 @@
 # conferidos pela última vez. Aparece nas páginas geradas ("Situação em ...").
 # Ao alterar qualquer status aqui ou em requisitos.yaml, atualize esta data.
 
-data_referencia: 30/11/2026
+data_referencia: 02/12/2026
 
 iteracoes:
 - numero: 1
@@ -60,4 +60,4 @@ iteracoes:
   fase: Transição
   inicio: 02/12/2026
   fim: 10/12/2026
-  status: Planejada
+  status: Em andamento
